@@ -26,7 +26,7 @@ class Parser {
     std::vector<Token>       tokens;
     uint64_t                 i = 0;
     uint64_t                 function_addr = 0;
-    std::vector<std::string> include_paths;
+    std::vector<std::string> import_paths;
 
     bool        is_legal_name(Token token_name, bool is_function_name = false);
     std::string parse_single_escape_sequence(std::string esc);

@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "bimap.h"
 #include "location.h"
 #include "token.h"
 
@@ -94,7 +95,7 @@ class Op {
 
     static_assert(std::to_underlying(Op::Type::COUNT) == 56,
                   "unhandled op types in Op::symbols_map");
-    static inline const std::unordered_map<std::string, Type> symbols_map = {
+    static inline const bimap<std::string, Type> symbols_map = {
         {"dump", Type::DUMP},      {"+", Type::PLUS},         {"-", Type::MINUS},
         {"*", Type::MUL},          {"/", Type::DIV},          {"=", Type::EQUAL},
         {">", Type::GREATER},      {"<", Type::LESS},         {">=", Type::GREATER_EQ},

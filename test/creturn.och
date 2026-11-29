@@ -1,0 +1,7 @@
+fun mod(Int Int) [Int] / swp pop
+fun func(Int) [Int]
+  dup 2 mod 0 = creturn pop 67
+
+fun main()
+  12 func dump
+  13 func dump

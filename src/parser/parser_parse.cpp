@@ -11,47 +11,48 @@ void Parser::parse() {
 
         case Op::Type::IMPORT: {
             if (i++ == tokens.size()) {
-                print_error_at_loc(current_op.loc,
-                                   "Unexpected 'import' keyword found while parsing");
+                print_error_at_loc(
+                    current_op.loc,
+                    "Unexpected '" + Op::symbols_map.at(current_op.type) + "' found while parsing");
                 exit(1);
             }
 
-            Token include_file_token = tokens.at(i);
-            if (include_file_token.type != Token::Type::STRING) {
-                print_error_at_loc(include_file_token.loc,
-                                   "Was expecting token of type string after "
-                                   "'import' statement");
+            Token import_file_token = tokens.at(i);
+            if (import_file_token.type != Token::Type::STRING) {
+                print_error_at_loc(import_file_token.loc,
+                                   "Was expecting token of type string after '" +
+                                       Op::symbols_map.at(current_op.type) + "' statement");
                 exit(1);
             }
 
             std::string file_path =
-                include_file_token.value.substr(1, include_file_token.value.length() - 2);
+                import_file_token.value.substr(1, import_file_token.value.length() - 2);
             File file(file_path, File::Mode::READ);
             if (!file.exists()) {
-                print_error_at_loc(include_file_token.loc,
+                print_error_at_loc(import_file_token.loc,
                                    "No such file or directory, '" + file_path + "'");
                 exit(1);
             }
 
-            if (std::find(include_paths.begin(), include_paths.end(), file_path) ==
-                include_paths.end()) {
+            if (std::find(import_paths.begin(), import_paths.end(), file_path) ==
+                import_paths.end()) {
                 lexer->set_file(file_path);
                 lexer->tokenize();
                 tokens.insert(tokens.begin() + i + 1, lexer->tokens.begin(), lexer->tokens.end());
-                include_paths.push_back(file_path);
+                import_paths.push_back(file_path);
             }
         } break;
 
         case Op::Type::CONST: {
             i++;
-            // check if function name is in the token stream
+            // check if const name is in the token stream (no EOF)
             if (i >= tokens.size()) {
                 print_error_at_loc(current_op.loc,
-                                   "unexpected EOF found while parsing function definition");
+                                   "unexpected EOF found while parsing const value definition");
                 exit(1);
             }
 
-            // check function name
+            // check const value name
             Token       name_token = tokens.at(i);
             std::string const_name = name_token.value;
 

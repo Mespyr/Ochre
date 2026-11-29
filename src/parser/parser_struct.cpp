@@ -75,8 +75,10 @@ void Parser::parse_struct(Op current_op) {
             offset += sizeof_type(base_type, program.structs);
 
         i++;
-        if (tokens.at(i).value == "fun" || tokens.at(i).value == "struct" ||
-            tokens.at(i).value == "import" || tokens.at(i).value == "const") {
+        if (tokens.at(i).value == Op::symbols_map.at(Op::Type::FUN) ||
+            tokens.at(i).value == Op::symbols_map.at(Op::Type::STRUCT) ||
+            tokens.at(i).value == Op::symbols_map.at(Op::Type::CONST) ||
+            tokens.at(i).value == Op::symbols_map.at(Op::Type::IMPORT)) {
             i--;
             break;
         }
