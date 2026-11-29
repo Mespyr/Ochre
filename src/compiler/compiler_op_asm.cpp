@@ -346,6 +346,11 @@ void Compiler::gen_op_asm(Op op, int func_addr) {
     case Op::Type::RETURN:
         asmp.new_inst(asmp.inst_jmp("addr_" + std::to_string(func_addr) + "_return"));
         break;
+	case Op::Type::CRETURN: {
+		asmp.new_inst(asmp.inst_pop(Argument(Register::RAX)));
+        asmp.new_inst(asmp.inst_test(Argument(Register::RAX), Argument(Register::RAX)));
+        asmp.new_inst(asmp.inst_jnz("addr_" + std::to_string(func_addr) + "_return"));
+	} break;
 
     case Op::Type::CONST:
     case Op::Type::DEFINE_VAR:

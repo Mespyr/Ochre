@@ -89,11 +89,12 @@ class Op {
         TYPE_CAST,
         FUNCTION_CALL,
         RETURN,
+        CRETURN,
         // count | must always be last
         COUNT
     };
 
-    static_assert(std::to_underlying(Op::Type::COUNT) == 56,
+    static_assert(std::to_underlying(Op::Type::COUNT) == 57,
                   "unhandled op types in Op::symbols_map");
     static inline const bimap<std::string, Type> symbols_map = {
         {"dump", Type::DUMP},      {"+", Type::PLUS},         {"-", Type::MINUS},
@@ -107,7 +108,7 @@ class Op {
         {"call5", Type::SYSCALL5}, {"call6", Type::SYSCALL6}, {"fun", Type::FUN},
         {"const", Type::CONST},    {"struct", Type::STRUCT},  {"import", Type::IMPORT},
         {"jmp", Type::JMP},        {"cjmp", Type::CJMP},      {"delete", Type::DELETE_PTR},
-        {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN}};
+        {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN},  {"creturn", Type::CRETURN}};
 
     Op(Location loc, Type type) : loc(loc), type(type) {}
 

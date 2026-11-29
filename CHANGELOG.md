@@ -6,13 +6,14 @@
 - Add 'not' keyword to flip 'boolean' values (non-zero integers to zero).
 - Remove 'end' keyword to keep language design constistent and stay away from block syntax structures.
 - Remove false conditional jumps (cjmpf, cjmpef) in favor of a keyword which is more simple to read (cjmp).
-- Remove unused keywords resulting from changes (jmpe, cjmpet, cjmpef, cjmpt, cjmpf)
-- Examples: add Brainf*ck interpretor to showcase larger project potential
+- Remove unused keywords resulting from changes (jmpe, cjmpet, cjmpef, cjmpt, cjmpf).
+- Add conditional return statement (creturn) to exit functions if the top value on the stack is true.
+- Examples: add Brainf*ck interpretor to showcase larger project potential.
 
 ### v0.2.1 Release Notes (2026-10-13)
-- Optimize chained 'mov' instructions to reduce them down to a single instruction
-- Fix bug where conditional 'mov' instructions weren't tracking saved registers, resulting in optimizations breaking code
-- Update forgotten version number to latest version
+- Optimize chained 'mov' instructions to reduce them down to a single instruction.
+- Fix bug where conditional 'mov' instructions weren't tracking saved registers, resulting in optimizations breaking code.
+- Update forgotten version number to latest version.
 
 ### v0.2.0 Release Notes (2026-10-12)
 - Add syntax for characters (e.g., 'A', '\n') to be pushed onto the stack.
@@ -23,6 +24,6 @@
 ### v0.1.0 Release Notes (2026-10-10)
 - Added fixed-length array allocation in the form of heap pointers.
 - Added type casting for both primitive and struct pointers.
-- Updated naming convention allowance to exclude colons (':') from all names in a program
+- Updated naming convention allowance to exclude colons (':') from all names in a program.
 - Allowed the inclusion of periods ('.') in function names.
-- For Emacs: added simple syntax highlighting
+- For Emacs: added simple syntax highlighting.

@@ -438,7 +438,22 @@ void TypeChecker::check_op() {
         }
     } break;
 
-    case Op::Type::RETURN: {
+    case Op::Type::RETURN: check_function_return_stack(); break;
+    case Op::Type::CRETURN: {
+        if (type_stack.size() < 1) {
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::CRETURN),
+                                             "conditional return");
+            exit(1);
+        }
+        LangType a = type_stack.back();
+        type_stack.pop_back();
+
+        if (!is_prim_type_int(a)) {
+            print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
+                                     Op::symbols_map.at(Op::Type::CRETURN), "conditional return");
+            print_note_at_loc(a.loc, "first argument found here (" + human_readable_type(a) + ")");
+            exit(1);
+        }
         check_function_return_stack();
     } break;
 

@@ -5,3 +5,6 @@ fun func(Int) [Int]
 fun main()
   12 func dump
   13 func dump
+  0 func dump
+  44 func dump
+  37 func dump

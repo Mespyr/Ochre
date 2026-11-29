@@ -1,9 +1,7 @@
 fun fibonacci(Int) [Int]
-  dup 0 != over 1 != and cjmp recursion
-  return
-  recursion:
-    dup 1 - fibonacci
-    swp 2 - fibonacci +
+  dup 0 = over 1 = or creturn 
+  dup 1 - fibonacci
+  swp 2 - fibonacci +
 
 fun main()
   40 fibonacci dump
