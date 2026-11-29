@@ -280,18 +280,11 @@ void Compiler::gen_op_asm(Op op, int func_addr) {
                                     std::to_string(op.int_operand)));
         break;
 
-    case Op::Type::CJMPT: {
+    case Op::Type::CJMP: {
         asmp.new_inst(asmp.inst_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_test(Argument(Register::RAX), Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_jnz("addr_" + std::to_string(func_addr) + "_" +
                                     std::to_string(op.int_operand)));
-    } break;
-
-    case Op::Type::CJMPF: {
-        asmp.new_inst(asmp.inst_pop(Argument(Register::RAX)));
-        asmp.new_inst(asmp.inst_test(Argument(Register::RAX), Argument(Register::RAX)));
-        asmp.new_inst(asmp.inst_jz("addr_" + std::to_string(func_addr) + "_" +
-                                   std::to_string(op.int_operand)));
     } break;
 
     case Op::Type::PUSH_INT: {

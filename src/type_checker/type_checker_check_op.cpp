@@ -326,9 +326,23 @@ void TypeChecker::check_op() {
 
     case Op::Type::LABEL: label_stack_states.insert({op.str_operand, type_stack}); break;
 
-    case Op::Type::JMP:
-    case Op::Type::CJMPT:
-    case Op::Type::CJMPF: handle_jump_op(op); break;
+    case Op::Type::JMP: jump_op_stack_states.push_back({op, type_stack}); break;
+    case Op::Type::CJMP: {
+        if (type_stack.size() < 1) {
+            print_not_enough_arguments_error(op.loc, 1, 0, "cjmp", "conditional jump");
+            exit(1);
+        }
+        LangType a = type_stack.back();
+        type_stack.pop_back();
+
+        if (!is_prim_type_int(a)) {
+            print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
+                                     "cjmp", "conditional jump");
+            print_note_at_loc(a.loc, "first argument found here (" + human_readable_type(a) + ")");
+            exit(1);
+        }
+        jump_op_stack_states.push_back({op, type_stack});
+    } break;
 
     case Op::Type::PUSH_INT:
         type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));

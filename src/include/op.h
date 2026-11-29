@@ -77,8 +77,7 @@ class Op {
         // labels
         LABEL,
         JMP,
-        CJMPT,
-        CJMPF,
+        CJMP,
         // other
         PUSH_INT,
         PUSH_CHAR,
@@ -93,26 +92,20 @@ class Op {
         COUNT
     };
 
-    static_assert(std::to_underlying(Op::Type::COUNT) == 57,
+    static_assert(std::to_underlying(Op::Type::COUNT) == 56,
                   "unhandled op types in Op::symbols_map");
     static inline const std::unordered_map<std::string, Type> symbols_map = {
-        {"dump", Type::DUMP},      {"+", Type::PLUS},
-        {"-", Type::MINUS},        {"*", Type::MUL},
-        {"/", Type::DIV},          {"=", Type::EQUAL},
-        {">", Type::GREATER},      {"<", Type::LESS},
-        {">=", Type::GREATER_EQ},  {"<=", Type::LESS_EQ},
-        {"!=", Type::NOT_EQ},      {"and", Type::AND},
-        {"or", Type::OR},          {"not", Type::NOT},
-        {"pop", Type::POP},        {"dup", Type::DUP},
-        {"swp", Type::SWP},        {"rot", Type::ROT},
-        {"over", Type::OVER},      {"call0", Type::SYSCALL0},
-        {"call1", Type::SYSCALL1}, {"call2", Type::SYSCALL2},
-        {"call3", Type::SYSCALL3}, {"call4", Type::SYSCALL4},
-        {"call5", Type::SYSCALL5}, {"call6", Type::SYSCALL6},
-        {"fun", Type::FUN},        {"const", Type::CONST},
-        {"struct", Type::STRUCT},  {"import", Type::IMPORT},
-        {"jmp", Type::JMP},        {"cjmpt", Type::CJMPT},
-        {"cjmpf", Type::CJMPF},    {"delete", Type::DELETE_PTR},
+        {"dump", Type::DUMP},      {"+", Type::PLUS},         {"-", Type::MINUS},
+        {"*", Type::MUL},          {"/", Type::DIV},          {"=", Type::EQUAL},
+        {">", Type::GREATER},      {"<", Type::LESS},         {">=", Type::GREATER_EQ},
+        {"<=", Type::LESS_EQ},     {"!=", Type::NOT_EQ},      {"and", Type::AND},
+        {"or", Type::OR},          {"not", Type::NOT},        {"pop", Type::POP},
+        {"dup", Type::DUP},        {"swp", Type::SWP},        {"rot", Type::ROT},
+        {"over", Type::OVER},      {"call0", Type::SYSCALL0}, {"call1", Type::SYSCALL1},
+        {"call2", Type::SYSCALL2}, {"call3", Type::SYSCALL3}, {"call4", Type::SYSCALL4},
+        {"call5", Type::SYSCALL5}, {"call6", Type::SYSCALL6}, {"fun", Type::FUN},
+        {"const", Type::CONST},    {"struct", Type::STRUCT},  {"import", Type::IMPORT},
+        {"jmp", Type::JMP},        {"cjmp", Type::CJMP},      {"delete", Type::DELETE_PTR},
         {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN}};
 
     Op(Location loc, Type type) : loc(loc), type(type) {}

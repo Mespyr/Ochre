@@ -19,10 +19,10 @@ fun display(^Rectangle)
 	Rectangle r @r
 	0 height_loop:
 		# if not less than the height
-		dup &r.height < cjmpf end_height_loop
+		dup &r.height >= cjmp end_height_loop
 
 		0 row_loop:
-			dup &r.width <= cjmpf end_row_loop
+			dup &r.width > cjmp end_row_loop
 			"+" print
 			1 + jmp row_loop
 		end_row_loop: pop

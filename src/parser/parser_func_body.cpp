@@ -4,8 +4,7 @@ std::vector<Op> Parser::link_ops(std::vector<Op> ops, std::map<std::string, uint
     for (uint64_t i = 0; i < ops.size(); i++) {
         Op current_op = ops.at(i);
 
-        if (current_op.type == Op::Type::JMP || current_op.type == Op::Type::CJMPF ||
-            current_op.type == Op::Type::CJMPT) {
+        if (current_op.type == Op::Type::JMP || current_op.type == Op::Type::CJMP) {
             if (labels.count(current_op.str_operand)) {
                 current_op.int_operand = labels.at(current_op.str_operand);
                 ops.at(i) = current_op;
@@ -274,8 +273,7 @@ void Parser::parse_func_body(Function* func) {
         } break;
 
         case Op::Type::JMP:
-        case Op::Type::CJMPT:
-        case Op::Type::CJMPF: {
+        case Op::Type::CJMP: {
             i++;
             if (i >= tokens.size()) break;
             Token label_jumpto_tok = tokens.at(i);

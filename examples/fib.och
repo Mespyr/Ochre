@@ -1,5 +1,5 @@
 fun fibonacci(Int) [Int]
-  dup 0 != over 1 != and cjmpt recursion
+  dup 0 != over 1 != and cjmp recursion
   return
   recursion:
     dup 1 - fibonacci

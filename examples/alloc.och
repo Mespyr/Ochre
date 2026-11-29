@@ -20,7 +20,7 @@ fun main()
     swp over add_and_inc
 	swp 1 +
 	dup 91 = not
-	cjmpt loop
+	cjmp loop
   pop pop
 
   26 &chars print

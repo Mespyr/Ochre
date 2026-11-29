@@ -11,7 +11,7 @@
 
 (defconst ochre-funcs '("cast" "delete" "call0" "call1" "call2" "call3" "call4" "call5" "call6" "dump" "argv"))
 
-(defconst ochre-builtin '("jmp" "cjmpt" "cjmpf"))
+(defconst ochre-builtin '("jmp" "cjmp"))
 
 (defconst ochre-types
   '("Int" "Char"))

@@ -32,7 +32,6 @@ class TypeChecker {
     void handle_arithmetic_op(Op op);
     void handle_comparison_op(Op op);
     void handle_syscall_op(Op op);
-    void handle_jump_op(Op op);
     void check_op();
     void check_function();
     void check_function_return_stack();

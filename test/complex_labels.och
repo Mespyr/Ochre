@@ -5,11 +5,11 @@ fun main()
 	10 loop:
 		1 -
 		
-		dup 6 = cjmpf iflabel
+		dup 6 = not cjmp iflabel
 			69 dump
 			jmp endif
 		iflabel:
 			dup dump
 		endif:
 
-		dup cjmpt loop
+		dup cjmp loop

@@ -2,7 +2,7 @@
 
 Op Parser::convert_token_to_op(Token                                           tok,
                                std::map<std::string, std::pair<LangType, int>> var_offsets) {
-    static_assert(std::to_underlying(Op::Type::COUNT) == 57,
+    static_assert(std::to_underlying(Op::Type::COUNT) == 56,
                   "unhandled op types in Parser::convert_token_to_op()");
 
     if (tok.type == Token::Type::WORD) {
@@ -46,7 +46,6 @@ Op Parser::convert_token_to_op(Token                                           t
                                "instance' (<...>), got '" +
                                    amount + "'");
             exit(1);
-
         }
         // Op::Type::TYPE_CAST
         else if (tok.value.compare(0, 5, "cast:") == 0) {
