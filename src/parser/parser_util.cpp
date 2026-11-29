@@ -83,7 +83,7 @@ int64_t Parser::eval_const_expression(Location definition_loc) {
         case Op::Type::PLUS: {
             if (stack.size() < 2) {
                 print_not_enough_arguments_error(op.loc, 2, stack.size(),
-                                                 Op::symbols_map.at(op.type), "addition");
+                                                 Op::symbols_map.at(Op::Type::PLUS), "addition");
                 exit(1);
             }
             int64_t a = stack.back();
@@ -95,8 +95,8 @@ int64_t Parser::eval_const_expression(Location definition_loc) {
 
         case Op::Type::MINUS: {
             if (stack.size() < 2) {
-                print_not_enough_arguments_error(op.loc, 2, stack.size(),
-                                                 Op::symbols_map.at(op.type), "subtraction");
+                print_not_enough_arguments_error(
+                    op.loc, 2, stack.size(), Op::symbols_map.at(Op::Type::MINUS), "subtraction");
                 exit(1);
             }
             // b, a = b - a
@@ -109,8 +109,8 @@ int64_t Parser::eval_const_expression(Location definition_loc) {
 
         case Op::Type::MUL: {
             if (stack.size() < 2) {
-                print_not_enough_arguments_error(op.loc, 2, stack.size(),
-                                                 Op::symbols_map.at(op.type), "multiplication");
+                print_not_enough_arguments_error(
+                    op.loc, 2, stack.size(), Op::symbols_map.at(Op::Type::MUL), "multiplication");
                 exit(1);
             }
             int64_t a = stack.back();
@@ -123,7 +123,7 @@ int64_t Parser::eval_const_expression(Location definition_loc) {
         case Op::Type::DIV: {
             if (stack.size() < 2) {
                 print_not_enough_arguments_error(op.loc, 2, stack.size(),
-                                                 Op::symbols_map.at(op.type), "division");
+                                                 Op::symbols_map.at(Op::Type::DIV), "division");
                 exit(1);
             }
             // b, a = b/a, b%a
@@ -138,7 +138,7 @@ int64_t Parser::eval_const_expression(Location definition_loc) {
         case Op::Type::POP: {
             if (stack.size() < 1) {
                 print_not_enough_arguments_error(op.loc, 1, stack.size(),
-                                                 Op::symbols_map.at(op.type));
+                                                 Op::symbols_map.at(Op::Type::POP));
                 exit(1);
             }
             stack.pop_back();
@@ -147,7 +147,7 @@ int64_t Parser::eval_const_expression(Location definition_loc) {
         case Op::Type::SWP: {
             if (stack.size() < 2) {
                 print_not_enough_arguments_error(op.loc, 2, stack.size(),
-                                                 Op::symbols_map.at(op.type));
+                                                 Op::symbols_map.at(Op::Type::SWP));
                 exit(1);
             }
             // b, a = a, b

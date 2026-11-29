@@ -11,9 +11,9 @@ void Parser::parse() {
 
         case Op::Type::IMPORT: {
             if (i++ == tokens.size()) {
-                print_error_at_loc(
-                    current_op.loc,
-                    "Unexpected '" + Op::symbols_map.at(current_op.type) + "' found while parsing");
+                print_error_at_loc(current_op.loc, "Unexpected '" +
+                                                       Op::symbols_map.at(Op::Type::IMPORT) +
+                                                       "' found while parsing");
                 exit(1);
             }
 
@@ -21,7 +21,7 @@ void Parser::parse() {
             if (import_file_token.type != Token::Type::STRING) {
                 print_error_at_loc(import_file_token.loc,
                                    "Was expecting token of type string after '" +
-                                       Op::symbols_map.at(current_op.type) + "' statement");
+                                       Op::symbols_map.at(Op::Type::IMPORT) + "' statement");
                 exit(1);
             }
 

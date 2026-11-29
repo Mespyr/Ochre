@@ -8,7 +8,7 @@ void TypeChecker::check_op() {
     switch (op.type) {
     case Op::Type::DUMP: {
         if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(op.type));
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::DUMP));
             exit(1);
         }
         type_stack.pop_back();
@@ -30,14 +30,14 @@ void TypeChecker::check_op() {
 
     case Op::Type::NOT: {
         if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(op.type));
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::NOT));
             exit(1);
         }
         LangType a = type_stack.back();
         type_stack.pop_back();
         if (!is_prim_type_int(a)) {
             print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
-                                     Op::symbols_map.at(op.type));
+                                     Op::symbols_map.at(Op::Type::NOT));
             exit(1);
         }
         type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT)));
@@ -45,7 +45,7 @@ void TypeChecker::check_op() {
 
     case Op::Type::POP: {
         if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(op.type));
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::POP));
             exit(1);
         }
         type_stack.pop_back();
@@ -53,7 +53,7 @@ void TypeChecker::check_op() {
 
     case Op::Type::DUP: {
         if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(op.type));
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::DUP));
             exit(1);
         }
         LangType a = type_stack.back();
@@ -64,7 +64,7 @@ void TypeChecker::check_op() {
     case Op::Type::SWP: {
         if (type_stack.size() < 2) {
             print_not_enough_arguments_error(op.loc, 2, type_stack.size(),
-                                             Op::symbols_map.at(op.type));
+                                             Op::symbols_map.at(Op::Type::SWP));
             exit(1);
         }
         LangType a = type_stack.back();
@@ -78,7 +78,7 @@ void TypeChecker::check_op() {
     case Op::Type::ROT: {
         if (type_stack.size() < 3) {
             print_not_enough_arguments_error(op.loc, 3, type_stack.size(),
-                                             Op::symbols_map.at(op.type), "rotate");
+                                             Op::symbols_map.at(Op::Type::ROT), "rotate");
             exit(1);
         }
         // [c, b, a] -> [b, a, c]
@@ -96,7 +96,7 @@ void TypeChecker::check_op() {
     case Op::Type::OVER: {
         if (type_stack.size() < 2) {
             print_not_enough_arguments_error(op.loc, 2, type_stack.size(),
-                                             Op::symbols_map.at(op.type));
+                                             Op::symbols_map.at(Op::Type::OVER));
             exit(1);
         }
         // [b, a] -> [b, a, b]
@@ -332,7 +332,7 @@ void TypeChecker::check_op() {
     case Op::Type::JMP: jump_op_stack_states.push_back({op, type_stack}); break;
     case Op::Type::CJMP: {
         if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(op.type),
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::CJMP),
                                              "conditional jump");
             exit(1);
         }
@@ -341,7 +341,7 @@ void TypeChecker::check_op() {
 
         if (!is_prim_type_int(a)) {
             print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
-                                     Op::symbols_map.at(op.type), "conditional jump");
+                                     Op::symbols_map.at(Op::Type::CJMP), "conditional jump");
             print_note_at_loc(a.loc, "first argument found here (" + human_readable_type(a) + ")");
             exit(1);
         }
@@ -376,7 +376,7 @@ void TypeChecker::check_op() {
 
     case Op::Type::DELETE_PTR: {
         if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(op.type),
+            print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::DELETE_PTR),
                                              "delete pointer");
             exit(1);
         }
