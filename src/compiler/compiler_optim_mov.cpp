@@ -47,6 +47,8 @@ void Compiler::optimize_consecutive_movs(uint64_t mov_idx) {
         mov rdx, 10
     */
 
+    if (mov_idx == 0) return;
+
     Instruction instruction = fn_key.second.at(mov_idx);
     Argument    set_register = instruction.arguments.at(0);
     Argument    read_register = instruction.arguments.at(1);

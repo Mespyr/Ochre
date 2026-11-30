@@ -19,7 +19,8 @@ std::string Argument::to_string() {
     case Argument::Type::REGISTER: output.append(register_to_string(reg_value)); break;
     }
 
-    if (add_amount != 0) output.append("+" + std::to_string(add_amount));
+    if (add_amount > 0) output.append("+" + std::to_string(add_amount));
+    if (add_amount < 0) output.append("-" + std::to_string(-add_amount));
 
     if (read_pointer) output.append("]");
 
@@ -34,6 +35,7 @@ std::string Instruction::to_string() {
     case Instruction::Type::POP: output.append("pop"); break;
     case Instruction::Type::MOV: output.append("mov"); break;
     case Instruction::Type::MOVZX: output.append("movzx"); break;
+    case Instruction::Type::LEA: output.append("lea"); break;
     case Instruction::Type::SETE: output.append("sete"); break;
     case Instruction::Type::ADD: output.append("add"); break;
     case Instruction::Type::SUB: output.append("sub"); break;

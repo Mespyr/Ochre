@@ -48,6 +48,7 @@ int main(int argc, const char* argv[]) {
     Compiler compiler(type_checker.program);
     compiler.generate_asm();
     while (compiler.changes_made()) compiler.perform_optimizations();
+    compiler.lower_data_stack();
     compiler.write_asm_to_file(args.asm_filename());
 
     const std::string& compile_command =

@@ -66,7 +66,6 @@ void AssemblyProgram::write_to_file(std::string filename) {
     }
 
     outfile.writeln("args_ptr: rq 1");
-    outfile.writeln("ret_stack_rsp: rq 1");
-    outfile.writeln("ret_stack: rb 4096");
-    outfile.writeln("ret_stack_end:");
+    outfile.writeln("data_stack: rb 1048576");
+    outfile.writeln("data_stack_end:");
 }

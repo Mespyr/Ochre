@@ -21,6 +21,7 @@ enum class Register {
     R10,
     R8,
     R9,
+    R15,  // data stack pointer
 
     AL,
     BL,
@@ -79,6 +80,7 @@ class Instruction {
         POP,
         MOV,
         MOVZX,
+        LEA,
         SETE,
 
         ADD,
@@ -136,6 +138,7 @@ class AssemblyProgram {
     Instruction inst_pop(Argument arg);
     Instruction inst_mov(Argument arg1, Argument arg2);
     Instruction inst_movzx(Argument arg1, Argument arg2);
+    Instruction inst_lea(Argument arg1, Argument arg2);
     Instruction inst_sete(Argument arg);
 
     Instruction inst_add(Argument arg1, Argument arg2);

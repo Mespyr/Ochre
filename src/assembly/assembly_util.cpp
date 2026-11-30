@@ -14,6 +14,7 @@ std::string register_to_string(Register reg) {
     case Register::R10: return "r10";
     case Register::R8: return "r8";
     case Register::R9: return "r9";
+    case Register::R15: return "r15";
 
     case Register::AL: return "al";
     case Register::BL: return "bl";

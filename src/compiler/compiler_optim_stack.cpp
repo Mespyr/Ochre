@@ -58,6 +58,6 @@ void Compiler::handle_stack_push_optim() {
         return;
     }
 
-    set_idx(idx - 1, asmp.inst_mov(prev_inst.arguments.front(), Argument(Register::RSP, true)));
+    set_idx(idx - 1, asmp.inst_mov(prev_inst.arguments.front(), Argument(Register::R15, true)));
     erase_idx(idx);
 }

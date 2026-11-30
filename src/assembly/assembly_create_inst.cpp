@@ -36,6 +36,10 @@ Instruction AssemblyProgram::inst_movzx(Argument arg1, Argument arg2) {
     return inst_2_arity_backend(Instruction::Type::MOVZX, arg1, arg2);
 }
 
+Instruction AssemblyProgram::inst_lea(Argument arg1, Argument arg2) {
+    return inst_2_arity_backend(Instruction::Type::LEA, arg1, arg2);
+}
+
 Instruction AssemblyProgram::inst_sete(Argument arg) {
     return inst_1_arity_backend(Instruction::Type::SETE, arg);
 }

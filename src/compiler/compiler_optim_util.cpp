@@ -151,6 +151,7 @@ bool Compiler::register_is_used_before_being_set_again(Register reg, uint32_t st
 }
 
 int64_t Compiler::find_idx_for_top_push() {
+    if (idx == 0) return -1;  // nothing before the first instruction (idx is unsigned)
     int32_t indent = 0;
     for (uint32_t i = idx - 1; i > 0; i--) {
         Instruction inst = fn_key.second.at(i);
