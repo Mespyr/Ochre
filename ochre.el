@@ -18,13 +18,14 @@
 
 (defconst ochre-highlights `(
   ("#.*" . font-lock-comment-face)
-  ("-?\\<-?[0-9]+\\(\\.[0-9]+\\)?\\>"     . font-lock-constant-face)
-  ("\\_<&\\S-+"                           . font-lock-variable-name-face)
-  ("\\(?:^\\|\\s-\\)@\\S-+"               . font-lock-variable-name-face)
   (,(regexp-opt ochre-keywords 'symbols)  . font-lock-keyword-face)
   (,(regexp-opt ochre-funcs 'symbols)     . font-lock-function-name-face)
   (,(regexp-opt ochre-builtin 'symbols)   . font-lock-builtin-face)
-  (,(regexp-opt ochre-types 'symbols)     . font-lock-type-face)))
+  (,(regexp-opt ochre-types 'symbols)     . font-lock-type-face)
+  ("-?\\<-?[0-9]+\\(\\.[0-9]+\\)?\\>"     . font-lock-constant-face)
+  ("\\_<&\\S-+"                           . font-lock-variable-name-face)
+  ("\\(?:^\\|\\s-\\)@\\S-+"               . font-lock-variable-name-face)
+  ("\\_<\\([a-zA-Z_][a-zA-Z0-9_]*\\):"    . font-lock-keyword-face)))
 
 (define-derived-mode ochre-mode prog-mode "Ochre"
   "Major Mode for editing Ochre source code."
