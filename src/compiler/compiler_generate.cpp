@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "compiler.h"
 
 void Compiler::generate_asm() {
@@ -11,11 +13,11 @@ void Compiler::generate_asm() {
     asmp.new_inst(asmp.inst_syscall());
 
     for (auto fn_key = program.functions.begin(); fn_key != program.functions.end(); fn_key++) {
-        Function function = fn_key->second;
+        const Function& function = fn_key->second;
         asmp.start_new_function("func_addr_" + std::to_string(function.addr));
         asmp.new_inst(asmp.inst_sub(Argument(Register::RSP), Argument(function.memory_capacity)));
 
-        for (Op op : function.ops) gen_op_asm(op, function.addr);
+        for (const Op& op : function.ops) gen_op_asm(op, function.addr);
 
         asmp.new_inst(asmp.inst_label("addr_" + std::to_string(function.addr) + "_return"));
         asmp.new_inst(asmp.inst_add(Argument(Register::RSP), Argument(function.memory_capacity)));
@@ -23,6 +25,6 @@ void Compiler::generate_asm() {
     }
 }
 
-void Compiler::write_asm_to_file(std::string output_filename) {
+void Compiler::write_asm_to_file(const std::string& output_filename) {
     asmp.write_to_file(output_filename);
 }

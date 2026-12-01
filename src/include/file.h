@@ -1,20 +1,20 @@
 #pragma once
 
 #include <fstream>
-#include <iostream>
 #include <string>
 
 class File {
   public:
     enum class Mode { READ, WRITE };
 
-    File(std::string filename, Mode mode);
-    ~File();
-    bool operator==(bool t);
+    File(const std::string& filename, Mode mode);
 
-    bool        exists();
-    void        writeln(std::string buf);
-    std::string readln();
+    // true while the file is open and no read/write has failed
+    explicit           operator bool() const { return static_cast<bool>(file); }
+    [[nodiscard]] bool exists() const { return static_cast<bool>(file); }
+
+    void                      writeln(const std::string& buf);
+    [[nodiscard]] std::string readln();
 
   private:
     std::fstream file;

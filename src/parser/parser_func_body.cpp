@@ -1,41 +1,35 @@
 #include "parser.h"
 
-std::vector<Op> Parser::link_ops(std::vector<Op> ops, std::map<std::string, uint64_t> labels) {
-    for (uint64_t i = 0; i < ops.size(); i++) {
-        Op current_op = ops.at(i);
+void Parser::link_ops(std::vector<Op>& ops, const std::map<std::string, uint64_t>& labels) {
+    for (Op& op : ops) {
+        if (op.type != Op::Type::JMP && op.type != Op::Type::CJMP) continue;
 
-        if (current_op.type == Op::Type::JMP || current_op.type == Op::Type::CJMP) {
-            if (labels.count(current_op.str_operand)) {
-                current_op.int_operand = labels.at(current_op.str_operand);
-                ops.at(i) = current_op;
-            } else {
-                print_error_at_loc(current_op.loc,
-                                   "label '" + current_op.str_operand + "' not found");
-                exit(1);
-            }
+        auto label = labels.find(op.str_operand);
+        if (label == labels.end()) {
+            print_error_at_loc(op.loc, "label '" + op.str_operand + "' not found");
+            exit(1);
         }
+        op.int_operand = static_cast<int64_t>(label->second);
     }
-
-    return ops;
 }
 
-void Parser::parse_func_body(Function* func) {
+void Parser::parse_func_body(Function& func) {
     std::map<std::string, uint64_t> labels;
     bool                            inside_function = true;
 
     while (inside_function) {
-        Op f_op = convert_token_to_op(tokens.at(i), func->var_offsets);
+        Op f_op = convert_token_to_op(tokens.at(i), func.var_offsets);
 
         switch (f_op.type) {
         case Op::Type::LABEL: {
-            if (labels.count(f_op.str_operand)) {
+            if (labels.contains(f_op.str_operand)) {
                 print_error_at_loc(f_op.loc, "redefinition of label '" + f_op.str_operand + "'");
                 exit(1);
             }
             std::string label_name = f_op.str_operand;
             labels.insert({f_op.str_operand, i});
             f_op.int_operand = i;
-            func->ops.push_back(f_op);
+            func.ops.push_back(f_op);
         } break;
 
         case Op::Type::DEFINE_VAR: {
@@ -45,31 +39,31 @@ void Parser::parse_func_body(Function* func) {
             if (!is_legal_name(var_name_tok)) {
                 print_error_at_loc(var_name_tok.loc, "illegal name for variable");
                 exit(1);
-            } else if (program.functions.count(var_name_tok.value)) {
+            } else if (program.functions.contains(var_name_tok.value)) {
                 print_error_at_loc(var_name_tok.loc, "name '" + var_name_tok.value +
                                                          "' already exists as a function");
                 exit(1);
-            } else if (program.structs.count(var_name_tok.value)) {
+            } else if (program.structs.contains(var_name_tok.value)) {
                 print_error_at_loc(var_name_tok.loc,
                                    "name '" + var_name_tok.value + "' already exists as a struct");
                 exit(1);
-            } else if (func->var_offsets.count(var_name_tok.value)) {
+            } else if (func.var_offsets.contains(var_name_tok.value)) {
                 print_error_at_loc(var_name_tok.loc,
                                    "variable '" + var_name_tok.value + "' already exists");
                 exit(1);
             }
 
-            func->var_offsets.insert(
+            func.var_offsets.insert(
                 {var_name_tok.value,
-                 {LangType(var_name_tok.loc, f_op.str_operand), func->memory_capacity}});
+                 {LangType(var_name_tok.loc, f_op.str_operand), func.memory_capacity}});
 
-            func->memory_capacity += sizeof_type(f_op.str_operand, program.structs);
+            func.memory_capacity += sizeof_type(f_op.str_operand, program.structs);
         } break;
 
         case Op::Type::SET: {
             // if setting a variable
-            if (func->var_offsets.count(f_op.str_operand)) {
-                LangType type = func->var_offsets.at(f_op.str_operand).first;
+            if (func.var_offsets.contains(f_op.str_operand)) {
+                LangType type = func.var_offsets.at(f_op.str_operand).first;
                 if (is_prim_type(type.base_type) || is_pointer(type)) {
                     // 8bit values
                     if (sizeof_type(type) == 1) f_op.mode = Op::Mode::BIT_8;
@@ -79,18 +73,18 @@ void Parser::parse_func_body(Function* func) {
                 } else
                     f_op.mode = Op::Mode::STRUCT;
                 f_op.type = Op::Type::SET_VAR;
-                f_op.int_operand = func->var_offsets.at(f_op.str_operand)
-                                       .second;  // offset to location of variable
+                f_op.int_operand =
+                    func.var_offsets.at(f_op.str_operand).second;  // offset to location of variable
                 f_op.int_operand_2 =
                     sizeof_type(type, program.structs);  // size of type (amount of data
                                                          // needed to move it around)
-                func->ops.push_back(f_op);
-            } else if (program.structs.count(f_op.str_operand) || is_prim_type(f_op.str_operand) ||
-                       is_pointer(f_op.str_operand)) {
+                func.ops.push_back(f_op);
+            } else if (program.structs.contains(f_op.str_operand) ||
+                       is_prim_type(f_op.str_operand) || is_pointer(f_op.str_operand)) {
                 // if setting value of pointer
                 if (is_pointer(f_op.str_operand)) {
                     std::pair<std::string, int> type_pair = parse_type_str(f_op.str_operand);
-                    if (program.structs.count(type_pair.first) || is_prim_type(type_pair.first))
+                    if (program.structs.contains(type_pair.first) || is_prim_type(type_pair.first))
                         f_op.mode = Op::Mode::BIT_64;
                     else {
                         print_error_at_loc(
@@ -113,7 +107,7 @@ void Parser::parse_func_body(Function* func) {
                 f_op.int_operand = sizeof_type(f_op.str_operand,
                                                program.structs);  // size of type (amount of data
                                                                   // needed to move around)
-                func->ops.push_back(f_op);
+                func.ops.push_back(f_op);
             }
             // if setting value of struct member
             else {
@@ -130,14 +124,14 @@ void Parser::parse_func_body(Function* func) {
                 }
 
                 // if setting pointer member
-                if (program.structs.count(split_cmd.front())) {
+                if (program.structs.contains(split_cmd.front())) {
                     std::pair<LangType, int> member_type_offset =
                         struct_member_offset(f_op, program.structs);
                     f_op.type = Op::Type::SET_PTR_STRUCT_MEMBER;
                     if (member_type_offset.first.ptr_to_trace > 0)  // if it is a pointer, whether
                                                                     // to a primitive or a struct
                         f_op.mode = Op::Mode::BIT_64;
-                    else if (program.structs.count(member_type_offset.first.base_type))
+                    else if (program.structs.contains(member_type_offset.first.base_type))
                         f_op.mode = Op::Mode::STRUCT;
                     // 8bit values
                     else if (sizeof_type(member_type_offset.first, program.structs) == 1)
@@ -150,16 +144,16 @@ void Parser::parse_func_body(Function* func) {
                         member_type_offset.second;  // relative offset of member in pointer
                     f_op.int_operand_2 = sizeof_type(member_type_offset.first,
                                                      program.structs);  // size of member
-                    func->ops.push_back(f_op);
+                    func.ops.push_back(f_op);
                 }
                 // if setting variable member
                 else {
                     std::pair<LangType, int> member_type_offset =
-                        variable_member_offset(f_op, func->var_offsets, program.structs);
+                        variable_member_offset(f_op, func.var_offsets, program.structs);
                     if (member_type_offset.first.ptr_to_trace > 0)  // if it is a pointer, whether
                                                                     // to a primitive or a struct
                         f_op.mode = Op::Mode::BIT_64;
-                    else if (program.structs.count(member_type_offset.first.base_type))
+                    else if (program.structs.contains(member_type_offset.first.base_type))
                         f_op.mode = Op::Mode::STRUCT;
                     // 8bit values
                     else if (sizeof_type(member_type_offset.first, program.structs) == 1)
@@ -172,15 +166,15 @@ void Parser::parse_func_body(Function* func) {
                         member_type_offset.second;  // offset to where member is located
                     f_op.int_operand_2 = sizeof_type(member_type_offset.first,
                                                      program.structs);  // size of member
-                    func->ops.push_back(f_op);
+                    func.ops.push_back(f_op);
                 }
             }
         } break;
 
         case Op::Type::READ: {
             // if reading a variable
-            if (func->var_offsets.count(f_op.str_operand)) {
-                LangType type = func->var_offsets.at(f_op.str_operand).first;
+            if (func.var_offsets.contains(f_op.str_operand)) {
+                LangType type = func.var_offsets.at(f_op.str_operand).first;
                 if (!is_prim_type(type) && !is_pointer(type)) {
                     print_error_at_loc(f_op.loc,
                                        "Can't read whole variable for a "
@@ -196,11 +190,11 @@ void Parser::parse_func_body(Function* func) {
                     f_op.mode = Op::Mode::BIT_64;
 
                 f_op.type = Op::Type::READ_VAR;
-                f_op.int_operand = func->var_offsets.at(f_op.str_operand).second;
-                func->ops.push_back(f_op);
+                f_op.int_operand = func.var_offsets.at(f_op.str_operand).second;
+                func.ops.push_back(f_op);
             }
             // if reading value of pointer
-            else if (program.structs.count(f_op.str_operand) || is_prim_type(f_op.str_operand)) {
+            else if (program.structs.contains(f_op.str_operand) || is_prim_type(f_op.str_operand)) {
                 if (!is_prim_type(f_op.str_operand) && !is_pointer(f_op.str_operand)) {
                     print_error_at_loc(f_op.loc,
                                        "Can't read and push struct onto the "
@@ -217,7 +211,7 @@ void Parser::parse_func_body(Function* func) {
 
                 f_op.type = Op::Type::READ_PTR;
                 f_op.int_operand = sizeof_type(f_op.str_operand, program.structs);
-                func->ops.push_back(f_op);
+                func.ops.push_back(f_op);
             }
             // if reading value of struct member
             else {
@@ -225,7 +219,7 @@ void Parser::parse_func_body(Function* func) {
                 std::vector<std::string> split_cmd = split_by_dot(f_op.str_operand);
 
                 // if reading pointer member
-                if (program.structs.count(split_cmd.front())) {
+                if (program.structs.contains(split_cmd.front())) {
                     std::pair<LangType, int> member_type_offset =
                         struct_member_offset(f_op, program.structs);
                     f_op.type = Op::Type::READ_PTR_STRUCT_MEMBER;
@@ -233,7 +227,7 @@ void Parser::parse_func_body(Function* func) {
                     if (member_type_offset.first.ptr_to_trace > 0)  // if it is a pointer, whether
                                                                     // to a primitive or a struct
                         f_op.mode = Op::Mode::BIT_64;
-                    else if (program.structs.count(member_type_offset.first.base_type))
+                    else if (program.structs.contains(member_type_offset.first.base_type))
                         f_op.mode = Op::Mode::STRUCT;
                     // 8bit values
                     else if (sizeof_type(member_type_offset.first, program.structs) == 1)
@@ -245,16 +239,16 @@ void Parser::parse_func_body(Function* func) {
                     f_op.int_operand =
                         member_type_offset.second;  // relative offset of member in pointer
                     f_op.int_operand_2 = sizeof_type(member_type_offset.first, program.structs);
-                    func->ops.push_back(f_op);
+                    func.ops.push_back(f_op);
                 }
                 // if reading variable member
                 else {
                     std::pair<LangType, int> member_type_offset =
-                        variable_member_offset(f_op, func->var_offsets, program.structs);
+                        variable_member_offset(f_op, func.var_offsets, program.structs);
                     if (member_type_offset.first.ptr_to_trace > 0)  // if it is a pointer, whether
                                                                     // to a primitive or a struct
                         f_op.mode = Op::Mode::BIT_64;
-                    else if (program.structs.count(member_type_offset.first.base_type))
+                    else if (program.structs.contains(member_type_offset.first.base_type))
                         f_op.mode = Op::Mode::STRUCT;
                     // 8bit values
                     else if (sizeof_type(member_type_offset.first, program.structs) == 1)
@@ -267,7 +261,7 @@ void Parser::parse_func_body(Function* func) {
                     f_op.int_operand =
                         member_type_offset.second;  // offset to where member is located
                     f_op.int_operand_2 = sizeof_type(member_type_offset.first, program.structs);
-                    func->ops.push_back(f_op);
+                    func.ops.push_back(f_op);
                 }
             }
         } break;
@@ -278,17 +272,17 @@ void Parser::parse_func_body(Function* func) {
             if (i >= tokens.size()) break;
             Token label_jumpto_tok = tokens.at(i);
             f_op.str_operand = label_jumpto_tok.value;
-            func->ops.push_back(f_op);
+            func.ops.push_back(f_op);
         } break;
 
         case Op::Type::PUSH_VAR: {
-            f_op.int_operand = func->var_offsets.at(f_op.str_operand).second;
-            func->ops.push_back(f_op);
+            f_op.int_operand = func.var_offsets.at(f_op.str_operand).second;
+            func.ops.push_back(f_op);
         } break;
 
         case Op::Type::PUSH_TYPE_INSTANCE: {
             f_op.int_operand = sizeof_type(f_op.str_operand, program.structs) * f_op.int_operand;
-            func->ops.push_back(f_op);
+            func.ops.push_back(f_op);
         } break;
 
         case Op::Type::FUN:
@@ -296,7 +290,7 @@ void Parser::parse_func_body(Function* func) {
         case Op::Type::IMPORT:
         case Op::Type::CONST: inside_function = false; break;
 
-        default: func->ops.push_back(f_op); break;
+        default: func.ops.push_back(f_op); break;
         };
 
         if (!inside_function)
@@ -306,5 +300,5 @@ void Parser::parse_func_body(Function* func) {
 
         if (i >= tokens.size()) inside_function = false;
     }
-    func->ops = link_ops(func->ops, labels);
+    link_ops(func.ops, labels);
 };

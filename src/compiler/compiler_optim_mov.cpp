@@ -14,7 +14,7 @@ bool Compiler::check_mov_reg_args(Instruction i) {
 }
 
 void Compiler::compare_stored_values_mov(Instruction i, Register write_reg, int64_t save_value) {
-    if (stored_registers.count(write_reg)) {
+    if (stored_registers.contains(write_reg)) {
         int64_t diff = save_value - stored_registers.at(write_reg);
         if (diff == 0)
             erase_idx(idx);
@@ -30,7 +30,7 @@ void Compiler::compare_stored_values_mov(Instruction i, Register write_reg, int6
     if (save_value == 0) set_idx(idx, asmp.inst_xor(i.arguments.front(), i.arguments.front()));
 }
 
-void Compiler::optimize_consecutive_movs(uint64_t mov_idx) {
+void Compiler::optimize_consecutive_movs(std::size_t mov_idx) {
     /*
       after we create a mov instruction after a push/pop, there is a small
       chance that this mov is right after another mov instruction. if the
@@ -80,7 +80,7 @@ void Compiler::handle_mov_reg_optim() {
     case Argument::Type::INTEGER: int_val = save_value.int_value; break;
 
     case Argument::Type::REGISTER: {
-        if (!stored_registers.count(save_value.reg_value)) {
+        if (!stored_registers.contains(save_value.reg_value)) {
             remove_stored_register(write_reg.reg_value);
             return;
         }
@@ -90,7 +90,7 @@ void Compiler::handle_mov_reg_optim() {
     case Argument::Type::VARIABLE: remove_stored_register(write_reg.reg_value); return;
     }
 
-    if (stored_registers.count(write_reg.reg_value)) {
+    if (stored_registers.contains(write_reg.reg_value)) {
         int64_t diff = int_val - stored_registers.at(write_reg.reg_value);
         if (diff == 0) erase_idx(idx);
         stored_registers[write_reg.reg_value] = int_val;

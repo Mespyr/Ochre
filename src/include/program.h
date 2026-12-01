@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "location.h"
@@ -14,10 +15,10 @@ enum LangPrimType { TYPE_CHAR, TYPE_INT, PRIM_TYPES_COUNT };
 
 class LangType {
   public:
-    LangType(Location loc) : loc(loc) {}
-    LangType(Location loc, std::string type_str);
+    explicit LangType(Location loc) : loc(std::move(loc)) {}
+    LangType(Location loc, const std::string& type_str);
     LangType(Location loc, std::string base_type, int ptr_to_trace)
-        : loc(loc), base_type(base_type), ptr_to_trace(ptr_to_trace) {}
+        : loc(std::move(loc)), base_type(std::move(base_type)), ptr_to_trace(ptr_to_trace) {}
 
     Location loc;
     // base type of the thing (ex: int, or some custom type)
@@ -27,13 +28,11 @@ class LangType {
     int ptr_to_trace = 0;
 };
 
-#include "error.h"
-
 // PROGRAM BLOCKS
 
 class Const {
   public:
-    Const(Location loc, int64_t value) : loc(loc), value(value) {}
+    Const(Location loc, int64_t value) : loc(std::move(loc)), value(value) {}
 
     Location loc;
     int64_t  value;
@@ -47,7 +46,7 @@ struct FunctionSignature {
 class Function {
   public:
     Function(Location loc, int addr, FunctionSignature signature)
-        : loc(loc), addr(addr), signature(signature) {}
+        : loc(std::move(loc)), addr(addr), signature(std::move(signature)) {}
 
     Location                                        loc;
     int                                             addr;
@@ -60,7 +59,7 @@ class Function {
 class Struct {
   public:
     Struct(Location loc, std::map<std::string, std::pair<LangType, int>> members, int size)
-        : loc(loc), members(members), size(size) {}
+        : loc(std::move(loc)), members(std::move(members)), size(size) {}
 
     Location                                        loc;
     std::map<std::string, std::pair<LangType, int>> members;
@@ -76,27 +75,27 @@ class Program {
 
 // UTIL
 
-std::vector<std::string>    split_by_dot(std::string str);
-std::pair<std::string, int> parse_type_str(std::string str);
-std::string                 human_readable_type(LangType t);
+std::vector<std::string>    split_by_dot(const std::string& str);
+std::pair<std::string, int> parse_type_str(const std::string& str);
+std::string                 human_readable_type(const LangType& t);
 
-std::pair<LangType, int> struct_member_offset(Op op, std::map<std::string, Struct> structs);
+std::pair<LangType, int> struct_member_offset(const Op& op, std::map<std::string, Struct> structs);
 std::pair<LangType, int> variable_member_offset(
-    Op op, std::map<std::string, std::pair<LangType, int>> var_offsets,
+    const Op& op, std::map<std::string, std::pair<LangType, int>> var_offsets,
     std::map<std::string, Struct> structs);
 
 std::string prim_type_name(LangPrimType type);
 
-int sizeof_type(LangType type, std::map<std::string, Struct> structs = {});
-int sizeof_type(std::string type, std::map<std::string, Struct> structs = {});
+int sizeof_type(const LangType& type, std::map<std::string, Struct> structs = {});
+int sizeof_type(const std::string& type, std::map<std::string, Struct> structs = {});
 
-bool types_equal(LangType a, LangType b);
+bool types_equal(const LangType& a, const LangType& b);
 
-bool is_prim_type(LangType t);
-bool is_prim_type(std::string t);
+bool is_prim_type(const LangType& t);
+bool is_prim_type(const std::string& t);
 
-bool is_prim_type_int(LangType t);
-bool is_prim_type_int(std::string t);
+bool is_prim_type_int(const LangType& t);
+bool is_prim_type_int(const std::string& t);
 
-bool is_pointer(LangType t);
-bool is_pointer(std::string t);
+bool is_pointer(const LangType& t);
+bool is_pointer(const std::string& t);

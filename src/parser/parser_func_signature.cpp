@@ -15,11 +15,11 @@ FunctionSignature Parser::parse_func_signature() {
         Token       tok = tokens.at(i);
         std::string tok_base_value = parse_type_str(tok.value).first;
         // if not a primitive type or a struct
-        if (!is_prim_type(tok_base_value) && !program.structs.count(tok_base_value)) {
+        if (!is_prim_type(tok_base_value) && !program.structs.contains(tok_base_value)) {
             print_error_at_loc(tok.loc, "unknown argument type '" + tok.value + "'");
             exit(1);
         }
-        signature.argument_stack.push_back(LangType(tok.loc, tok.value));
+        signature.argument_stack.emplace_back(tok.loc, tok.value);
 
         i++;
         if (i > tokens.size() - 1) {
@@ -43,11 +43,11 @@ FunctionSignature Parser::parse_func_signature() {
             Token       tok = tokens.at(i);
             std::string tok_base_value = parse_type_str(tok.value).first;
             // if isn't a primitive type or struct
-            if (!is_prim_type(tok_base_value) && !program.structs.count(tok_base_value)) {
+            if (!is_prim_type(tok_base_value) && !program.structs.contains(tok_base_value)) {
                 print_error_at_loc(tok.loc, "unknown return type '" + tok.value + "'");
                 exit(1);
             }
-            signature.return_stack.push_back(LangType(tok.loc, tok.value));
+            signature.return_stack.emplace_back(tok.loc, tok.value);
 
             i++;
             if (i > tokens.size() - 1) {

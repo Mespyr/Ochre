@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <string>
 
 #include "error.h"
@@ -10,12 +9,12 @@ class ArgParser {
     ArgParser(int argc, const char* argv[]);
     void print_help();
 
-    std::string input_filename();
-    std::string output_filename();
-    std::string asm_filename();
-    std::string error_message();
-    bool        has_error();
-    bool        needs_help();
+    std::string        input_filename();
+    std::string        output_filename();
+    std::string        asm_filename();
+    std::string        error_message();
+    [[nodiscard]] bool has_error() const;
+    [[nodiscard]] bool needs_help() const;
 
   private:
     std::string program_name;

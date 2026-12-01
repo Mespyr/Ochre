@@ -1,18 +1,18 @@
 #include "parser.h"
 
-Op Parser::convert_token_to_op(Token                                           tok,
-                               std::map<std::string, std::pair<LangType, int>> var_offsets) {
+Op Parser::convert_token_to_op(Token                                                  tok,
+                               const std::map<std::string, std::pair<LangType, int>>& var_offsets) {
     static_assert(std::to_underlying(Op::Type::COUNT) == 57,
                   "unhandled op types in Parser::convert_token_to_op()");
 
     if (tok.type == Token::Type::WORD) {
-        if (Op::symbols_map.count(tok.value)) return Op(tok.loc, Op::symbols_map.at(tok.value));
+        if (Op::symbols_map.contains(tok.value)) return Op(tok.loc, Op::symbols_map.at(tok.value));
         // other
         // Op::Type::PUSH_TYPE_INST
         else if (tok.value.front() == '<' && tok.value.back() == '>') {
             std::string push_struct_name =
                 parse_type_str(tok.value.substr(1, tok.value.size() - 2)).first;
-            if (program.structs.count(push_struct_name) || is_prim_type(push_struct_name)) {
+            if (program.structs.contains(push_struct_name) || is_prim_type(push_struct_name)) {
                 return Op(tok.loc, Op::Type::PUSH_TYPE_INSTANCE, 1, push_struct_name);
             }
             uint64_t colon_pos = push_struct_name.find(':');
@@ -26,19 +26,24 @@ Op Parser::convert_token_to_op(Token                                           t
             // we know there is a colon somewhere, might be an array
             std::string new_push_struct_name = push_struct_name.substr(0, colon_pos);
             std::string amount = push_struct_name.substr(colon_pos + 1);
-            if (!program.structs.count(new_push_struct_name) &&
+            if (!program.structs.contains(new_push_struct_name) &&
                 !is_prim_type(new_push_struct_name)) {
                 print_error_at_loc(tok.loc, "unknown type in 'push type instance' (<...>), '" +
                                                 new_push_struct_name + "'");
                 exit(1);
             }
             // if the value is a constant
-            if (program.consts.count(amount))
+            if (program.consts.contains(amount))
                 return Op(tok.loc, Op::Type::PUSH_TYPE_INSTANCE, program.consts.at(amount).value,
                           new_push_struct_name);
             // if the value is a number
             if (is_number(amount)) {
-                return Op(tok.loc, Op::Type::PUSH_TYPE_INSTANCE, atol(amount.c_str()),
+                std::optional<int64_t> amount_value = parse_int(amount);
+                if (!amount_value) {
+                    print_error_at_loc(tok.loc, "integer '" + amount + "' doesn't fit in 64 bits");
+                    exit(1);
+                }
+                return Op(tok.loc, Op::Type::PUSH_TYPE_INSTANCE, *amount_value,
                           new_push_struct_name);
             }
             print_error_at_loc(tok.loc,
@@ -48,17 +53,17 @@ Op Parser::convert_token_to_op(Token                                           t
             exit(1);
         }
         // Op::Type::TYPE_CAST
-        else if (tok.value.compare(0, 5, "cast:") == 0) {
+        else if (tok.value.starts_with("cast:")) {
             std::string                 full_type_str = tok.value.substr(5);
             std::pair<std::string, int> type = parse_type_str(full_type_str);
             // if the type is a struct and not a pointer
-            if (program.structs.count(type.first) && type.second == 0) {
+            if (program.structs.contains(type.first) && type.second == 0) {
                 print_error_at_loc(tok.loc,
                                    "cannot cast type to a non-pointer struct "
                                    "since those cannot exist on the stack");
                 exit(1);
 
-            } else if (is_prim_type(type.first) || program.structs.count(type.first))
+            } else if (is_prim_type(type.first) || program.structs.contains(type.first))
                 // if the struct is a primitive type or a struct pointer
                 return Op(tok.loc, Op::Type::TYPE_CAST, full_type_str);
             else {
@@ -67,9 +72,9 @@ Op Parser::convert_token_to_op(Token                                           t
             }
         }
         // Op::Type::FUNCTION_CALL
-        else if (program.functions.count(tok.value))
+        else if (program.functions.contains(tok.value))
             return Op(tok.loc, Op::Type::FUNCTION_CALL, tok.value);
-        else if (program.consts.count(tok.value))
+        else if (program.consts.contains(tok.value))
             return Op(tok.loc, Op::Type::PUSH_INT, program.consts.at(tok.value).value);
         // Op::Type::LABEL
         else if (tok.value.back() == ':') {
@@ -98,20 +103,25 @@ Op Parser::convert_token_to_op(Token                                           t
         }
 
         // Op::Type::DEFINE_VAR
-        else if (is_prim_type(tok.value) || program.structs.count(tok.value) ||
+        else if (is_prim_type(tok.value) || program.structs.contains(tok.value) ||
                  is_pointer(tok.value))
             return Op(tok.loc, Op::Type::DEFINE_VAR, tok.value);
         // OP::Type::PUSH_VAR
-        else if (var_offsets.count(tok.value))
+        else if (var_offsets.contains(tok.value))
             return Op(tok.loc, Op::Type::PUSH_VAR, tok.value);
 
         else if (tok.value == "[" || tok.value == "]" || tok.value == "(" || tok.value == ")") {
             print_error_at_loc(tok.loc, "unexpected '" + tok.value + "' char found while parsing");
             exit(1);
         }
-    } else if (tok.type == Token::Type::INT)
-        return Op(tok.loc, Op::Type::PUSH_INT, atol(tok.value.c_str()));
-    else if (tok.type == Token::Type::CHAR) {
+    } else if (tok.type == Token::Type::INT) {
+        std::optional<int64_t> value = parse_int(tok.value);
+        if (!value) {
+            print_error_at_loc(tok.loc, "integer '" + tok.value + "' doesn't fit in 64 bits");
+            exit(1);
+        }
+        return Op(tok.loc, Op::Type::PUSH_INT, *value);
+    } else if (tok.type == Token::Type::CHAR) {
         // escape sequence char token (since a length of 3 is one char + 2 "'"s
         std::string val = tok.value.substr(1, tok.value.length() - 2);
         if (tok.value.length() > 3) {

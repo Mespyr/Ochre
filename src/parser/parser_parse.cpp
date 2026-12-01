@@ -10,7 +10,7 @@ void Parser::parse() {
         case Op::Type::STRUCT: parse_struct(current_op); break;
 
         case Op::Type::IMPORT: {
-            if (i++ == tokens.size()) {
+            if (++i >= tokens.size()) {
                 print_error_at_loc(current_op.loc, "Unexpected '" +
                                                        Op::symbols_map.at(Op::Type::IMPORT) +
                                                        "' found while parsing");
@@ -36,9 +36,9 @@ void Parser::parse() {
 
             if (std::find(import_paths.begin(), import_paths.end(), file_path) ==
                 import_paths.end()) {
-                lexer->set_file(file_path);
-                lexer->tokenize();
-                tokens.insert(tokens.begin() + i + 1, lexer->tokens.begin(), lexer->tokens.end());
+                lexer.set_file(file_path);
+                lexer.tokenize();
+                tokens.insert(tokens.begin() + i + 1, lexer.tokens.begin(), lexer.tokens.end());
                 import_paths.push_back(file_path);
             }
         } break;
@@ -59,10 +59,10 @@ void Parser::parse() {
             if (!is_legal_name(name_token)) {
                 print_error_at_loc(name_token.loc, "illegal name for function");
                 exit(1);
-            } else if (program.functions.count(const_name)) {
+            } else if (program.functions.contains(const_name)) {
                 print_error_at_loc(name_token.loc, "function '" + const_name + "' already exists");
                 exit(1);
-            } else if (program.structs.count(const_name)) {
+            } else if (program.structs.contains(const_name)) {
                 print_error_at_loc(name_token.loc, "struct '" + const_name + "' already exists");
                 exit(1);
             }

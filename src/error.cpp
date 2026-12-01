@@ -1,53 +1,43 @@
 #include "include/error.h"
 
-void print_error(std::string message) { std::cerr << "ERROR: " << message << std::endl; }
+#include <iostream>
 
-void print_error_at_loc(Location loc, std::string message) {
+void print_error(const std::string& message) { std::cerr << "ERROR: " << message << '\n'; }
+
+namespace {
+
+// prints the source line with the location underlined, then "<label><message>"
+void print_at_loc(const Location& loc, const std::string& label, const std::string& message) {
     std::cerr << "┌[" << loc.file_location << ":" << loc.line_number << ":"
               << loc.column_number_start << "]\n";
     std::cerr << "│ " << loc.line << "\n└ ";
 
-    for (uint64_t i = 0; i < loc.column_number_start; i++) {
-        if (loc.line.at(i) == '\t')
-            std::cerr << "\t";
-        else
-            std::cerr << " ";
-    }
+    // a location can extend past the end of its line (ex: an unterminated char at EOL)
+    auto is_tab = [&](uint64_t column) {
+        return column < loc.line.size() && loc.line[column] == '\t';
+    };
 
-    for (uint64_t i = loc.column_number_start; i < loc.column_number_end; i++) {
-        if (loc.line.at(i) == '\t')
-            std::cerr << "\t";
-        else
-            std::cerr << "^";
-    }
+    // tabs are copied as they are so the underline lines up with the source line
+    for (uint64_t i = 0; i < loc.column_number_start; i++) std::cerr << (is_tab(i) ? '\t' : ' ');
+    for (uint64_t i = loc.column_number_start; i < loc.column_number_end; i++)
+        std::cerr << (is_tab(i) ? '\t' : '^');
 
-    std::cerr << " " << message << std::endl;
+    std::cerr << ' ' << label << message << '\n';
 }
 
-void print_note_at_loc(Location loc, std::string message) {
-    std::cerr << "┌[" << loc.file_location << ":" << loc.line_number << ":"
-              << loc.column_number_start << "]\n";
-    std::cerr << "│ " << loc.line << "\n└ ";
+}  // namespace
 
-    for (uint64_t i = 0; i < loc.column_number_start; i++) {
-        if (loc.line.at(i) == '\t')
-            std::cerr << "\t";
-        else
-            std::cerr << " ";
-    }
-
-    for (uint64_t i = loc.column_number_start; i < loc.column_number_end; i++) {
-        if (loc.line.at(i) == '\t')
-            std::cerr << "\t";
-        else
-            std::cerr << "^";
-    }
-
-    std::cerr << " NOTE: " << message << std::endl;
+void print_error_at_loc(const Location& loc, const std::string& message) {
+    print_at_loc(loc, "", message);
 }
 
-void print_not_enough_arguments_error(Location loc, int expected, int actual, std::string name,
-                                      std::string fullname, bool is_func) {
+void print_note_at_loc(const Location& loc, const std::string& message) {
+    print_at_loc(loc, "NOTE: ", message);
+}
+
+void print_not_enough_arguments_error(const Location& loc, std::size_t expected, std::size_t actual,
+                                      const std::string& name, const std::string& fullname,
+                                      bool is_func) {
     if (is_func)
         // not enough items on stack for function 'name' (expected 'expected',
         // got 'actual')
@@ -68,14 +58,16 @@ void print_not_enough_arguments_error(Location loc, int expected, int actual, st
                                     ", got " + std::to_string(actual) + ")");
 }
 
-void print_invalid_combination_of_types_error(Location loc, std::vector<LangType> types,
-                                              std::string name, std::string fullname,
+void print_invalid_combination_of_types_error(const Location&              loc,
+                                              const std::vector<LangType>& types,
+                                              const std::string& name, const std::string& fullname,
                                               bool is_func) {
     // ex: 'int, int, ptr, int'
     std::string types_str;
-    for (uint64_t i = 0; i < types.size() - 1; i++)
-        types_str.append(human_readable_type(types.at(i)) + ", ");
-    types_str.append(human_readable_type(types.back()));
+    for (std::size_t i = 0; i < types.size(); i++) {
+        if (i > 0) types_str.append(", ");
+        types_str.append(human_readable_type(types[i]));
+    }
 
     if (is_func)
         // invalid types for function 'name' (fullname) (types_str)
@@ -89,8 +81,9 @@ void print_invalid_combination_of_types_error(Location loc, std::vector<LangType
                                     types_str + ")");
 }
 
-void print_invalid_type_error(Location loc, std::string expected, std::string actual,
-                              std::string name, std::string fullname, bool is_func) {
+void print_invalid_type_error(const Location& loc, const std::string& expected,
+                              const std::string& actual, const std::string& name,
+                              const std::string& fullname, bool is_func) {
     if (is_func)
         // invalid argument type for function 'name' (expected 'expected', got
         // 'actual')

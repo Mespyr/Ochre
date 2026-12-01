@@ -1,11 +1,11 @@
 #pragma once
 
-#include <assert.h>
-
+#include <cassert>
 #include <cstdint>
 #include <cstring>
-#include <fstream>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "../include/error.h"
@@ -31,4 +31,6 @@ class Lexer {
 };
 
 // util
-bool is_number(std::string n);
+bool is_number(const std::string& n);
+// parses a base-10 integer, nullopt if `str` isn't one or doesn't fit in an int64_t
+std::optional<int64_t> parse_int(std::string_view str);

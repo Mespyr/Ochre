@@ -1,10 +1,7 @@
 #pragma once
 
-#include <assert.h>
-
 #include <cstdint>
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -110,26 +107,29 @@ class Op {
         {"jmp", Type::JMP},        {"cjmp", Type::CJMP},      {"delete", Type::DELETE_PTR},
         {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN},  {"creturn", Type::CRETURN}};
 
-    Op(Location loc, Type type) : loc(loc), type(type) {}
+    Op(Location loc, Type type) : loc(std::move(loc)), type(type) {}
 
     Op(Location loc, Type type, int64_t int_operand)
-        : loc(loc), type(type), int_operand(int_operand) {}
+        : loc(std::move(loc)), type(type), int_operand(int_operand) {}
 
     Op(Location loc, Type type, std::string str_operand)
-        : loc(loc), type(type), str_operand(str_operand) {}
+        : loc(std::move(loc)), type(type), str_operand(std::move(str_operand)) {}
 
     Op(Location loc, Type type, int64_t int_operand, std::string str_operand)
-        : loc(loc), type(type), int_operand(int_operand), str_operand(str_operand) {}
+        : loc(std::move(loc)),
+          type(type),
+          int_operand(int_operand),
+          str_operand(std::move(str_operand)) {}
 
-    bool is_prim_type_mode();
+    [[nodiscard]] bool is_prim_type_mode() const;
 
     Location loc;
     Type     type;
 
-    int64_t     int_operand;
-    int64_t     int_operand_2;
+    int64_t     int_operand = 0;
+    int64_t     int_operand_2 = 0;
     std::string str_operand;
-    Mode        mode;
+    Mode        mode = Mode::BIT_64;
 };
 
-bool is_builtin_word(std::string word);
+bool is_builtin_word(const std::string& word);

@@ -1,6 +1,6 @@
 #include "compiler.h"
 
-void Compiler::handle_write_data_to_ptr(Op op) {
+void Compiler::handle_write_data_to_ptr(const Op& op) {
     // rax is the ptr to write to
     // rbx is the data
     switch (op.mode) {
@@ -23,7 +23,7 @@ void Compiler::handle_write_data_to_ptr(Op op) {
     };
 }
 
-void Compiler::handle_copy_ptr_to_ptr(Op op) {
+void Compiler::handle_copy_ptr_to_ptr(const Op& op) {
     // rax is ptr to write to
     // rbx is ptr to read from
     switch (op.mode) {
@@ -44,7 +44,7 @@ void Compiler::handle_copy_ptr_to_ptr(Op op) {
     }
 }
 
-void Compiler::handle_read_data_from_ptr(Op op) {
+void Compiler::handle_read_data_from_ptr(const Op& op) {
     // rax is the pointer to read from
     // rbx is the data pushed onto the stack
     // unless pushing struct; we then push rax onto stack

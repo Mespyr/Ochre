@@ -1,3 +1,6 @@
+#include <cerrno>
+#include <cstring>
+
 #include "lexer.h"
 
 void Lexer::tokenize_line() {
@@ -24,10 +27,10 @@ void Lexer::tokenize_line() {
             // inc col_end so it points to after '"'
             column_number_end++;
 
-            tokens.push_back(Token(
+            tokens.emplace_back(
                 line.substr(column_number_start, column_number_end - column_number_start),
                 Token::Type::STRING,
-                Location(line_number, column_number_start, column_number_end, line, filename)));
+                Location(line_number, column_number_start, column_number_end, line, filename));
 
         }
         // if token is a char
@@ -60,18 +63,18 @@ void Lexer::tokenize_line() {
             }
             // point the end after "'"
             column_number_end++;
-            tokens.push_back(Token(
+            tokens.emplace_back(
                 line.substr(column_number_start, column_number_end - column_number_start),
                 Token::Type::CHAR,
-                Location(line_number, column_number_start, column_number_end, line, filename)));
+                Location(line_number, column_number_start, column_number_end, line, filename));
 
         }
         // if token is any of these chars ()[]
         else if (line.at(column_number_start) == '(' || line.at(column_number_start) == ')' ||
                  line.at(column_number_start) == '[' || line.at(column_number_start) == ']') {
-            tokens.push_back(Token(line.substr(column_number_start, 1), Token::Type::WORD,
-                                   Location(line_number, column_number_start,
-                                            column_number_start + 1, line, filename)));
+            tokens.emplace_back(line.substr(column_number_start, 1), Token::Type::WORD,
+                                Location(line_number, column_number_start, column_number_start + 1,
+                                         line, filename));
             // one after the char
             column_number_end = column_number_start + 1;
         } else {
@@ -82,9 +85,9 @@ void Lexer::tokenize_line() {
             Token::Type token_type = Token::Type::WORD;
             if (is_number(token_str)) token_type = Token::Type::INT;
 
-            tokens.push_back(Token(
+            tokens.emplace_back(
                 token_str, token_type,
-                Location(line_number, column_number_start, column_number_end, line, filename)));
+                Location(line_number, column_number_start, column_number_end, line, filename));
         }
 
         // get start position of next token
@@ -100,7 +103,7 @@ void Lexer::tokenize() {
     }
 
     line_number = 0;
-    while (file == true) {
+    while (file) {
         line = file.readln();
         line_number++;
         tokenize_line();

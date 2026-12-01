@@ -5,8 +5,9 @@ void Compiler::handle_stack_pop_optim() {
     remove_stored_register(i.arguments.front().reg_value);
 
     // find most recent push
-    int64_t push_idx = find_idx_for_top_push();
-    if (push_idx == -1) return;
+    std::optional<std::size_t> found_push_idx = find_idx_for_top_push();
+    if (!found_push_idx) return;
+    std::size_t push_idx = *found_push_idx;
 
     // assumes that we are popping to a register (we only pop to registers)
     Argument set_arg = i.arguments.front();

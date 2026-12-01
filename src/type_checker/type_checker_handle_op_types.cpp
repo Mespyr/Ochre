@@ -1,6 +1,6 @@
 #include "type_checker.h"
 
-void TypeChecker::handle_arithmetic_op(Op op) {
+void TypeChecker::handle_arithmetic_op(const Op& op) {
     std::string fullname;
 
     switch (op.type) {
@@ -22,15 +22,14 @@ void TypeChecker::handle_arithmetic_op(Op op) {
         exit(1);
     }
 
-    LangType a = type_stack.back();
+    LangType a = std::move(type_stack.back());
     type_stack.pop_back();
-    LangType b = type_stack.back();
+    LangType b = std::move(type_stack.back());
     type_stack.pop_back();
 
     if (is_prim_type_int(a) && is_prim_type_int(b)) {
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
-        if (op.type == Op::Type::DIV)
-            type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
+        if (op.type == Op::Type::DIV) type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
     } else {
         print_invalid_combination_of_types_error(op.loc, {b, a}, Op::symbols_map.at(op.type),
                                                  fullname);
@@ -40,8 +39,8 @@ void TypeChecker::handle_arithmetic_op(Op op) {
     }
 }
 
-void TypeChecker::handle_comparison_op(Op op) {
-    std::string fullname = "";
+void TypeChecker::handle_comparison_op(const Op& op) {
+    std::string fullname;
 
     switch (op.type) {
     case Op::Type::EQUAL: fullname = "equal to"; break;
@@ -66,13 +65,13 @@ void TypeChecker::handle_comparison_op(Op op) {
         exit(1);
     }
 
-    LangType a = type_stack.back();
+    LangType a = std::move(type_stack.back());
     type_stack.pop_back();
-    LangType b = type_stack.back();
+    LangType b = std::move(type_stack.back());
     type_stack.pop_back();
 
     if (types_equal(a, b))
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
     else {
         print_invalid_combination_of_types_error(op.loc, {b, a}, Op::symbols_map.at(op.type),
                                                  fullname);
@@ -82,8 +81,8 @@ void TypeChecker::handle_comparison_op(Op op) {
     }
 }
 
-void TypeChecker::handle_syscall_op(Op op) {
-    uint8_t stack_size;
+void TypeChecker::handle_syscall_op(const Op& op) {
+    std::size_t stack_size = 0;
 
     switch (op.type) {
     case Op::Type::SYSCALL0: stack_size = 1; break;
@@ -113,9 +112,9 @@ void TypeChecker::handle_syscall_op(Op op) {
         exit(1);
     }
 
-    LangType a = type_stack.back();
+    LangType a = std::move(type_stack.back());
     type_stack.pop_back();
-    for (uint8_t i = 1; i < stack_size; i++) type_stack.pop_back();
+    for (std::size_t i = 1; i < stack_size; i++) type_stack.pop_back();
 
     if (!is_prim_type_int(a)) {
         print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
@@ -123,5 +122,5 @@ void TypeChecker::handle_syscall_op(Op op) {
         print_note_at_loc(a.loc, "syscall number pushed here (" + human_readable_type(a) + ")");
         exit(1);
     }
-    type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
+    type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
 }

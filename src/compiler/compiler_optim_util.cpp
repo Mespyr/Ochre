@@ -1,17 +1,21 @@
+#include <utility>
+
 #include "compiler.h"
 
-bool Compiler::arguments_equal(Argument a, Argument b) { return a.to_string() == b.to_string(); }
+bool Compiler::arguments_equal(const Argument& a, const Argument& b) {
+    return a.to_string() == b.to_string();
+}
 
-bool Compiler::changes_made() { return number_of_changes > 0; }
+bool Compiler::changes_made() const { return number_of_changes > 0; }
 
-void Compiler::erase_idx(uint32_t i) {
+void Compiler::erase_idx(std::size_t i) {
     fn_key.second.erase(fn_key.second.begin() + i);
     idx--;
     number_of_changes++;
 }
 
-void Compiler::set_idx(uint32_t i, Instruction inst) {
-    fn_key.second.at(i) = inst;
+void Compiler::set_idx(std::size_t i, Instruction inst) {
+    fn_key.second.at(i) = std::move(inst);
     number_of_changes++;
 }
 
@@ -23,8 +27,8 @@ void Compiler::remove_stored_register(Register reg) {
             ++it;
 }
 
-bool Compiler::register_is_used_before(Register reg, uint32_t end_idx) {
-    for (uint32_t i = idx - 1; i > end_idx; i--) {
+bool Compiler::register_is_used_before(Register reg, std::size_t end_idx) {
+    for (std::size_t i = idx - 1; i > end_idx; i--) {
         Instruction inst = fn_key.second.at(i);
         switch (inst.type) {
         // 2 arity
@@ -75,10 +79,10 @@ bool Compiler::register_is_used_before(Register reg, uint32_t end_idx) {
     return false;
 }
 
-bool Compiler::register_is_used_before_being_set_again(Register reg, uint32_t start_idx) {
+bool Compiler::register_is_used_before_being_set_again(Register reg, std::size_t start_idx) {
     // true -> register value was used
     // false -> register was set again without being used
-    for (uint32_t i = start_idx + 1; i < fn_key.second.size(); i++) {
+    for (std::size_t i = start_idx + 1; i < fn_key.second.size(); i++) {
         Instruction inst = fn_key.second.at(i);
         switch (inst.type) {
         // special
@@ -150,11 +154,11 @@ bool Compiler::register_is_used_before_being_set_again(Register reg, uint32_t st
     return false;
 }
 
-int64_t Compiler::find_idx_for_top_push() {
-    if (idx == 0) return -1;  // nothing before the first instruction (idx is unsigned)
+std::optional<std::size_t> Compiler::find_idx_for_top_push() const {
+    if (idx == 0) return std::nullopt;  // nothing before the first instruction
     int32_t indent = 0;
-    for (uint32_t i = idx - 1; i > 0; i--) {
-        Instruction inst = fn_key.second.at(i);
+    for (std::size_t i = idx - 1; i > 0; i--) {
+        const Instruction& inst = fn_key.second.at(i);
         switch (inst.type) {
         case Instruction::Type::POP: indent++; break;
 
@@ -172,11 +176,11 @@ int64_t Compiler::find_idx_for_top_push() {
         case Instruction::Type::JNZ:
         case Instruction::Type::SYSCALL:
         case Instruction::Type::RET:  // JUST TO MAKE SURE IDK
-            return -1;
+            return std::nullopt;
 
         default: break;
         }
     }
 
-    return -1;
+    return std::nullopt;
 }

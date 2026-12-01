@@ -5,6 +5,7 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../include/file.h"
@@ -41,7 +42,7 @@ class Argument {
         : read_pointer(read_pointer),
           size_inference(size_inference),
           type(Type::VARIABLE),
-          var_value(value),
+          var_value(std::move(value)),
           add_amount(add_amount) {}
 
     Argument(int64_t value, bool read_pointer = false, AsmSizeInference size_inference = INFER_NONE,
@@ -65,12 +66,12 @@ class Argument {
 
     Type        type;
     std::string var_value;
-    int64_t     int_value;
-    Register    reg_value;
+    int64_t     int_value = 0;
+    Register    reg_value = Register::RAX;
 
     int64_t add_amount;
 
-    std::string to_string();
+    [[nodiscard]] std::string to_string() const;
 };
 
 class Instruction {
@@ -112,15 +113,15 @@ class Instruction {
         RET
     };
 
-    Instruction(Type t) : type(t) {}
+    explicit Instruction(Type t) : type(t) {}
 
-    Instruction(Type t, std::string arg_name) : type(t), arg_name(arg_name) {}
+    Instruction(Type t, std::string arg_name) : type(t), arg_name(std::move(arg_name)) {}
 
     Type                  type;
     std::vector<Argument> arguments;
     std::string           arg_name;  // used by LABEL, JZ, JNZ, JMP, CALL
 
-    std::string to_string();
+    std::string to_string() const;
 };
 
 class AssemblyProgram {
@@ -129,10 +130,10 @@ class AssemblyProgram {
     std::map<std::string, std::vector<Instruction>> code;
     std::vector<std::string>                        string_data;
 
-    void start_new_function(std::string func_name);
+    void start_new_function(const std::string& func_name);
     void new_inst(Instruction inst);
 
-    void write_to_file(std::string filename);
+    void write_to_file(const std::string& filename);
 
     Instruction inst_push(Argument arg);
     Instruction inst_pop(Argument arg);
@@ -171,7 +172,7 @@ class AssemblyProgram {
 
   private:
     std::string current_func_name;
-    void        write_beginning_boilerplate(File* outfile);
+    void        write_beginning_boilerplate(File* outfile) const;
 
     Instruction inst_1_arity_backend(Instruction::Type type, Argument arg);
     Instruction inst_2_arity_backend(Instruction::Type type, Argument arg1, Argument arg2);

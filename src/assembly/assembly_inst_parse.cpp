@@ -2,7 +2,7 @@
 
 #include "assembly.h"
 
-std::string Argument::to_string() {
+std::string Argument::to_string() const {
     std::string output;
 
     switch (size_inference) {
@@ -27,7 +27,7 @@ std::string Argument::to_string() {
     return output;
 }
 
-std::string Instruction::to_string() {
+std::string Instruction::to_string() const {
     std::string output;
 
     switch (type) {

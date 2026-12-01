@@ -1,6 +1,6 @@
 #include "parser.h"
 
-void Parser::parse_struct(Op current_op) {
+void Parser::parse_struct(const Op& current_op) {
     i++;
     // check if struct name is in the tokens stream
     if (i >= tokens.size()) {
@@ -15,11 +15,11 @@ void Parser::parse_struct(Op current_op) {
     if (!is_legal_name(name_token)) {
         print_error_at_loc(name_token.loc, "illegal name for struct");
         exit(1);
-    } else if (program.functions.count(struct_name)) {
+    } else if (program.functions.contains(struct_name)) {
         print_error_at_loc(name_token.loc,
                            "name '" + struct_name + "' already exists as a function");
         exit(1);
-    } else if (program.structs.count(struct_name)) {
+    } else if (program.structs.contains(struct_name)) {
         print_error_at_loc(name_token.loc, "struct '" + struct_name + "' already exists");
         exit(1);
     }
@@ -42,7 +42,7 @@ void Parser::parse_struct(Op current_op) {
 
         // if type is an existing type (primitive or struct)
         // or if the type is a pointer to the currently defined type
-        if (!is_prim_type(base_type) && !program.structs.count(base_type)) {
+        if (!is_prim_type(base_type) && !program.structs.contains(base_type)) {
             if (base_type == struct_name && pointer_count > 0)
                 ;
             else {
@@ -75,6 +75,7 @@ void Parser::parse_struct(Op current_op) {
             offset += sizeof_type(base_type, program.structs);
 
         i++;
+        if (i >= tokens.size()) break;  // struct ends the file
         if (tokens.at(i).value == Op::symbols_map.at(Op::Type::FUN) ||
             tokens.at(i).value == Op::symbols_map.at(Op::Type::STRUCT) ||
             tokens.at(i).value == Op::symbols_map.at(Op::Type::CONST) ||

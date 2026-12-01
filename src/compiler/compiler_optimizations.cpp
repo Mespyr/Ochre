@@ -50,9 +50,10 @@ void Compiler::optimize_func() {
 
 void Compiler::perform_optimizations() {
     number_of_changes = 0;  // reset number of changes for current pass
-    for (auto key : asmp.code) {
-        fn_key = key;
+    for (auto& [func_name, instructions] : asmp.code) {
+        fn_key.first = func_name;
+        fn_key.second = std::move(instructions);
         optimize_func();
-        asmp.code.at(fn_key.first) = fn_key.second;
+        instructions = std::move(fn_key.second);
     }
 }

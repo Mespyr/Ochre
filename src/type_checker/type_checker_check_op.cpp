@@ -1,5 +1,3 @@
-#include <error.h>
-
 #include "type_checker.h"
 
 void TypeChecker::check_op() {
@@ -33,14 +31,14 @@ void TypeChecker::check_op() {
             print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::NOT));
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
         if (!is_prim_type_int(a)) {
             print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
                                      Op::symbols_map.at(Op::Type::NOT));
             exit(1);
         }
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT)));
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT));
     } break;
 
     case Op::Type::POP: {
@@ -67,9 +65,9 @@ void TypeChecker::check_op() {
                                              Op::symbols_map.at(Op::Type::SWP));
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
-        LangType b = type_stack.back();
+        LangType b = std::move(type_stack.back());
         type_stack.pop_back();
         type_stack.push_back(a);
         type_stack.push_back(b);
@@ -82,11 +80,11 @@ void TypeChecker::check_op() {
             exit(1);
         }
         // [c, b, a] -> [b, a, c]
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
-        LangType b = type_stack.back();
+        LangType b = std::move(type_stack.back());
         type_stack.pop_back();
-        LangType c = type_stack.back();
+        LangType c = std::move(type_stack.back());
         type_stack.pop_back();
         type_stack.push_back(b);
         type_stack.push_back(a);
@@ -100,9 +98,9 @@ void TypeChecker::check_op() {
             exit(1);
         }
         // [b, a] -> [b, a, b]
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
-        LangType b = type_stack.back();
+        LangType b = std::move(type_stack.back());
         type_stack.pop_back();
         type_stack.push_back(b);
         type_stack.push_back(a);
@@ -115,7 +113,7 @@ void TypeChecker::check_op() {
             print_not_enough_arguments_error(op.loc, 1, 0, "&", "set variable");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
         LangType expected_type = function->var_offsets.at(op.str_operand).first;
 
@@ -151,7 +149,7 @@ void TypeChecker::check_op() {
             print_not_enough_arguments_error(op.loc, 1, 0, "@", "set struct member");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
         std::pair<LangType, int> member_type_offset =
             variable_member_offset(op, function->var_offsets, program.structs);
@@ -192,9 +190,8 @@ void TypeChecker::check_op() {
     } break;
 
     case Op::Type::PUSH_VAR:
-        type_stack.push_back(
-            LangType(op.loc, function->var_offsets.at(op.str_operand).first.base_type,
-                     function->var_offsets.at(op.str_operand).first.ptr_to_trace + 1));
+        type_stack.emplace_back(op.loc, function->var_offsets.at(op.str_operand).first.base_type,
+                                function->var_offsets.at(op.str_operand).first.ptr_to_trace + 1);
         break;
 
     case Op::Type::SET_PTR: {
@@ -202,9 +199,9 @@ void TypeChecker::check_op() {
             print_not_enough_arguments_error(op.loc, 2, type_stack.size(), "@", "set pointer");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();  // ptr
-        LangType b = type_stack.back();
+        LangType b = std::move(type_stack.back());
         type_stack.pop_back();  // value
         LangType expected_type(op.loc, op.str_operand);
 
@@ -250,9 +247,9 @@ void TypeChecker::check_op() {
                                              "set pointer member");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();  // ptr
-        LangType b = type_stack.back();
+        LangType b = std::move(type_stack.back());
         type_stack.pop_back();  // value
         LangType expected_type(op.loc, split_by_dot(op.str_operand).front());
 
@@ -280,7 +277,7 @@ void TypeChecker::check_op() {
             print_not_enough_arguments_error(op.loc, 1, 0, "&", "read pointer");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
         LangType expected_type(op.loc, op.str_operand);
 
@@ -299,7 +296,7 @@ void TypeChecker::check_op() {
             print_not_enough_arguments_error(op.loc, 1, 0, "&", "read pointer member");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
         LangType expected_type(op.loc,
                                split_by_dot(op.str_operand)
@@ -329,14 +326,14 @@ void TypeChecker::check_op() {
 
     case Op::Type::LABEL: label_stack_states.insert({op.str_operand, type_stack}); break;
 
-    case Op::Type::JMP: jump_op_stack_states.push_back({op, type_stack}); break;
+    case Op::Type::JMP: jump_op_stack_states.emplace_back(op, type_stack); break;
     case Op::Type::CJMP: {
         if (type_stack.size() < 1) {
             print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::CJMP),
                                              "conditional jump");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
 
         if (!is_prim_type_int(a)) {
@@ -345,27 +342,23 @@ void TypeChecker::check_op() {
             print_note_at_loc(a.loc, "first argument found here (" + human_readable_type(a) + ")");
             exit(1);
         }
-        jump_op_stack_states.push_back({op, type_stack});
+        jump_op_stack_states.emplace_back(op, type_stack);
     } break;
 
-    case Op::Type::PUSH_INT:
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
-        break;
+    case Op::Type::PUSH_INT: type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0); break;
 
-    case Op::Type::PUSH_CHAR:
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_CHAR), 0));
-        break;
+    case Op::Type::PUSH_CHAR: type_stack.emplace_back(op.loc, prim_type_name(TYPE_CHAR), 0); break;
 
     case Op::Type::PUSH_STR:
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_CHAR),
-                                      1));  // pointer to array of chars (string)
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_CHAR),
+                                1);  // pointer to array of chars (string)
         break;
 
     case Op::Type::PUSH_ARGV:
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_INT), 0));
-        type_stack.push_back(LangType(op.loc, prim_type_name(TYPE_CHAR),
-                                      2));  // pointer to array of char pointers (array of strings)
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
+        type_stack.emplace_back(op.loc, prim_type_name(TYPE_CHAR),
+                                2);  // pointer to array of char pointers (array of strings)
         break;
 
     case Op::Type::PUSH_TYPE_INSTANCE: {
@@ -380,7 +373,7 @@ void TypeChecker::check_op() {
                                              "delete pointer");
             exit(1);
         }
-        LangType t = type_stack.back();
+        LangType t = std::move(type_stack.back());
         type_stack.pop_back();
         if (t.ptr_to_trace == 0) {
             print_error_at_loc(op.loc, "Can't delete a non-pointer");
@@ -396,13 +389,13 @@ void TypeChecker::check_op() {
             exit(1);
         }
         type_stack.pop_back();
-        type_stack.push_back(LangType(op.loc, op.str_operand));
+        type_stack.emplace_back(op.loc, op.str_operand);
     } break;
 
     case Op::Type::FUNCTION_CALL: {
-        assert(program.functions.count(op.str_operand));
+        assert(program.functions.contains(op.str_operand));
 
-        Function call_func = program.functions.at(op.str_operand);
+        const Function& call_func = program.functions.at(op.str_operand);
 
         if (type_stack.size() < call_func.signature.argument_stack.size()) {
             print_not_enough_arguments_error(op.loc, call_func.signature.argument_stack.size(),
@@ -412,7 +405,7 @@ void TypeChecker::check_op() {
 
         std::vector<LangType> args;
         for (uint64_t i = call_func.signature.argument_stack.size(); i > 0; i--) {
-            args.push_back(type_stack.back());
+            args.push_back(std::move(type_stack.back()));
             type_stack.pop_back();
         }
         std::reverse(args.begin(), args.end());
@@ -425,7 +418,7 @@ void TypeChecker::check_op() {
                     human_readable_type(args.at(0)), op.str_operand, "", true);
             else {
                 print_invalid_combination_of_types_error(op.loc, args, op.str_operand, "", true);
-                for (LangType t : args)
+                for (const LangType& t : args)
                     print_note_at_loc(t.loc,
                                       "argument pushed here (" + human_readable_type(t) + ")");
             }
@@ -445,7 +438,7 @@ void TypeChecker::check_op() {
                                              "conditional return");
             exit(1);
         }
-        LangType a = type_stack.back();
+        LangType a = std::move(type_stack.back());
         type_stack.pop_back();
 
         if (!is_prim_type_int(a)) {

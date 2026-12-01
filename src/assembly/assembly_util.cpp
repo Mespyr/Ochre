@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "assembly.h"
 
 std::string register_to_string(Register reg) {
@@ -21,11 +23,14 @@ std::string register_to_string(Register reg) {
     case Register::CL: return "cl";
     case Register::DL: return "dl";
     }
+    std::unreachable();  // every enumerator is handled above
 }
 
-void AssemblyProgram::start_new_function(std::string func_name) {
+void AssemblyProgram::start_new_function(const std::string& func_name) {
     code.insert({func_name, {}});
     current_func_name = func_name;
 }
 
-void AssemblyProgram::new_inst(Instruction inst) { code.at(current_func_name).push_back(inst); }
+void AssemblyProgram::new_inst(Instruction inst) {
+    code.at(current_func_name).push_back(std::move(inst));
+}

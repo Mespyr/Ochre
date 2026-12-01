@@ -1,7 +1,12 @@
-#include <iostream>
+#pragma once
+
+#include <cstddef>
+#include <functional>
+#include <initializer_list>
+#include <iterator>
 #include <list>
 #include <stdexcept>
-#include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <utility>
 
@@ -19,7 +24,7 @@ class bimap {
     // Custom hash and equality functors to hash/compare through pointers
     template <typename T>
     struct PtrHash {
-        size_t operator()(const T* ptr) const { return std::hash<T>{}(*ptr); }
+        std::size_t operator()(const T* ptr) const { return std::hash<T>{}(*ptr); }
     };
 
     template <typename T>
@@ -33,6 +38,10 @@ class bimap {
 
   public:
     bimap() = default;
+    // the lookup maps hold pointers into data_'s nodes, so copying would leave them dangling
+    bimap(const bimap&) = delete;
+    bimap& operator=(const bimap&) = delete;
+
     bimap(std::initializer_list<std::pair<K, V>> init) {
         // Pre-allocate hash buckets to avoid rehashing during bulk insert
         left_map_.reserve(init.size());
@@ -43,7 +52,7 @@ class bimap {
 
     // --- Insertion ---
     bool insert(const K& k, const V& v) {
-        if (count(k) || count(v)) return false;  // Enforce 1-to-1 invariant
+        if (contains(k) || contains(v)) return false;  // Enforce 1-to-1 invariant
         data_.emplace_back(k, v);
         auto it = std::prev(data_.end());
         left_map_[&it->first] = it;
@@ -100,11 +109,11 @@ class bimap {
     }
 
     // --- Overloaded Queries ---
-    bool count(const K& k) const { return left_map_.find(&k) != left_map_.end(); }
-    bool count(const V& v) const { return right_map_.find(&v) != right_map_.end(); }
+    [[nodiscard]] bool contains(const K& k) const { return left_map_.contains(&k); }
+    [[nodiscard]] bool contains(const V& v) const { return right_map_.contains(&v); }
 
     // --- Overloaded Erasure ---
-    size_t erase(const K& k) {
+    std::size_t erase(const K& k) {
         auto it = left_map_.find(&k);
         if (it == left_map_.end()) return 0;
         auto list_it = it->second;
@@ -114,7 +123,7 @@ class bimap {
         return 1;
     }
 
-    size_t erase(const V& v) {
+    std::size_t erase(const V& v) {
         auto it = right_map_.find(&v);
         if (it == right_map_.end()) return 0;
         auto list_it = it->second;
@@ -125,9 +134,9 @@ class bimap {
     }
 
     // --- Standard Container Helpers ---
-    size_t size() const noexcept { return data_.size(); }
-    bool   empty() const noexcept { return data_.empty(); }
-    void   clear() noexcept {
+    [[nodiscard]] std::size_t size() const noexcept { return data_.size(); }
+    [[nodiscard]] bool        empty() const noexcept { return data_.empty(); }
+    void                      clear() noexcept {
         left_map_.clear();
         right_map_.clear();
         data_.clear();

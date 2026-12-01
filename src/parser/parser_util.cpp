@@ -23,7 +23,7 @@ bool Parser::is_legal_name(Token token_name, bool is_function_name) {
     return true;
 }
 
-std::string Parser::parse_single_escape_sequence(std::string esc) {
+std::string Parser::parse_single_escape_sequence(const std::string& esc) {
     if (esc == "\\a")
         return "\a";
     else if (esc == "\\b")
@@ -70,7 +70,7 @@ std::string Parser::add_escapes_to_string(std::string str) {
     return ret;
 }
 
-int64_t Parser::eval_const_expression(Location definition_loc) {
+int64_t Parser::eval_const_expression(const Location& definition_loc) {
     std::vector<int64_t> stack;
     bool                 inside_const_def = true;
 

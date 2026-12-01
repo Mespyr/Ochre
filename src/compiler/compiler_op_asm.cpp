@@ -1,6 +1,6 @@
 #include "compiler.h"
 
-void Compiler::gen_op_asm(Op op, int func_addr) {
+void Compiler::gen_op_asm(const Op& op, int func_addr) {
     switch (op.type) {
     case Op::Type::DUMP: {
         asmp.compile_dump = true;

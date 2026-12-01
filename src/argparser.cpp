@@ -1,5 +1,7 @@
 #include "include/argparser.h"
 
+#include <iostream>
+
 #ifndef OCHRE_VERSION
 #define OCHRE_VERSION "ADD THIS!!!"
 #endif
@@ -54,7 +56,7 @@ void ArgParser::print_help() {
               << "\t-o <file>\tPlace the output into <file> (default: a.out)\n"
               << "\t--asm <file>\tOutput assembly code to <file> (default: "
                  "/tmp/out.asm)"
-              << std::endl;
+              << '\n';
 }
 
 // getters
@@ -62,5 +64,5 @@ std::string ArgParser::input_filename() { return input_file; }
 std::string ArgParser::output_filename() { return output_file; }
 std::string ArgParser::asm_filename() { return asm_file; }
 std::string ArgParser::error_message() { return error_msg; }
-bool        ArgParser::has_error() { return error; }
-bool        ArgParser::needs_help() { return help; }
+bool        ArgParser::has_error() const { return error; }
+bool        ArgParser::needs_help() const { return help; }

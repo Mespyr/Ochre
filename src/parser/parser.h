@@ -1,8 +1,7 @@
 #pragma once
 
-#include <assert.h>
-
 #include <algorithm>
+#include <cassert>
 #include <cstdint>
 #include <map>
 #include <utility>
@@ -17,27 +16,27 @@
 
 class Parser {
   public:
-    Parser(Lexer *l) : lexer(l), tokens(l->tokens) {}
+    explicit Parser(Lexer& l) : lexer(l), tokens(std::move(l.tokens)) {}
     Program program;
     void    parse();
 
   private:
-    Lexer                   *lexer;
+    Lexer&                   lexer;
     std::vector<Token>       tokens;
     uint64_t                 i = 0;
-    uint64_t                 function_addr = 0;
+    int                      function_addr = 0;
     std::vector<std::string> import_paths;
 
-    bool        is_legal_name(Token token_name, bool is_function_name = false);
-    std::string parse_single_escape_sequence(std::string esc);
-    std::string add_escapes_to_string(std::string str);
-    int64_t     eval_const_expression(Location definition_loc);
+    static bool        is_legal_name(Token token_name, bool is_function_name = false);
+    static std::string parse_single_escape_sequence(const std::string& esc);
+    std::string        add_escapes_to_string(std::string str);
+    int64_t            eval_const_expression(const Location& definition_loc);
 
-    Op convert_token_to_op(Token                                           tok,
-                           std::map<std::string, std::pair<LangType, int>> var_offsets = {});
-    std::vector<Op>   link_ops(std::vector<Op> ops, std::map<std::string, uint64_t> labels);
-    void              parse_function(Op current_op);
-    void              parse_struct(Op current_op);
+    Op convert_token_to_op(Token                                                  tok,
+                           const std::map<std::string, std::pair<LangType, int>>& var_offsets = {});
+    static void       link_ops(std::vector<Op>& ops, const std::map<std::string, uint64_t>& labels);
+    void              parse_function(const Op& current_op);
+    void              parse_struct(const Op& current_op);
     FunctionSignature parse_func_signature();
-    void              parse_func_body(Function *func);
+    void              parse_func_body(Function& func);
 };

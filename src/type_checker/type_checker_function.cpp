@@ -14,12 +14,12 @@ void TypeChecker::check_function_return_stack() {
 
         std::vector<LangType> excess_stack;
         for (uint64_t i = type_stack.size() - function->signature.return_stack.size(); i > 0; i--) {
-            excess_stack.push_back(type_stack.back());
+            excess_stack.push_back(std::move(type_stack.back()));
             type_stack.pop_back();
         }
         std::reverse(excess_stack.begin(), excess_stack.end());
 
-        for (LangType t : excess_stack)
+        for (const LangType& t : excess_stack)
             print_note_at_loc(t.loc, "excess data pushed here (" + human_readable_type(t) + ")");
     }
 
@@ -31,7 +31,7 @@ void TypeChecker::check_function_return_stack() {
 
     else if (type_stack.size() > 1) {
         print_invalid_combination_of_types_error(function->loc, type_stack, func_name, "", true);
-        for (LangType t : type_stack)
+        for (const LangType& t : type_stack)
             print_note_at_loc(t.loc, "argument pushed here (" + human_readable_type(t) + ")");
     }
 
@@ -54,7 +54,7 @@ void TypeChecker::check_function() {
     jump_op_stack_states.clear();
     idx = 0;
 
-    for (LangType t : function->signature.argument_stack) type_stack.push_back(t);
+    for (const LangType& t : function->signature.argument_stack) type_stack.push_back(t);
 
     while (idx < function->ops.size()) {
         check_op();
@@ -65,11 +65,11 @@ void TypeChecker::check_function() {
 
     // go through code again and check jmp labels to see if the stack values are
     // the same as the label they are jumping to
-    for (std::pair<Op, std::vector<LangType>> op_stack_pair : jump_op_stack_states) {
+    for (const std::pair<Op, std::vector<LangType>>& op_stack_pair : jump_op_stack_states) {
         Op                    op = op_stack_pair.first;
         std::vector<LangType> op_stack_state = op_stack_pair.second;
 
-        if (!label_stack_states.count(op.str_operand)) {
+        if (!label_stack_states.contains(op.str_operand)) {
             print_error_at_loc(op.loc, "error found in parser or type-checker. Label '" +
                                            op.str_operand +
                                            " either doesn't exist or hasn't been found by the "
