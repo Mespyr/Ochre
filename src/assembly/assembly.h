@@ -77,8 +77,12 @@ class Argument {
 class Instruction {
   public:
     enum class Type {
-        PUSH,
-        POP,
+        // DATA_PUSH / DATA_POP are abstract instructions: they mean "push/pop a value on the
+        // Ochre data stack", NOT the x86 push/pop (the data stack lives in r15, rsp is the
+        // return stack). The virtual stack pass removes most of them, and lower_data_stack()
+        // turns the rest into r15 accesses. They never reach the assembler.
+        DATA_PUSH,
+        DATA_POP,
         MOV,
         MOVZX,
         LEA,
@@ -124,6 +128,24 @@ class Instruction {
     std::string to_string() const;
 };
 
+// ---- which registers an instruction touches ------------------------------------------------
+
+// AL/BL/CL/DL are the low byte of RAX/RBX/RCX/RDX, so they count as that register
+Register full_register(Register reg);
+bool     is_partial_register(Register reg);
+
+using RegSet = std::uint32_t;  // one bit per full register
+RegSet reg_bit(Register reg);
+
+struct RegisterEffects {
+    RegSet reads = 0;
+    RegSet writes = 0;
+    // control flow, syscalls and anything we don't model: every register has to be assumed to be
+    // read and written, and nothing can be tracked across it
+    bool barrier = false;
+};
+RegisterEffects register_effects(const Instruction& inst);
+
 class AssemblyProgram {
   public:
     bool                                            compile_dump = false;
@@ -135,8 +157,8 @@ class AssemblyProgram {
 
     void write_to_file(const std::string& filename);
 
-    Instruction inst_push(Argument arg);
-    Instruction inst_pop(Argument arg);
+    Instruction inst_data_push(Argument arg);
+    Instruction inst_data_pop(Argument arg);
     Instruction inst_mov(Argument arg1, Argument arg2);
     Instruction inst_movzx(Argument arg1, Argument arg2);
     Instruction inst_lea(Argument arg1, Argument arg2);

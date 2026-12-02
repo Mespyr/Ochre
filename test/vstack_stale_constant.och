@@ -1,0 +1,8 @@
+fun main()
+	5 not pop
+	5 dump
+	0 not dump
+	7 2 / dump dump
+	9 2 / dump dump
+	5 3 * dump
+	5 dump

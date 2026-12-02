@@ -1,0 +1,6 @@
+fun main()
+	1 2 3 rot dump dump dump
+	1 2 3 4 over over swp rot dump dump dump dump dump dump
+	10 20 swp dump dump
+	7 dup dup + + dump
+	1 2 3 4 5 rot rot rot dump dump dump dump dump

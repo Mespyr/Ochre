@@ -1,0 +1,104 @@
+#include <utility>
+
+#include "assembly.h"
+
+Register full_register(Register reg) {
+    switch (reg) {
+    case Register::AL: return Register::RAX;
+    case Register::BL: return Register::RBX;
+    case Register::CL: return Register::RCX;
+    case Register::DL: return Register::RDX;
+    default: return reg;
+    }
+}
+
+bool is_partial_register(Register reg) { return full_register(reg) != reg; }
+
+RegSet reg_bit(Register reg) { return RegSet{1} << std::to_underlying(full_register(reg)); }
+
+namespace {
+
+// every register named by the argument, whether it is used as a value or as an address
+RegSet regs_in(const Argument& arg) {
+    return arg.type == Argument::Type::REGISTER ? reg_bit(arg.reg_value) : 0;
+}
+
+bool is_register_destination(const Argument& arg) {
+    return arg.type == Argument::Type::REGISTER && !arg.read_pointer;
+}
+
+}  // namespace
+
+RegisterEffects register_effects(const Instruction& inst) {
+    using Type = Instruction::Type;
+    RegisterEffects fx;
+
+    // `dst` is only written (mov, movzx, lea, the data stack pop), unless it's a byte register
+    // (the other bytes of the full register survive) or a memory operand (its address registers
+    // are read)
+    auto write_only_destination = [&](const Argument& dst) {
+        if (is_register_destination(dst)) {
+            fx.writes |= reg_bit(dst.reg_value);
+            if (is_partial_register(dst.reg_value)) fx.reads |= reg_bit(dst.reg_value);
+        } else
+            fx.reads |= regs_in(dst);
+    };
+    // `dst` is read and then written (add, imul, inc, cmov, ...)
+    auto read_write_destination = [&](const Argument& dst) {
+        fx.reads |= regs_in(dst);
+        if (is_register_destination(dst)) fx.writes |= reg_bit(dst.reg_value);
+    };
+
+    switch (inst.type) {
+    case Type::MOV:
+    case Type::MOVZX:
+    case Type::LEA:
+        write_only_destination(inst.arguments.at(0));
+        fx.reads |= regs_in(inst.arguments.at(1));
+        break;
+
+    case Type::DATA_POP: write_only_destination(inst.arguments.at(0)); break;
+    case Type::DATA_PUSH: fx.reads |= regs_in(inst.arguments.at(0)); break;
+
+    case Type::SETE: write_only_destination(inst.arguments.at(0)); break;
+
+    case Type::ADD:
+    case Type::SUB:
+    case Type::IMUL:
+    case Type::AND:
+    case Type::OR:
+    case Type::XOR:
+    case Type::CMOVE:
+    case Type::CMOVG:
+    case Type::CMOVL:
+    case Type::CMOVGE:
+    case Type::CMOVLE:
+    case Type::CMOVNE:
+        read_write_destination(inst.arguments.at(0));
+        fx.reads |= regs_in(inst.arguments.at(1));
+        break;
+
+    case Type::INC:
+    case Type::DEC: read_write_destination(inst.arguments.at(0)); break;
+
+    case Type::CMP:
+    case Type::TEST:
+        fx.reads |= regs_in(inst.arguments.at(0)) | regs_in(inst.arguments.at(1));
+        break;
+
+    case Type::DIV:  // rdx:rax / arg -> rax (quotient), rdx (remainder)
+        fx.reads |= regs_in(inst.arguments.at(0)) | reg_bit(Register::RAX) | reg_bit(Register::RDX);
+        fx.writes |= reg_bit(Register::RAX) | reg_bit(Register::RDX);
+        break;
+
+    case Type::LABEL:
+    case Type::JZ:
+    case Type::JNZ:
+    case Type::JMP:
+    case Type::CALL:
+    case Type::SYSCALL:
+    case Type::RET: fx.barrier = true; break;
+    }
+
+    return fx;
+}

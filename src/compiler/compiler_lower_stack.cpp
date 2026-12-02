@@ -1,26 +1,33 @@
 #include "compiler.h"
 
 /*
-  The data stack is in r15 (it grows down). rsp is left as the real return stack
-  it only ever sees call/retand the per-function locals frame.
+  The data stack is in r15 (it grows down). rsp is left as the real return stack: it only ever
+  sees call/ret and the per-function locals frame.
 
-  The optimizer works on abstract PUSH/POP instructions, so lowering to r15 happens after
-  all optimization passes have finished.
+  The code generator and the optimizer only deal with the abstract DATA_PUSH / DATA_POP
+  instructions (see compiler_virtual_stack.cpp, which removes most of them). Whatever is left
+  is turned into r15 accesses here, once all optimization is finished:
+
+    1. lower_data_push_pop        DATA_PUSH/DATA_POP -> sub/add r15 and mov [r15]
+    2. coalesce_data_stack_ptr    batch the r15 adjustments into fixed offsets
+    3. forward_data_stack_memory  drop stores of values that are already there, and reuse
+                                  registers instead of reloading
 */
 
 void Compiler::lower_data_stack() {
-    lower_push_pop();
+    lower_data_push_pop();
     coalesce_data_stack_ptr();
+    forward_data_stack_memory();
 }
 
 // push x  ->  sub r15, 8 ; mov [r15], x
 // pop  x  ->  mov x, [r15] ; add r15, 8
-void Compiler::lower_push_pop() {
+void Compiler::lower_data_push_pop() {
     for (auto& [func_name, insts] : asmp.code) {
         std::vector<Instruction> lowered;
         for (Instruction& i : insts) {
             switch (i.type) {
-            case Instruction::Type::PUSH: {
+            case Instruction::Type::DATA_PUSH: {
                 Argument pushed = i.arguments.front();
                 // storing an immediate/label to memory needs an explicit operand size
                 AsmSizeInference size =
@@ -28,7 +35,7 @@ void Compiler::lower_push_pop() {
                 lowered.push_back(asmp.inst_sub(Argument(Register::R15), Argument(8)));
                 lowered.push_back(asmp.inst_mov(Argument(Register::R15, true, size), pushed));
             } break;
-            case Instruction::Type::POP:
+            case Instruction::Type::DATA_POP:
                 lowered.push_back(
                     asmp.inst_mov(i.arguments.front(), Argument(Register::R15, true)));
                 lowered.push_back(asmp.inst_add(Argument(Register::R15), Argument(8)));
@@ -91,6 +98,108 @@ void Compiler::coalesce_data_stack_ptr() {
             out.push_back(i);
         }
         flush();
+        insts = std::move(out);
+    }
+}
+
+/*
+  Now that every data stack access is a fixed [r15+k], remember what the stack words in a basic
+  block are known to hold:
+
+    mov rax, [r15]       rax = what is at [r15]
+    mov [r15], rax       stores the value that is already there: removed
+    mov [r15-8], rax     [r15-8] holds rax
+    mov rbx, [r15-8]     -> mov rbx, rax
+
+  An entry stays valid until the register it names is written. Calls, jumps, labels and syscalls
+  forget everything. Only r15-relative addresses are tracked: nothing else in an Ochre program can
+  point into the data stack (locals live on rsp, in the return stack).
+*/
+void Compiler::forward_data_stack_memory() {
+    auto is_stack_slot = [](const Argument& arg) {
+        return arg.type == Argument::Type::REGISTER && arg.reg_value == Register::R15 &&
+               arg.read_pointer;
+    };
+    auto is_full_register = [](const Argument& arg) {
+        return arg.type == Argument::Type::REGISTER && !arg.read_pointer &&
+               !is_partial_register(arg.reg_value);
+    };
+    auto same_value = [](const Argument& a, const Argument& b) {
+        if (a.type != b.type) return false;
+        switch (a.type) {
+        case Argument::Type::REGISTER: return a.reg_value == b.reg_value;
+        case Argument::Type::INTEGER: return a.int_value == b.int_value;
+        case Argument::Type::VARIABLE: return a.var_value == b.var_value;
+        }
+        return false;
+    };
+
+    for (auto& [func_name, insts] : asmp.code) {
+        std::vector<Instruction>    out;
+        std::map<int64_t, Argument> known;  // offset from r15 -> the value stored there
+
+        auto forget_writes = [&](RegSet written) {
+            std::erase_if(known, [&](const auto& entry) {
+                return entry.second.type == Argument::Type::REGISTER &&
+                       (written & reg_bit(entry.second.reg_value));
+            });
+        };
+
+        for (Instruction& inst : insts) {
+            if (inst.type == Instruction::Type::MOV) {
+                const Argument& dst = inst.arguments.at(0);
+                const Argument& src = inst.arguments.at(1);
+
+                // a store to the stack
+                if (is_stack_slot(dst) && !src.read_pointer &&
+                    (src.type == Argument::Type::INTEGER || is_full_register(src))) {
+                    auto entry = known.find(dst.add_amount);
+                    if (entry != known.end() && same_value(entry->second, src)) continue;
+                    known.insert_or_assign(dst.add_amount, src);
+                    out.push_back(std::move(inst));
+                    continue;
+                }
+
+                // a load from the stack
+                if (is_stack_slot(src) && is_full_register(dst)) {
+                    int64_t  offset = src.add_amount;
+                    Register into = dst.reg_value;
+                    auto     entry = known.find(offset);
+
+                    if (entry != known.end()) {
+                        Argument value = entry->second;
+                        if (value.type == Argument::Type::REGISTER && value.reg_value == into)
+                            continue;  // the register already has it
+                        forget_writes(reg_bit(into));
+                        known.insert_or_assign(offset, value);
+                        out.push_back(asmp.inst_mov(Argument(into), std::move(value)));
+                    } else {
+                        forget_writes(reg_bit(into));
+                        known.insert_or_assign(offset, Argument(into));
+                        out.push_back(std::move(inst));
+                    }
+                    continue;
+                }
+            }
+
+            // lea r15, [r15+d] moves the base: an address that was [r15+k] is now [r15+k-d]
+            if (inst.type == Instruction::Type::LEA &&
+                inst.arguments.at(0).reg_value == Register::R15) {
+                int64_t                     delta = inst.arguments.at(1).add_amount;
+                std::map<int64_t, Argument> shifted;
+                for (auto& [offset, value] : known) shifted.insert({offset - delta, value});
+                known = std::move(shifted);
+                out.push_back(std::move(inst));
+                continue;
+            }
+
+            RegisterEffects fx = register_effects(inst);
+            if (fx.barrier)
+                known.clear();
+            else
+                forget_writes(fx.writes);
+            out.push_back(std::move(inst));
+        }
         insts = std::move(out);
     }
 }

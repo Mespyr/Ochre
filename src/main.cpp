@@ -19,8 +19,7 @@
 
 extern char** environ;
 
-// Runs a program directly (no shell, so file names can't be misinterpreted) and returns whether
-// it exited with status 0. What the program prints is only shown if it fails.
+// Runs a program directly and only prints output if it fails.
 bool run_program(std::vector<std::string> command) {
     std::vector<char*> argv;
     for (std::string& arg : command) argv.push_back(arg.data());
@@ -93,6 +92,7 @@ int main(int argc, const char* argv[]) {
 
     Compiler compiler(std::move(type_checker.program));
     compiler.generate_asm();
+    compiler.optimize_data_stack();
     while (compiler.changes_made()) compiler.perform_optimizations();
     compiler.lower_data_stack();
     compiler.write_asm_to_file(args.asm_filename());

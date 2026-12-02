@@ -31,8 +31,10 @@ std::string Instruction::to_string() const {
     std::string output;
 
     switch (type) {
-    case Instruction::Type::PUSH: output.append("push"); break;
-    case Instruction::Type::POP: output.append("pop"); break;
+    case Instruction::Type::DATA_PUSH:
+        output.append("data_push");
+        break;                                                           // abstract, see assembly.h
+    case Instruction::Type::DATA_POP: output.append("data_pop"); break;  // abstract, see assembly.h
     case Instruction::Type::MOV: output.append("mov"); break;
     case Instruction::Type::MOVZX: output.append("movzx"); break;
     case Instruction::Type::LEA: output.append("lea"); break;

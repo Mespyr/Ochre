@@ -22,12 +22,12 @@ Instruction AssemblyProgram::inst_name_arg_backend(Instruction::Type type, std::
 }
 
 // frontent
-Instruction AssemblyProgram::inst_push(Argument arg) {
-    return inst_1_arity_backend(Instruction::Type::PUSH, std::move(arg));
+Instruction AssemblyProgram::inst_data_push(Argument arg) {
+    return inst_1_arity_backend(Instruction::Type::DATA_PUSH, std::move(arg));
 }
 
-Instruction AssemblyProgram::inst_pop(Argument arg) {
-    return inst_1_arity_backend(Instruction::Type::POP, std::move(arg));
+Instruction AssemblyProgram::inst_data_pop(Argument arg) {
+    return inst_1_arity_backend(Instruction::Type::DATA_POP, std::move(arg));
 }
 
 Instruction AssemblyProgram::inst_mov(Argument arg1, Argument arg2) {

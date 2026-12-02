@@ -1,0 +1,90 @@
+fun f0(Int Int) [Int]
+	Int v0
+	Int v1
+	Int v2
+	0 @v0
+	0 @v1
+	0 @v2
+	swp
+	over
+	dump
+	dump
+
+fun f1(Int Int) [Int]
+	Int v0
+	0 @v0
+	creturn
+	&v0
+	-7
+	*
+	-
+	dump
+	9223372036854775807
+	@v0
+	&v0
+
+fun main()
+	Int v0
+	Int v1
+	Int v2
+	Int v3
+	0 @v0
+	0 @v1
+	0 @v2
+	0 @v3
+	-1
+	-2147483648
+	<=
+	2147483647
+	and
+	3
+	-
+	65536 /
+	dump
+	@v0
+	&v1
+	-7 /
+	dump
+	cjmp then1
+		65536
+		dup
+		dump
+		dump
+	jmp end1
+	then1:
+		-2147483648
+		&v1
+		not
+		pop
+		pop
+	end1:
+	1 @v3
+	loop2:
+		&v1
+		@v2
+		&v2
+		dump
+		&v3 1 - dup @v3
+		cjmp loop2
+	1
+	&v1
+	&v0
+	over
+	@v1
+	+
+	cjmp then3
+		&v2
+		dump
+	jmp end3
+	then3:
+		dup
+		*
+		4294967296
+		dump
+	end3:
+	@v1
+	5
+	not
+	-7
+	dump
+	pop

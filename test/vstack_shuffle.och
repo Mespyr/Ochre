@@ -1,0 +1,5 @@
+fun main()
+	1 0 dup 3 * swp 5 + over over swp - rot rot + + 1 and + dump
+	1 2 dup 3 * swp 5 + over over swp - rot rot + + 1 and + dump
+	5 0 dup 3 * swp 5 + over over swp - rot rot + + 1 and + dump
+	7 9 dup 3 * swp 5 + over over swp - rot rot + + 1 and + dump

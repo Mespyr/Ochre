@@ -1,4 +1,8 @@
 # CHANGELOG
+- Add a compile-time virtual data stack. Values that are pushed and popped again soon after no longer touch memory at all: constants and registers are tracked at compile time and only written to the data stack when something would overwrite them or the basic block ends. This replaces the old push/pop pair matching, which scanned backwards from every pop.
+- Rename the abstract push/pop instructions to DATA_PUSH and DATA_POP so they can't be mistaken for the x86 instructions. If one ever reaches the assembler it is rejected instead of silently using the wrong stack.
+- Fix bug where a register was assumed to still hold a constant after an instruction which changes it (div, imul, sete, movzx, ...), resulting in 'mov' instructions being removed that were needed (e.g. `5 not pop 5 dump` printed 0).
+- Fix bug where chained 'mov' instructions could be merged across a memory store, and where constants remembered for a removed 'mov' were used to remove a later one.
 - Fix bug where consecutive move instructions was being collapsed at the wrong places, resulting in code crashing or unexpected output. 
 - Fix bug where error messages pertaining to data on the stack pushed by a function would note where they exists in the function definition rather than the specific call which pushed them onto the stack inside the function.
 - Fix bug where a char at end of line aborted inside the error printer.

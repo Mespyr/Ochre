@@ -52,13 +52,13 @@ void Compiler::handle_read_data_from_ptr(const Op& op) {
     case Op::Mode::BIT_8:
         asmp.new_inst(asmp.inst_mov(Argument(Register::RBX), Argument(0)));
         asmp.new_inst(asmp.inst_mov(Argument(Register::BL), Argument(Register::RAX, true)));
-        asmp.new_inst(asmp.inst_push(Argument(Register::RBX)));
+        asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
         break;
     case Op::Mode::BIT_64:
         asmp.new_inst(asmp.inst_mov(Argument(Register::RBX), Argument(0)));
         asmp.new_inst(asmp.inst_mov(Argument(Register::RBX), Argument(Register::RAX, true)));
-        asmp.new_inst(asmp.inst_push(Argument(Register::RBX)));
+        asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
         break;
-    case Op::Mode::STRUCT: asmp.new_inst(asmp.inst_push(Argument(Register::RAX))); break;
+    case Op::Mode::STRUCT: asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX))); break;
     }
 }
