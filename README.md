@@ -84,10 +84,7 @@ The best way to explain this is to trace one small program through every stage a
 
 ```
 fun f(Int) [Int]
-  dup 3 * swp 5 + +        # f(x) = 3x + (x + 5) = 4x + 5
-
-fun main()
-  10 f dump
+  dup 3 * swp 5 + +        # f(x) = 3x + (x + 5)
 ```
 
 ### Step 1: Generation
