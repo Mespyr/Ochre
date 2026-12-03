@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="logo.png" alt="Ochre Logo" width="160">
+  <img src="assets/logo.png" alt="Ochre Logo" width="160">
 
   # Ochre
 
