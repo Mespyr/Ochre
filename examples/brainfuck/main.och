@@ -6,26 +6,26 @@ fun find_matching_start_bracket(^String Int) [Int]
   swp ^String program @program
   loop:
     1 - &program &String.data over get_char_at_idx
-    dup ']' = cjmp inc
-    dup '[' = cjmp dec
-    jmp next 
-  inc: &depth 1 + @depth jmp next
+    dup ']' = cjmp(inc)
+    dup '[' = cjmp(dec)
+    jmp(next)
+  inc: &depth 1 + @depth jmp(next)
   dec: &depth 1 - @depth
   next:
-    pop &depth -1 != cjmp loop
+    pop &depth -1 != cjmp(loop)
 
 fun find_matching_end_bracket(^String Int) [Int]
   0 Int depth @depth
   swp ^String program @program
   loop:
     1 + &program &String.data over get_char_at_idx
-    dup '[' = cjmp inc
-    dup ']' = cjmp dec
-    jmp next 
-  inc: &depth 1 + @depth jmp next
+    dup '[' = cjmp(inc)
+    dup ']' = cjmp(dec)
+    jmp(next)
+  inc: &depth 1 + @depth jmp(next)
   dec: &depth 1 - @depth
   next:
-    pop &depth -1 != cjmp loop
+    pop &depth -1 != cjmp(loop)
 
 fun run_program(^Tape ^String) [^Tape ^String]
   ^String program @program
@@ -34,33 +34,33 @@ fun run_program(^Tape ^String) [^Tape ^String]
 
   loop:
     &program &String.data &idx get_char_at_idx
-    dup '+' = cjmp plus
-    dup '-' = cjmp minus
-    dup '.' = cjmp print
-    dup ',' = cjmp read
-    dup '>' = cjmp shift_right
-    dup '<' = cjmp shift_left
-    dup '[' = cjmp start_loop
-    dup ']' = cjmp end_loop
-    jmp next
+    dup '+' = cjmp(plus)
+    dup '-' = cjmp(minus)
+    dup '.' = cjmp(print)
+    dup ',' = cjmp(read)
+    dup '>' = cjmp(shift_right)
+    dup '<' = cjmp(shift_left)
+    dup '[' = cjmp(start_loop)
+    dup ']' = cjmp(end_loop)
+    jmp(next)
 
-    plus:          &tape Tape.plus     jmp next
-    minus:         &tape Tape.minus    jmp next
-    print:         &tape Tape.print    jmp next
-    read:          &tape Tape.read     jmp next
-    shift_right: 1 &tape Tape.shift_by jmp next
-    shift_left: -1 &tape Tape.shift_by jmp next
+    plus:          &tape Tape.plus     jmp(next)
+    minus:         &tape Tape.minus    jmp(next)
+    print:         &tape Tape.print    jmp(next)
+    read:          &tape Tape.read     jmp(next)
+    shift_right: 1 &tape Tape.shift_by jmp(next)
+    shift_left: -1 &tape Tape.shift_by jmp(next)
     start_loop:
-      &tape Tape.get 0 != cjmp next
+      &tape Tape.get 0 != cjmp(next)
       &program &idx find_matching_end_bracket @idx
-      jmp next
+      jmp(next)
 	end_loop:
-      &tape Tape.get 0 = cjmp next
+      &tape Tape.get 0 = cjmp(next)
       &program &idx find_matching_start_bracket @idx
 
     next:
       pop &idx 1 + @idx
-      &idx &program &String.size < cjmp loop
+      &idx &program &String.size < cjmp(loop)
   &tape &program
 
 fun main()

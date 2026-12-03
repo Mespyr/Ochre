@@ -1,7 +1,7 @@
 fun modulo(Int Int) [Int] / swp pop
 
 fun get_char_at_idx(^Char Int) [Char]
-  swp cast:Int + cast:^Char &Char
+  swp cast(Int) + cast(^Char) &Char
 
 struct String
   Int size
@@ -17,4 +17,7 @@ struct Memory
 fun alloc(Int) [^Memory]
   Int size @size
   0 -1 33 3 &size 0 9 call6
-  cast:^Memory
+  cast(^Memory)
+
+fun inc_ptr(Int ^Int) [^Int]
+  cast(Int) + cast(^Int)

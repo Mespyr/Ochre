@@ -7,23 +7,23 @@ struct Tape
 
 fun Tape.new(Int) [^Tape]
   Int size @size
-  &size 8 * alloc cast:^Int
+  &size 8 * alloc cast(^Int)
   <Tape> swp over @Tape.feed
   dup 0 swp @Tape.feed_ptr
   dup &size swp @Tape.size
 
 fun Tape.get(^Tape) [Int]
   dup &Tape.feed swp &Tape.feed_ptr 8 *
-  swp cast:Int + cast:^Int &Int
+  swp inc_ptr &Int
 
 fun Tape.plus(^Tape)
   dup &Tape.feed swp &Tape.feed_ptr 8 *
-  swp cast:Int + cast:^Int
+  swp inc_ptr
   dup &Int 1 + 256 modulo swp @Int
 
 fun Tape.minus(^Tape)
   dup &Tape.feed swp &Tape.feed_ptr 8 *
-  swp cast:Int + cast:^Int
+  swp inc_ptr
   dup &Int 1 - 256 modulo swp @Int
 
 fun Tape.shift_by(Int ^Tape)
@@ -31,13 +31,13 @@ fun Tape.shift_by(Int ^Tape)
   over &Tape.size modulo swp @Tape.feed_ptr
 
 fun Tape.print(^Tape)
-  Tape.get cast:Char
+  Tape.get cast(Char)
   Char x @x
   1 x 1 1 call3 pop
 
 fun Tape.read(^Tape)
   dup &Tape.feed swp &Tape.feed_ptr 8 *
-  swp cast:Int + cast:^Int
+  swp inc_ptr
   Char c
   1 c 0 0 call3 pop
-  &c cast:Int swp @Int
+  &c cast(Int) swp @Int
