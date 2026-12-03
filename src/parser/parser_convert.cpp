@@ -52,25 +52,6 @@ Op Parser::convert_token_to_op(Token                                            
                                    amount + "'");
             exit(1);
         }
-        // Op::Type::TYPE_CAST
-        else if (tok.value.starts_with("cast:")) {
-            std::string                 full_type_str = tok.value.substr(5);
-            std::pair<std::string, int> type = parse_type_str(full_type_str);
-            // if the type is a struct and not a pointer
-            if (program.structs.contains(type.first) && type.second == 0) {
-                print_error_at_loc(tok.loc,
-                                   "cannot cast type to a non-pointer struct "
-                                   "since those cannot exist on the stack");
-                exit(1);
-
-            } else if (is_prim_type(type.first) || program.structs.contains(type.first))
-                // if the struct is a primitive type or a struct pointer
-                return Op(tok.loc, Op::Type::TYPE_CAST, full_type_str);
-            else {
-                print_error_at_loc(tok.loc, "invalid type cast");
-                exit(1);
-            }
-        }
         // Op::Type::FUNCTION_CALL
         else if (program.functions.contains(tok.value))
             return Op(tok.loc, Op::Type::FUNCTION_CALL, tok.value);
@@ -83,6 +64,10 @@ Op Parser::convert_token_to_op(Token                                            
                 exit(1);
             }
             tok.value.pop_back();
+            if (!is_legal_name(tok)) {
+                print_error_at_loc(tok.loc, "illegal name for label");
+                exit(1);
+            }
             return Op(tok.loc, Op::Type::LABEL, tok.value);
         }
         // Op::Type::SET

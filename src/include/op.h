@@ -105,7 +105,8 @@ class Op {
         {"call5", Type::SYSCALL5}, {"call6", Type::SYSCALL6}, {"fun", Type::FUN},
         {"const", Type::CONST},    {"struct", Type::STRUCT},  {"import", Type::IMPORT},
         {"jmp", Type::JMP},        {"cjmp", Type::CJMP},      {"delete", Type::DELETE_PTR},
-        {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN},  {"creturn", Type::CRETURN}};
+        {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN},  {"creturn", Type::CRETURN},
+        {"cast", Type::TYPE_CAST}};
 
     Op(Location loc, Type type) : loc(std::move(loc)), type(type) {}
 

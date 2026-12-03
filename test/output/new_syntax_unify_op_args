@@ -1,0 +1,20 @@
+COMPILE: 0
+STDOUT:
+
+STDERR:
+
+RUN: 0
+STDOUT:
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+10
+
+STDERR:

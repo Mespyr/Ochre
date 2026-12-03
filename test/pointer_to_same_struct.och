@@ -7,13 +7,13 @@ fun print_list_elems(^Node Int)
 	Int idx 0 @idx
 
 	loop:
-		&idx &num_elements = cjmp end_loop
+		&idx &num_elements = cjmp(end_loop)
 
 		dup &Node.value dump # print value of current node
 		&Node.next # go to next node
 
 		&idx 1 + @idx
-		jmp loop
+		jmp(loop)
 	end_loop: pop
 
 fun main()

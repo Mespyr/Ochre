@@ -1,13 +1,13 @@
 fun main()
-	jmp label2
+	jmp(label2)
 
 	label:
 		12 13 + dump
-		jmp endlabel
+		jmp(endlabel)
 
 	label2:
 	34 35 + dump
 
-	jmp label
+	jmp(label)
 
 	endlabel:

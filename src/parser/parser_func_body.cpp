@@ -1,3 +1,5 @@
+#include <error.h>
+
 #include "parser.h"
 
 void Parser::link_ops(std::vector<Op>& ops, const std::map<std::string, uint64_t>& labels) {
@@ -269,10 +271,75 @@ void Parser::parse_func_body(Function& func) {
         case Op::Type::JMP:
         case Op::Type::CJMP: {
             i++;
-            if (i >= tokens.size()) break;
-            Token label_jumpto_tok = tokens.at(i);
-            f_op.str_operand = label_jumpto_tok.value;
+            if (i + 2 >= tokens.size()) {
+                print_error_at_loc(f_op.loc, std::format("unexpected EOF while parsing",
+                                                         Op::symbols_map.at(f_op.type)));
+                exit(1);
+            };
+            // look for beginning parentheses
+            Token& next_tok = tokens.at(i);
+            if (next_tok.value != "(") {
+                print_error_at_loc(next_tok.loc,
+                                   std::format("unexpected token '{}' found while parsing '{}'",
+                                               next_tok.value, Op::symbols_map.at(f_op.type)));
+                exit(1);
+            }
+            // label inside parentheses
+            next_tok = tokens.at(++i);
+            f_op.str_operand = next_tok.value;
             func.ops.push_back(f_op);
+            // closing parentheses
+            next_tok = tokens.at(++i);
+            if (next_tok.value != ")") {
+                print_error_at_loc(next_tok.loc,
+                                   std::format("unexpected token '{}' found while parsing '{}'",
+                                               next_tok.value, Op::symbols_map.at(f_op.type)));
+                exit(1);
+            }
+        } break;
+
+        case Op::Type::TYPE_CAST: {
+            i++;
+            if (i + 2 >= tokens.size()) {
+                print_error_at_loc(f_op.loc, std::format("unexpected EOF while parsing",
+                                                         Op::symbols_map.at(Op::Type::TYPE_CAST)));
+                exit(1);
+            };
+            // look for beginning parentheses
+            Token& next_tok = tokens.at(i);
+            if (next_tok.value != "(") {
+                print_error_at_loc(
+                    next_tok.loc,
+                    std::format("unexpected token '{}' found while parsing '{}'", next_tok.value,
+                                Op::symbols_map.at(Op::Type::TYPE_CAST)));
+                exit(1);
+            }
+            // type string inside of parentheses
+            next_tok = tokens.at(++i);
+            std::string                 full_type_str = next_tok.value;
+            std::pair<std::string, int> type = parse_type_str(full_type_str);
+            // if the type is a struct and not a pointer
+            if (program.structs.contains(type.first) && type.second == 0) {
+                print_error_at_loc(next_tok.loc,
+                                   "cannot cast type to a non-pointer struct "
+                                   "since those cannot exist on the stack");
+                exit(1);
+            } else if (!is_prim_type(type.first) && !program.structs.contains(type.first)) {
+                print_error_at_loc(f_op.loc, "invalid type cast");
+                exit(1);
+            }
+            // if the struct is a primitive type or a struct pointer
+            f_op.str_operand = full_type_str;
+            func.ops.push_back(f_op);
+            // closing parentheses
+            next_tok = tokens.at(++i);
+            if (next_tok.value != ")") {
+                print_error_at_loc(
+                    next_tok.loc,
+                    std::format("unexpected token '{}' found while parsing '{}'", next_tok.value,
+                                Op::symbols_map.at(Op::Type::TYPE_CAST)));
+                exit(1);
+            }
         } break;
 
         case Op::Type::PUSH_VAR: {

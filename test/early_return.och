@@ -1,7 +1,7 @@
 fun mod(Int Int) [Int] / swp pop
 
 fun check(Int) [Int]
-  2 mod 0 = cjmp end_odd
+  2 mod 0 = cjmp(end_odd)
   odd: 0 return pop end_odd: 1
 
 fun main()

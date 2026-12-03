@@ -18,6 +18,7 @@
 - Remove false conditional jumps (cjmpf, cjmpef) in favor of a keyword which is more simple to read (cjmp).
 - Remove unused keywords resulting from changes (jmpe, cjmpet, cjmpef, cjmpt, cjmpf).
 - Add conditional return statement (creturn) to exit functions if the top value on the stack is true.
+- Unify op-codes with built-in arguments (jmp, cjmp, cast) to use same syntax. Now they look similar to C-style function calls.
 - Examples: add Brainf*ck interpretor to showcase larger project potential.
 
 ### v0.2.1 Release Notes (2026-10-13)

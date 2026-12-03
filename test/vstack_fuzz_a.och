@@ -45,12 +45,12 @@ fun main()
 	&v1
 	-7 /
 	dump
-	cjmp then1
+	cjmp(then1)
 		65536
 		dup
 		dump
 		dump
-	jmp end1
+	jmp(end1)
 	then1:
 		-2147483648
 		&v1
@@ -65,17 +65,17 @@ fun main()
 		&v2
 		dump
 		&v3 1 - dup @v3
-		cjmp loop2
+		cjmp(loop2)
 	1
 	&v1
 	&v0
 	over
 	@v1
 	+
-	cjmp then3
+	cjmp(then3)
 		&v2
 		dump
-	jmp end3
+	jmp(end3)
 	then3:
 		dup
 		*
