@@ -1,0 +1,15 @@
+struct String
+	Int size
+	^Char data
+
+fun main()
+	String s
+	^String p
+	Int n
+	42 s @String.size
+	s p @^String
+	p &^String &String.size dump
+	7 n @Int
+	n &Int dump
+	n &Int 1 + n @Int
+	n &Int dump

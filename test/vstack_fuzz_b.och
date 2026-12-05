@@ -1,6 +1,6 @@
 fun f0(Int Int) [Int]
 	Int v0
-	0 @v0
+	0 v0 @Int
 	creturn
 	-1 /
 	pop
@@ -8,19 +8,19 @@ fun f0(Int Int) [Int]
 fun f1(Int Int) [Int]
 	Int v0
 	Int v1
-	0 @v0
-	0 @v1
+	0 v0 @Int
+	0 v1 @Int
 	and
-	&v0
-	@v0
-	@v0
-	2 @v1
+	v0 &Int
+	v0 @Int
+	v0 @Int
+	2 v1 @Int
 	loop1:
 		2147483647
 		dump
 		3
 		dump
-		&v1 1 - dup @v1
+		v1 &Int 1 - dup v1 @Int
 		cjmp(loop1)
 	7
 	not
@@ -33,9 +33,9 @@ fun main()
 	Int v0
 	Int v1
 	Int v2
-	0 @v0
-	0 @v1
-	0 @v2
+	0 v0 @Int
+	0 v1 @Int
+	0 v2 @Int
 	-7
 	4294967296 /
 	cjmp(then2)
@@ -52,34 +52,34 @@ fun main()
 		dump
 	end2:
 	100
-	1 @v1
+	1 v1 @Int
 	loop3:
 		f0
 		pop
 		7
 		255
-		&v1 1 - dup @v1
+		v1 &Int 1 - dup v1 @Int
 		cjmp(loop3)
 	-2147483648
-	&v0
-	3 @v2
+	v0 &Int
+	3 v2 @Int
 	loop4:
 		rot
 		2
 		dump
-		&v2 1 - dup @v2
+		v2 &Int 1 - dup v2 @Int
 		cjmp(loop4)
 	f1
 	65536
 	+
 	dup
 	3 /
-	@v0
+	v0 @Int
 	dup
-	@v0
+	v0 @Int
 	dup
 	rot
-	&v0
+	v0 &Int
 	dump
 	pop
 	pop

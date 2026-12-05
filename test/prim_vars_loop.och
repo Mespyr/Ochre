@@ -1,13 +1,13 @@
 fun main()
 	Int count
-	10 @count # initialize
+	10 count @Int # initialize
 
 	# count down
 	loop:
-		&count dump
-		&count 0 = cjmp(end_loop)
+		count &Int dump
+		count &Int 0 = cjmp(end_loop)
 
-		&count 1 - @count
+		count &Int 1 - count @Int
 		jmp(loop)
 	end_loop:
 

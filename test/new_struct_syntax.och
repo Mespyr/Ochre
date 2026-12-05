@@ -11,11 +11,11 @@ fun String_init(Int ^Char) [^String]
    swp over @String.size
 
 fun String_print(^String)
-  String str @str
-  &str.size &str.data 1 1 call3 pop
+  String str str @String
+  str &String.size str &String.data 1 1 call3 pop
 
 fun main()
   Object obj
-  "Hello World!\n" String_init @obj.str_val
-  69 @obj.int_val
-  &obj.str_val String_print
+  "Hello World!\n" String_init obj @Object.str_val
+  69 obj @Object.int_val
+  obj &Object.str_val String_print

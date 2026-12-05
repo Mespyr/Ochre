@@ -80,9 +80,6 @@ std::pair<std::string, int> parse_type_str(const std::string& str);
 std::string                 human_readable_type(const LangType& t);
 
 std::pair<LangType, int> struct_member_offset(const Op& op, std::map<std::string, Struct> structs);
-std::pair<LangType, int> variable_member_offset(
-    const Op& op, std::map<std::string, std::pair<LangType, int>> var_offsets,
-    std::map<std::string, Struct> structs);
 
 std::string prim_type_name(LangPrimType type);
 

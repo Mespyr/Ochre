@@ -2,6 +2,6 @@ COMPILE: 1
 STDOUT:
 
 STDERR:
-┌[test/set_struct_from_struct_error.och:7:4]
-│ 	12 @s
-└ 	   ^^ Cannot set 's' to type 'Int'. Expected type '^String'
+┌[test/set_struct_from_struct_error.och:7:6]
+│ 	12 s @String
+└ 	     ^^^^^^^ Cannot set pointer of type 'String' to type 'Int'. Expected type '^String'

@@ -108,87 +108,6 @@ void TypeChecker::check_op() {
         type_stack.push_back(b);
     } break;
 
-    case Op::Type::SET_VAR: {
-        if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, "&", "set variable");
-            exit(1);
-        }
-        LangType a = std::move(type_stack.back());
-        type_stack.pop_back();
-        LangType expected_type = function->var_offsets.at(op.str_operand).first;
-
-        if (op.is_prim_type_mode()) {
-            if (!types_equal(a, expected_type)) {
-                // check in value on stack is a pointer to the said value (a
-                // variable)
-                expected_type.ptr_to_trace++;
-                if (!types_equal(a, expected_type)) {
-                    expected_type.ptr_to_trace--;
-                    print_invalid_type_error(op.loc, human_readable_type(expected_type),
-                                             human_readable_type(a), "@", "set variable");
-                    exit(1);
-                }
-                op.type = Op::Type::SET_VAR_FROM_OTHER_PTR;
-                program.functions.at(func_name).ops.at(idx) = op;
-            }
-        } else if (op.mode == Op::Mode::STRUCT) {
-            expected_type.ptr_to_trace++;
-            // a should be a pointer to the expected_type
-            if (a.base_type != expected_type.base_type ||
-                a.ptr_to_trace != expected_type.ptr_to_trace) {
-                print_error_at_loc(op.loc, "Cannot set '" + op.str_operand + "' to type '" +
-                                               human_readable_type(a) + "'. Expected type '" +
-                                               human_readable_type(expected_type) + "'");
-                exit(1);
-            }
-        }
-    } break;
-
-    case Op::Type::SET_VAR_STRUCT_MEMBER: {
-        if (type_stack.size() < 1) {
-            print_not_enough_arguments_error(op.loc, 1, 0, "@", "set struct member");
-            exit(1);
-        }
-        LangType a = std::move(type_stack.back());
-        type_stack.pop_back();
-        std::pair<LangType, int> member_type_offset =
-            variable_member_offset(op, function->var_offsets, program.structs);
-        // the type needs to be a pointer to a struct
-        // op-type Op::Type::SET_MEMBER_STRUCT assumes the value was a struct (no
-        // pointers)
-        if (op.mode == Op::Mode::STRUCT) member_type_offset.first.ptr_to_trace += 1;
-        if (a.base_type != member_type_offset.first.base_type &&
-            a.ptr_to_trace != member_type_offset.first.ptr_to_trace) {
-            print_error_at_loc(op.loc, "Cannot set '" + op.str_operand + "' to type '" +
-                                           human_readable_type(a) + "'. Expected type '" +
-                                           human_readable_type(member_type_offset.first) + "'");
-            exit(1);
-        }
-    } break;
-
-    case Op::Type::READ_VAR: {
-        // if it is a primitive type sizes as only primitive types can be read
-        // directly
-        if (op.is_prim_type_mode()) {
-            LangType t = function->var_offsets.at(op.str_operand).first;
-            t.loc = op.loc;
-            type_stack.push_back(t);
-        } else {
-            print_error_at_loc(op.loc,
-                               "compiler error: op Op::Type::READ_VAR is set in a non-primitive "
-                               "mode, this is probably a bug in the parser");
-            exit(1);
-        }
-    } break;
-
-    case Op::Type::READ_VAR_STRUCT_MEMBER: {
-        std::pair<LangType, int> member_type_offset =
-            variable_member_offset(op, function->var_offsets, program.structs);
-        member_type_offset.first.loc = op.loc;
-        if (op.mode == Op::Mode::STRUCT) member_type_offset.first.ptr_to_trace++;
-        type_stack.push_back(member_type_offset.first);
-    } break;
-
     case Op::Type::PUSH_VAR:
         type_stack.emplace_back(op.loc, function->var_offsets.at(op.str_operand).first.base_type,
                                 function->var_offsets.at(op.str_operand).first.ptr_to_trace + 1);
@@ -229,11 +148,10 @@ void TypeChecker::check_op() {
             }
         } else if (op.mode == Op::Mode::STRUCT) {
             expected_type.ptr_to_trace++;
-            // a should be a pointer to the expected_type, print error if not
-            if (a.base_type != expected_type.base_type ||
-                a.ptr_to_trace != expected_type.ptr_to_trace) {
+            // b is the struct to copy from, so it should be a pointer to the expected_type
+            if (!types_equal(b, expected_type)) {
                 print_error_at_loc(op.loc, "Cannot set pointer of type '" + op.str_operand +
-                                               "' to type '" + human_readable_type(a) +
+                                               "' to type '" + human_readable_type(b) +
                                                "'. Expected type '" +
                                                human_readable_type(expected_type) + "'");
                 exit(1);
@@ -466,7 +384,6 @@ void TypeChecker::check_op() {
         break;
 
     case Op::Type::SET_PTR_FROM_OTHER_PTR:
-    case Op::Type::SET_VAR_FROM_OTHER_PTR:
         print_error_at_loc(op.loc,
                            "unreachable: op is created in type-checking step and shouldn't be "
                            "passed in to be type-checked. This is probably a bug.");

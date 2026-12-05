@@ -51,11 +51,6 @@ class Op {
         SET,
         READ,
 
-        SET_VAR,
-        SET_VAR_FROM_OTHER_PTR,
-        SET_VAR_STRUCT_MEMBER,
-        READ_VAR,
-        READ_VAR_STRUCT_MEMBER,
         PUSH_VAR,
 
         SET_PTR,
@@ -91,7 +86,7 @@ class Op {
         COUNT
     };
 
-    static_assert(std::to_underlying(Op::Type::COUNT) == 57,
+    static_assert(std::to_underlying(Op::Type::COUNT) == 52,
                   "unhandled op types in Op::symbols_map");
     static inline const bimap<std::string, Type> symbols_map = {
         {"dump", Type::DUMP},      {"+", Type::PLUS},         {"-", Type::MINUS},

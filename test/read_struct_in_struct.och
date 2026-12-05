@@ -5,4 +5,4 @@ struct Row
 
 fun main()
 	Row row1
-	&row1.row 1 = dump # should put a type ^String on the stack
+	row1 &Row.row 1 = dump # should put a type ^String on the stack

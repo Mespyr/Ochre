@@ -1,0 +1,10 @@
+# a variable holding a pointer to a struct: read the pointer first, then the member
+struct String
+	Int size
+	^Char data
+
+fun main()
+	String s
+	^String p
+	s p @^String
+	&p.size dump

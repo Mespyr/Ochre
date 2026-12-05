@@ -1,8 +1,8 @@
 fun main()
 	loop:
 		Int x
-		&x 10 + @x
-		&x 1000 >= cjmp(end_loop)
-		&x dump
+		x &Int 10 + x @Int
+		x &Int 1000 >= cjmp(end_loop)
+		x &Int dump
 		jmp(loop)
 	end_loop:

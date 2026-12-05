@@ -1,0 +1,5 @@
+# variables can only be set through a pointer ('x @Int'), not by name
+
+fun main()
+	Int x
+	5 @x

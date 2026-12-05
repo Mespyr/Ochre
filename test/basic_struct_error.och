@@ -4,4 +4,4 @@ struct String
 
 fun main()
 	String name
-	"Finn" @name.size
+	"Finn" name @String.size

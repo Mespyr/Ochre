@@ -2,8 +2,8 @@ struct Memory
   Int data_raw
 
 fun alloc(Int) [^Memory]
-  Int size @size
-  0 -1 33 3 &size 0 9 call6
+  Int size size @Int
+  0 -1 33 3 size &Int 0 9 call6
   cast(^Memory)
 
 fun add_and_inc(^Char Int) [^Char]
@@ -14,7 +14,7 @@ fun print(Int ^Char) 1 1 call3 pop
 fun main()
   256 alloc cast(^Char)
 
-  dup ^Char chars @chars
+  dup ^Char chars chars @^Char
 
   65 loop:
     swp over add_and_inc
@@ -23,7 +23,7 @@ fun main()
 	cjmp(loop)
   pop pop
 
-  26 &chars print
-  &chars delete
+  26 chars &^Char print
+  chars &^Char delete
 
   "\n" print

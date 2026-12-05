@@ -9,8 +9,8 @@ struct Person
 fun main()
 	Person person
 
-	"Ben Dover" @person.name.data @person.name.size
-	69 @person.age
+	"Ben Dover" person @Person.name.data person @Person.name.size
+	69 person @Person.age
 
-	&person.name.size &person.name.data 1 1 call3 pop
-	&person.age dump
+	person &Person.name.size person &Person.name.data 1 1 call3 pop
+	person &Person.age dump

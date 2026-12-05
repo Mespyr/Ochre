@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/variable_no_members_error.och:4:3]
+│ 	5 @x.size
+└ 	  ^^^^^^^ variable 'x' (type Int) doesn't have any members

@@ -10,30 +10,30 @@ fun LinkedList.init(^LinkedList)
   0 swp @LinkedList.size
 
 fun LinkedList.append(Int ^LinkedList)
-  ^LinkedList LL @LL
-  Int value @value
-  &LL &LinkedList.size 0 != cjmp(append)
+  ^LinkedList LL LL @^LinkedList
+  Int value value @Int
+  LL &^LinkedList &LinkedList.size 0 != cjmp(append)
 
-  &value &LL @LinkedList.head.data
+  value &Int LL &^LinkedList @LinkedList.head.data
   jmp(end_append)
 
   append:
-    <Node> dup &value swp @Node.data
-    &LL &LinkedList.head
+    <Node> dup value &Int swp @Node.data
+    LL &^LinkedList &LinkedList.head
     0 loop:
-      dup &LL &LinkedList.size 1 - = cjmp(end_loop)
+      dup LL &^LinkedList &LinkedList.size 1 - = cjmp(end_loop)
       swp &Node.next
       swp 1 +
       jmp(loop)
     end_loop:
 	  pop @Node.next
   end_append:
-    &LL &LinkedList.size 1 + &LL @LinkedList.size
+    LL &^LinkedList &LinkedList.size 1 + LL &^LinkedList @LinkedList.size
 
 fun LinkedList.print(^LinkedList)
-  LinkedList LL @LL
-  &LL.head 0 loop:
-    dup &LL.size = cjmp(end_loop)
+  LinkedList LL LL @LinkedList
+  LL &LinkedList.head 0 loop:
+    dup LL &LinkedList.size = cjmp(end_loop)
     swp dup &Node.data dump
     &Node.next # go to next node
     swp 1 +
@@ -41,29 +41,29 @@ fun LinkedList.print(^LinkedList)
   end_loop: pop pop
 
 fun LinkedList.pop(^LinkedList)
-  ^LinkedList LL @LL
-  &LL &LinkedList.head
+  ^LinkedList LL LL @^LinkedList
+  LL &^LinkedList &LinkedList.head
   0 loop:
-    dup &LL &LinkedList.size 1 - = cjmp(end_loop)
+    dup LL &^LinkedList &LinkedList.size 1 - = cjmp(end_loop)
     swp &Node.next
     swp 1 +
     jmp(loop)
   end_loop:
     pop delete
-    &LL &LinkedList.size 1 - &LL @LinkedList.size
+    LL &^LinkedList &LinkedList.size 1 - LL &^LinkedList @LinkedList.size
 
 fun LinkedList.clear(^LinkedList)
-  ^LinkedList LL @LL
-  &LL &LinkedList.head &Node.next
+  ^LinkedList LL LL @^LinkedList
+  LL &^LinkedList &LinkedList.head &Node.next
 
   0 loop:
-    dup &LL &LinkedList.size 1 - = cjmp(end_loop)
+    dup LL &^LinkedList &LinkedList.size 1 - = cjmp(end_loop)
     swp dup &Node.next
     swp delete
     swp 1 +
     jmp(loop)
   end_loop:
-    pop pop 0 &LL @LinkedList.size
+    pop pop 0 LL &^LinkedList @LinkedList.size
 
 fun print(Int ^Char)
   1 1 call3 pop
@@ -90,4 +90,4 @@ fun main()
   LL LinkedList.clear
 
   "Size of Linked List After Clearing\n" print
-  &LL.size dump
+  LL &LinkedList.size dump

@@ -15,19 +15,19 @@ struct String
 fun get_string_in_ptr_ptr(^^String) [^String]
 	# save the string to s (^^String is pointer to ^String which is type of var s)
 	# and read the value (get ^String)
-	^String s @s &s
+	^String s s @^String s &^String
 
 fun print(^String)
-	String s @s
-	&s.size &s.data 1 1 call3 pop
+	String s s @String
+	s &String.size s &String.data 1 1 call3 pop
 
 fun main()
 	String s
-	"Hello World!\n" @s.data @s.size
+	"Hello World!\n" s @String.data s @String.size
 	^String str_ptr
-	s @str_ptr
+	s str_ptr @^String
 	
 	String str_2
-	str_ptr get_string_in_ptr_ptr @str_2
+	str_ptr get_string_in_ptr_ptr str_2 @String
 
 	str_2 print

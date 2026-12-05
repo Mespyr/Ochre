@@ -191,3 +191,55 @@ int64_t Parser::eval_const_expression(const Location& definition_loc) {
     }
     return stack.back();
 }
+
+Op::Mode Parser::member_mode(const LangType& member_type) const {
+    // if it is a pointer, whether to a primitive or a struct
+    if (member_type.ptr_to_trace > 0) return Op::Mode::BIT_64;
+    if (program.structs.contains(member_type.base_type)) return Op::Mode::STRUCT;
+    // 8bit values
+    if (sizeof_type(member_type, program.structs) == 1) return Op::Mode::BIT_8;
+    // 64bit values
+    return Op::Mode::BIT_64;
+}
+
+void Parser::error_access_by_name(const Op& op, const Function& func) const {
+    const bool                     setting = op.type == Op::Type::SET;
+    const std::string              verb = setting ? "set" : "read";
+    const std::string              sigil = setting ? "@" : "&";
+    const std::vector<std::string> path = split_by_dot(op.str_operand);
+    const std::string&             var_name = path.front();
+    const LangType&                type = func.var_offsets.at(var_name).first;
+
+    // 'x' on its own
+    if (path.size() == 1) {
+        // a struct can't be read onto the stack, with or without a pointer
+        if (!setting && !is_prim_type(type) && !is_pointer(type)) {
+            print_error_at_loc(op.loc, "Can't read whole variable for a non-primitive type (type " +
+                                           human_readable_type(type) + ")");
+            exit(1);
+        }
+        print_error_at_loc(op.loc, "cannot " + verb + " variable '" + var_name +
+                                       "' by name, push it onto the stack and " + verb +
+                                       " it through its type instead: '" + var_name + " " + sigil +
+                                       human_readable_type(type) + "'");
+        exit(1);
+    }
+
+    // 'x.member'
+    if (!program.structs.contains(type.base_type)) {
+        print_error_at_loc(op.loc, "variable '" + var_name + "' (type " +
+                                       human_readable_type(type) + ") doesn't have any members");
+        exit(1);
+    }
+    const std::string members = op.str_operand.substr(var_name.size());  // '.a.b'
+    std::string       message = "cannot " + verb + " a member of variable '" + var_name +
+                          "' by name, push it onto the stack and " + verb +
+                          " it through the struct's type instead";
+    if (type.ptr_to_trace == 0)
+        message += ": '" + var_name + " " + sigil + type.base_type + members + "'";
+    else if (type.ptr_to_trace == 1)  // the variable holds a pointer to the struct
+        message += ": '" + var_name + " &" + human_readable_type(type) + " " + sigil +
+                   type.base_type + members + "'";
+    print_error_at_loc(op.loc, message);
+    exit(1);
+}

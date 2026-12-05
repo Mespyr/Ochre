@@ -4,4 +4,4 @@ struct String
 fun main()
 	String s
 
-	12 @s
+	12 s @String

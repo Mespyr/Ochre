@@ -7,8 +7,8 @@ fun print(^String)
 
 fun main()
 	<String> # create an instance of the String struct, without assigning a variable name
-	^String pS @pS
+	^String pS pS @^String
 	"Hello World!\n"
-	&pS @String.data
-	&pS @String.size
-	&pS print
+	pS &^String @String.data
+	pS &^String @String.size
+	pS &^String print

@@ -4,4 +4,4 @@ fun funny(^Int)
 fun main()
 	Int a
 	a funny
-	&a dump
+	a &Int dump

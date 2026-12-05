@@ -1,0 +1,6 @@
+# variables can only be read through a pointer ('x &Int'), not by name
+
+fun main()
+	Int x
+	0 x @Int
+	&x dump

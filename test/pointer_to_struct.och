@@ -6,9 +6,9 @@ fun String.init(Int ^Char ^String)
 	# save the pointer to a variable
 	# so I dont have to juggle the pointer on the stack
 	# and to see if this could work
-	^String s @s
-	&s @String.data # get pointer from var
-	&s @String.size
+	^String s s @^String
+	s &^String @String.data # get pointer from var
+	s &^String @String.size
 
 fun String.print(^String)
 	dup &String.size

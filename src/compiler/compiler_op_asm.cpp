@@ -154,28 +154,6 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
     } break;
 
-    case Op::Type::SET_VAR:
-    case Op::Type::SET_VAR_STRUCT_MEMBER: {
-        asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(Register::RSP)));
-        asmp.new_inst(asmp.inst_add(Argument(Register::RAX), Argument(op.int_operand)));
-        handle_write_data_to_ptr(op);
-    } break;
-
-    case Op::Type::SET_VAR_FROM_OTHER_PTR: {
-        asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(Register::RSP)));
-        asmp.new_inst(asmp.inst_add(Argument(Register::RAX), Argument(op.int_operand)));
-        handle_copy_ptr_to_ptr(op);
-    } break;
-
-    case Op::Type::READ_VAR:
-    case Op::Type::READ_VAR_STRUCT_MEMBER: {
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(Register::RSP)));
-        asmp.new_inst(asmp.inst_add(Argument(Register::RAX), Argument(op.int_operand)));
-        handle_read_data_from_ptr(op);
-    } break;
-
     case Op::Type::PUSH_VAR: {
         asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(Register::RSP)));
         asmp.new_inst(asmp.inst_add(Argument(Register::RAX), Argument(op.int_operand)));

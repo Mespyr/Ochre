@@ -1,0 +1,15 @@
+struct Triple
+	Int a
+	Int b
+	Int c
+
+fun main()
+	Triple t1
+	Triple t2
+	1 t1 @Triple.a
+	2 t1 @Triple.b
+	3 t1 @Triple.c
+	t1 t2 @Triple
+	t2 &Triple.a dump
+	t2 &Triple.b dump
+	t2 &Triple.c dump

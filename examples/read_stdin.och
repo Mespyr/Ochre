@@ -7,11 +7,11 @@ fun String.print(^String) [^String]
   dup dup &String.size swp &String.data print 
 
 fun read() [^String]
-  256 Int len @len
-  <Char:256> dup &len swp 0 0 call3 pop
-  <String> ^String s @s
-  &len &s @String.size
-  &s @String.data &s
+  256 Int len len @Int
+  <Char:256> dup len &Int swp 0 0 call3 pop
+  <String> ^String s s @^String
+  len &Int s &^String @String.size
+  s &^String @String.data s &^String
 
 fun main()
   "Type something: " print

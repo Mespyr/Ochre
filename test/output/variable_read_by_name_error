@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/variable_read_by_name_error.och:6:1]
+│ 	&x dump
+└ 	^^ cannot read variable 'x' by name, push it onto the stack and read it through its type instead: 'x &Int'

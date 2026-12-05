@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/variable_member_set_by_name_error.och:8:3]
+│ 	5 @s.size
+└ 	  ^^^^^^^ cannot set a member of variable 's' by name, push it onto the stack and set it through the struct's type instead: 's @String.size'

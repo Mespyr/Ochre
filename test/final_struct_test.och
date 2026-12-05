@@ -6,8 +6,8 @@ struct String
   ^Char data
 
 fun print(^String)
-  String s @s
-  &s.size &s.data print_raw 
+  String s s @String
+  s &String.size s &String.data print_raw 
   "\n" print_raw
 
 struct Student
@@ -17,23 +17,23 @@ struct Student
   Int age
 
 fun print_student_info(^Student)
-  Student s @s
-  "Name: "      print_raw &s.name   print
-  " - School: " print_raw &s.school print
-  " - Grade: "  print_raw &s.grade  dump
-  " - Age: "    print_raw &s.age    dump
+  Student s s @Student
+  "Name: "      print_raw s &Student.name   print
+  " - School: " print_raw s &Student.school print
+  " - Grade: "  print_raw s &Student.grade  dump
+  " - Age: "    print_raw s &Student.age    dump
 
 fun main()
   Student finn
-  "Finn McGee" @finn.name.data @finn.name.size
-  "Example School" @finn.school.data @finn.school.size
-  9  @finn.grade
-  15 @finn.age
+  "Finn McGee" finn @Student.name.data finn @Student.name.size
+  "Example School" finn @Student.school.data finn @Student.school.size
+  9  finn @Student.grade
+  15 finn @Student.age
   finn print_student_info
 
   Student ben
-  "Ben Dover" @ben.name.data @ben.name.size
-  "Example School" @ben.school.data @ben.school.size
-  10 @ben.grade
-  16 @ben.age
+  "Ben Dover" ben @Student.name.data ben @Student.name.size
+  "Example School" ben @Student.school.data ben @Student.school.size
+  10 ben @Student.grade
+  16 ben @Student.age
   ben print_student_info

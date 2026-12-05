@@ -39,4 +39,9 @@ class Parser {
     void              parse_struct(const Op& current_op);
     FunctionSignature parse_func_signature();
     void              parse_func_body(Function& func);
+
+    // 'x @Int' / 'x &Int' are the only ways to reach a variable, this reports '@x' / '&x'
+    [[noreturn]] void error_access_by_name(const Op& op, const Function& func) const;
+    // how a struct member of this type has to be moved around
+    [[nodiscard]] Op::Mode member_mode(const LangType& member_type) const;
 };

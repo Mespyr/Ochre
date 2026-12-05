@@ -1,0 +1,9 @@
+# struct members can only be read through a pointer ('s &String.size'), not through a variable name
+struct String
+	Int size
+	^Char data
+
+fun main()
+	String s
+	0 s @String.size
+	&s.size dump

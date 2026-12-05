@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/variable_pointer_member_by_name_error.och:10:1]
+│ 	&p.size dump
+└ 	^^^^^^^ cannot read a member of variable 'p' by name, push it onto the stack and read it through the struct's type instead: 'p &^String &String.size'

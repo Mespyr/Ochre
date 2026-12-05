@@ -81,60 +81,6 @@ std::pair<LangType, int> struct_member_offset(const Op& op, std::map<std::string
     exit(1);
 }
 
-std::pair<LangType, int> variable_member_offset(
-    const Op& op, std::map<std::string, std::pair<LangType, int>> var_offsets,
-    std::map<std::string, Struct> structs) {
-    static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in variable_member_offset()");
-
-    std::vector<std::string> split_member_path = split_by_dot(op.str_operand);
-    std::string              var_name = split_member_path.front();
-    if (var_offsets.contains(var_name)) {
-        if (split_member_path.size() == 1) {
-            print_error_at_loc(op.loc,
-                               "member name wasn't provided in the 'set struct "
-                               "member' intrinsic");
-            exit(1);
-        }
-        if (var_offsets.at(var_name).first.ptr_to_trace > 0) {
-            print_error_at_loc(op.loc,
-                               "cannot access struct members from a variable "
-                               "saved as a pointer to the struct");
-            exit(1);
-        }
-        const auto* struct_members = &structs.at(var_offsets.at(var_name).first.base_type).members;
-        int         offset = var_offsets.at(var_name).second;  // set offset to start of variable
-        uint64_t    current_member_idx = 1;
-        LangType    member_type(op.loc);
-
-        while (current_member_idx < split_member_path.size()) {
-            if (!struct_members->contains(split_member_path.at(current_member_idx))) {
-                print_error_at_loc(op.loc, "struct '" + var_offsets.at(var_name).first.base_type +
-                                               "' doesn't have the member '" +
-                                               split_member_path.at(1) + "' defined");
-                exit(1);
-            }
-            const std::pair<LangType, int>& member_type_offset_pair =
-                struct_members->at(split_member_path.at(current_member_idx));
-            // increment offset by the relative offset of the member
-            offset += member_type_offset_pair.second;
-            // if the member is a struct and isn't the last member of the member
-            // path access the members of the member's type and continue
-            if (structs.contains(member_type_offset_pair.first.base_type) &&
-                member_type_offset_pair.first.ptr_to_trace == 0 &&
-                current_member_idx < split_member_path.size() - 1) {
-                struct_members = &structs.at(member_type_offset_pair.first.base_type).members;
-                current_member_idx++;
-            } else {
-                member_type = member_type_offset_pair.first;
-                break;
-            }
-        }
-        return {member_type, offset};
-    }
-    print_error_at_loc(op.loc, "variable '" + var_name + "' does not exist");
-    exit(1);
-}
-
 std::string prim_type_name(LangPrimType type) {
     switch (type) {
     case TYPE_INT: return "Int"; break;

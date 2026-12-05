@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/variable_set_by_name_error.och:5:3]
+│ 	5 @x
+└ 	  ^^ cannot set variable 'x' by name, push it onto the stack and set it through its type instead: 'x @Int'

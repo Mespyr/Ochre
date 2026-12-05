@@ -2,9 +2,9 @@ fun f0(Int Int) [Int]
 	Int v0
 	Int v1
 	Int v2
-	0 @v0
-	0 @v1
-	0 @v2
+	0 v0 @Int
+	0 v1 @Int
+	0 v2 @Int
 	swp
 	over
 	dump
@@ -12,26 +12,26 @@ fun f0(Int Int) [Int]
 
 fun f1(Int Int) [Int]
 	Int v0
-	0 @v0
+	0 v0 @Int
 	creturn
-	&v0
+	v0 &Int
 	-7
 	*
 	-
 	dump
 	9223372036854775807
-	@v0
-	&v0
+	v0 @Int
+	v0 &Int
 
 fun main()
 	Int v0
 	Int v1
 	Int v2
 	Int v3
-	0 @v0
-	0 @v1
-	0 @v2
-	0 @v3
+	0 v0 @Int
+	0 v1 @Int
+	0 v2 @Int
+	0 v3 @Int
 	-1
 	-2147483648
 	<=
@@ -41,8 +41,8 @@ fun main()
 	-
 	65536 /
 	dump
-	@v0
-	&v1
+	v0 @Int
+	v1 &Int
 	-7 /
 	dump
 	cjmp(then1)
@@ -53,27 +53,27 @@ fun main()
 	jmp(end1)
 	then1:
 		-2147483648
-		&v1
+		v1 &Int
 		not
 		pop
 		pop
 	end1:
-	1 @v3
+	1 v3 @Int
 	loop2:
-		&v1
-		@v2
-		&v2
+		v1 &Int
+		v2 @Int
+		v2 &Int
 		dump
-		&v3 1 - dup @v3
+		v3 &Int 1 - dup v3 @Int
 		cjmp(loop2)
 	1
-	&v1
-	&v0
+	v1 &Int
+	v0 &Int
 	over
-	@v1
+	v1 @Int
 	+
 	cjmp(then3)
-		&v2
+		v2 &Int
 		dump
 	jmp(end3)
 	then3:
@@ -82,7 +82,7 @@ fun main()
 		4294967296
 		dump
 	end3:
-	@v1
+	v1 @Int
 	5
 	not
 	-7

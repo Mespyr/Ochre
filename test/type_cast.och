@@ -1,6 +1,6 @@
 fun main()
   Char c
-  65 cast(Char) @c
+  65 cast(Char) c @Char
   1 c 1 1 call3 pop
-  10 cast(Char) @c
+  10 cast(Char) c @Char
   1 c 1 1 call3 pop

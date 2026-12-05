@@ -6,23 +6,23 @@ fun print(Int ^Char)
 	1 1 call3 pop
 
 fun scale(Int ^Rectangle)
-	^Rectangle r @r
-	Int deg @deg
+	^Rectangle r r @^Rectangle
+	Int deg deg @Int
 
-	&r &Rectangle.width &deg *
-	&r @Rectangle.width
+	r &^Rectangle &Rectangle.width deg &Int *
+	r &^Rectangle @Rectangle.width
 
-	&r &Rectangle.height &deg *
-	&r @Rectangle.height
+	r &^Rectangle &Rectangle.height deg &Int *
+	r &^Rectangle @Rectangle.height
 
 fun display(^Rectangle)
-	Rectangle r @r
+	Rectangle r r @Rectangle
 	0 height_loop:
 		# if not less than the height
-		dup &r.height >= cjmp(end_height_loop)
+		dup r &Rectangle.height >= cjmp(end_height_loop)
 
 		0 row_loop:
-			dup &r.width > cjmp(end_row_loop)
+			dup r &Rectangle.width > cjmp(end_row_loop)
 			"+" print
 			1 + jmp(row_loop)
 		end_row_loop: pop
@@ -36,8 +36,8 @@ fun area(^Rectangle) [Int]
 
 fun main()
 	Rectangle rect
-	5 @rect.width
-	6 @rect.height
+	5 rect @Rectangle.width
+	6 rect @Rectangle.height
 	rect display
 	rect area dump
 
