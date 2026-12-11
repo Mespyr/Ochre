@@ -1,0 +1,12 @@
+fun oe_print(Int ^Char) as(size string)
+  size string 1 1 call3 pop
+
+fun main()
+  "Hello world!\n" oe_print
+  0 as(x)
+
+  10 loop:
+    dup x + as(x)
+    1 - dup cjmp(loop)
+  pop
+  x dump

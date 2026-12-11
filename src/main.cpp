@@ -5,6 +5,7 @@
 
 #include <cerrno>
 #include <cstring>
+#include <filesystem>
 #include <iostream>
 #include <string>
 #include <utility>
@@ -99,6 +100,18 @@ int main(int argc, const char* argv[]) {
 
     if (!run_program({"fasm", args.asm_filename(), args.output_filename()})) {
         print_error("fasm failed to assemble '" + args.asm_filename() + "'");
+        return 1;
+    }
+
+    // not every fasm build marks what it writes as executable
+    using std::filesystem::perms;
+    std::error_code error;
+    std::filesystem::permissions(args.output_filename(),
+                                 perms::owner_exec | perms::group_exec | perms::others_exec,
+                                 std::filesystem::perm_options::add, error);
+    if (error) {
+        print_error("couldn't make '" + args.output_filename() +
+                    "' executable: " + error.message());
         return 1;
     }
     return 0;

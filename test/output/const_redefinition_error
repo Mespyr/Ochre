@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/const_redefinition_error.och:2:6]
+│ const A 2
+└       ^ name 'A' already exists as a const

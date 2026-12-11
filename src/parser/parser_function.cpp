@@ -16,13 +16,8 @@ void Parser::parse_function(const Op& current_op) {
     if (!is_legal_name(name_token, true)) {
         print_error_at_loc(name_token.loc, "illegal name for function");
         exit(1);
-    } else if (program.functions.contains(function_name)) {
-        print_error_at_loc(name_token.loc, "function '" + function_name + "' already exists");
-        exit(1);
-    } else if (program.structs.contains(function_name)) {
-        print_error_at_loc(name_token.loc, "struct '" + function_name + "' already exists");
-        exit(1);
     }
+    check_name_is_free(name_token);
     i++;
 
     // check if eof before argument parsing

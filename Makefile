@@ -5,6 +5,7 @@ PREFIX = /usr/local
 BINDIR = $(PREFIX)/bin
 
 CPPFLAGS=-DOCHRE_VERSION=\"$(VERSION)\" -Wall -Wextra -pedantic -std=c++23
+DEPFLAGS=-MMD -MP
 LDFLAGS=
 
 SRC_DIRS=src src/lexer src/parser src/type_checker src/compiler src/assembly src/include
@@ -17,14 +18,14 @@ OBJ_FILES=$(foreach dir, $(SRC_DIRS), \
 TARGET=ochre
 
 define compile_dir
-$(OBJ_DIR)/%.o: $(1)/%.cpp $(OBJ_DIR)
-	$(CPP) $(CPPFLAGS) -c $$< -o $$@
+$(OBJ_DIR)/%.o: $(1)/%.cpp | $(OBJ_DIR)
+	$(CPP) $(CPPFLAGS) $(DEPFLAGS) -c $$< -o $$@
 endef
 $(foreach dir, $(SRC_DIRS), $(eval $(call compile_dir, $(dir))))
 
 
 all: $(TARGET)
-$(TARGET): $(OBJ_FILES) $(OBJ_DIR)
+$(TARGET): $(OBJ_FILES)
 	$(CPP) $(OBJ_FILES) -o $@
 
 $(OBJ_DIR):
@@ -33,22 +34,22 @@ $(OBJ_DIR):
 clean:
 	$(RM) -r $(OBJ_DIR) $(TARGET)
 
-# dev formatting
+-include $(OBJ_FILES:.o=.d)
+
 format: $(SRC_FILES) $(HEADERS)
 	echo $(HEADERS)
 	clang-format -i $(SRC_FILES) $(HEADERS) -style=file
 
-# tests
 test: all
 	python3 run_tests.py
 
-# Install target
+# Install
 .PHONY: install
 install: all
 	mkdir -p $(DESTDIR)$(BINDIR)
 	install -m 755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
 
-# Uninstall target
+# Uninstall
 .PHONY: uninstall
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(TARGET)

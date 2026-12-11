@@ -27,11 +27,10 @@ enum class Register {
     AL,
     BL,
     CL,
-    DL,
 };
 std::string register_to_string(Register reg);
 
-enum AsmSizeInference { INFER_QWORD, INFER_BYTE, INFER_NONE };
+enum AsmSizeInference { INFER_QWORD, INFER_NONE };
 
 class Argument {
   public:
@@ -92,8 +91,6 @@ class Instruction {
         SUB,
         IMUL,
         DIV,
-        INC,
-        DEC,
 
         CMP,
         CMOVE,
@@ -105,10 +102,8 @@ class Instruction {
         AND,
         OR,
         TEST,
-        XOR,
 
         LABEL,  // not an instruction, but an indicator to place a label
-        JZ,
         JNZ,
         JMP,
 
@@ -123,14 +118,14 @@ class Instruction {
 
     Type                  type;
     std::vector<Argument> arguments;
-    std::string           arg_name;  // used by LABEL, JZ, JNZ, JMP, CALL
+    std::string           arg_name;  // used by LABEL, JNZ, JMP, CALL
 
     std::string to_string() const;
 };
 
 // ---- which registers an instruction touches ------------------------------------------------
 
-// AL/BL/CL/DL are the low byte of RAX/RBX/RCX/RDX, so they count as that register
+// AL/BL/CL are the low byte of RAX/RBX/RCX, so they count as that register
 Register full_register(Register reg);
 bool     is_partial_register(Register reg);
 
@@ -148,7 +143,10 @@ RegisterEffects register_effects(const Instruction& inst);
 
 class AssemblyProgram {
   public:
-    bool                                            compile_dump = false;
+    // which runtime routines have to be written
+    bool                                            uses_dump = false;
+    bool                                            uses_heap_new = false;
+    bool                                            uses_heap_delete = false;
     std::map<std::string, std::vector<Instruction>> code;
     std::vector<std::string>                        string_data;
 
@@ -168,8 +166,6 @@ class AssemblyProgram {
     Instruction inst_sub(Argument arg1, Argument arg2);
     Instruction inst_imul(Argument arg1, Argument arg2);
     Instruction inst_div(Argument arg);
-    Instruction inst_inc(Argument arg);
-    Instruction inst_dec(Argument arg);
 
     Instruction inst_cmp(Argument arg1, Argument arg2);
     Instruction inst_cmove(Argument arg1, Argument arg2);
@@ -180,11 +176,9 @@ class AssemblyProgram {
     Instruction inst_cmovne(Argument arg1, Argument arg2);
     Instruction inst_and(Argument arg1, Argument arg2);
     Instruction inst_or(Argument arg1, Argument arg2);
-    Instruction inst_xor(Argument arg1, Argument arg2);
     Instruction inst_test(Argument arg1, Argument arg2);
 
     Instruction inst_label(std::string label_name);
-    Instruction inst_jz(std::string label_name);
     Instruction inst_jnz(std::string label_name);
     Instruction inst_jmp(std::string label_name);
 
@@ -194,7 +188,7 @@ class AssemblyProgram {
 
   private:
     std::string current_func_name;
-    void        write_beginning_boilerplate(File* outfile) const;
+    void        write_runtime(File* outfile) const;
 
     Instruction inst_1_arity_backend(Instruction::Type type, Argument arg);
     Instruction inst_2_arity_backend(Instruction::Type type, Argument arg1, Argument arg2);

@@ -3,7 +3,7 @@ struct String
   ^Char data
 
 fun new_String(Int ^Char) [^String]
-	<String>
+	new(String)
 	swp over @String.data
 	swp over @String.size
 

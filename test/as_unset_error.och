@@ -1,0 +1,5 @@
+fun main()
+  1 cjmp(skip)
+  5 as(x)
+  skip:
+  x dump

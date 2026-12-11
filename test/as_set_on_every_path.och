@@ -1,0 +1,10 @@
+fun pick(Int) [Int]
+  cjmp(yes)
+  20 as(x)
+  jmp(end)
+  yes: 10 as(x)
+  end: x
+
+fun main()
+  1 pick dump
+  0 pick dump

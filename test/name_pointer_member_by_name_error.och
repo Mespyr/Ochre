@@ -1,0 +1,10 @@
+# a name holding a pointer to a struct: use the struct's type to reach the member
+struct String
+	Int size
+	^Char data
+
+fun main()
+	new(local String) as(s)
+	new(local ^String) as(p)
+	s p @^String
+	&p.size dump

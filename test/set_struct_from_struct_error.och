@@ -2,6 +2,6 @@ struct String
   Int size ^Char data
 
 fun main()
-	String s
+	new(local String) as(s)
 
 	12 s @String

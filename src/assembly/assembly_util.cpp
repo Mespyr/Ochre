@@ -21,7 +21,6 @@ std::string register_to_string(Register reg) {
     case Register::AL: return "al";
     case Register::BL: return "bl";
     case Register::CL: return "cl";
-    case Register::DL: return "dl";
     }
     std::unreachable();  // every enumerator is handled above
 }

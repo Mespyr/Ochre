@@ -1,5 +1,5 @@
 fun main()
-	Int count
+	new(local Int) as(count)
 	10 count @Int # initialize
 
 	# count down

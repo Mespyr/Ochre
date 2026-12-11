@@ -1,0 +1,8 @@
+# struct members can only be set through a pointer ('s @String.size'), not through a name
+struct String
+	Int size
+	^Char data
+
+fun main()
+	new(local String) as(s)
+	5 @s.size

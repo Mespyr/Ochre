@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/new_paren_error.och:2:2]
+│   new String
+└   ^^^ expected '(' after 'new'

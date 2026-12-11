@@ -3,11 +3,11 @@ struct String
   ^Char data
 
 fun extract_char(^String) [Char]
-	String s s @String           # set string to var on stack to access members
-	Char char s &String.data char @Char # read first char in ^i8 by abusing how @ works
+	new(local String) as(s) s @String           # set string to var on stack to access members
+	new(local Char) as(char) s &String.data char @Char # read first char in ^i8 by abusing how @ works
 	char &Char                 # read value in char
 
 fun main()
-	String str
+	new(local String) as(str)
 	"Hello" str @String.data str @String.size
 	str extract_char dump

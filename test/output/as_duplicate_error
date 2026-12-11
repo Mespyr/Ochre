@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/as_duplicate_error.och:2:11]
+│   1 2 as(a a)
+└            ^ name 'a' is repeated in 'as'

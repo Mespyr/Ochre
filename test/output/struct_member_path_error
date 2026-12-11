@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/struct_member_path_error.och:4:11]
+│   new(Foo) &Foo.x.y dump
+└            ^^^^^^^^ 'x' (type Int) doesn't have any members

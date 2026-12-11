@@ -6,7 +6,6 @@ std::string Argument::to_string() const {
     std::string output;
 
     switch (size_inference) {
-    case INFER_BYTE: output.append("BYTE "); break;
     case INFER_QWORD: output.append("QWORD "); break;
     case INFER_NONE: break;
     }
@@ -43,8 +42,6 @@ std::string Instruction::to_string() const {
     case Instruction::Type::SUB: output.append("sub"); break;
     case Instruction::Type::IMUL: output.append("imul"); break;
     case Instruction::Type::DIV: output.append("div"); break;
-    case Instruction::Type::INC: output.append("inc"); break;
-    case Instruction::Type::DEC: output.append("dec"); break;
     case Instruction::Type::CMP: output.append("cmp"); break;
     case Instruction::Type::CMOVE: output.append("cmove"); break;
     case Instruction::Type::CMOVG: output.append("cmovg"); break;
@@ -55,11 +52,9 @@ std::string Instruction::to_string() const {
     case Instruction::Type::AND: output.append("and"); break;
     case Instruction::Type::OR: output.append("or"); break;
     case Instruction::Type::LABEL: return arg_name + ":"; break;
-    case Instruction::Type::JZ: return "jz " + arg_name; break;
     case Instruction::Type::JNZ: return "jnz " + arg_name; break;
     case Instruction::Type::JMP: return "jmp " + arg_name; break;
     case Instruction::Type::TEST: output.append("test"); break;
-    case Instruction::Type::XOR: output.append("xor"); break;
     case Instruction::Type::CALL: return "call " + arg_name; break;
     case Instruction::Type::SYSCALL: return "syscall"; break;
     case Instruction::Type::RET: return "ret"; break;

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <algorithm>
-#include <cassert>
 #include <cstdint>
 #include <map>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -27,21 +27,30 @@ class Parser {
     int                      function_addr = 0;
     std::vector<std::string> import_paths;
 
-    static bool        is_legal_name(Token token_name, bool is_function_name = false);
-    static std::string parse_single_escape_sequence(const std::string& esc);
-    std::string        add_escapes_to_string(std::string str);
-    int64_t            eval_const_expression(const Location& definition_loc);
+    static bool                is_legal_name(const Token& name, bool is_function_name = false);
+    static std::optional<char> parse_escape_sequence(const std::string& esc);
+    static std::string         add_escapes_to_string(const std::string& str);
+    // reports a name that is already used by a function, struct or constant
+    void    check_name_is_free(const Token& name) const;
+    int64_t eval_const_expression(const Location& definition_loc);
 
-    Op convert_token_to_op(Token                                                  tok,
-                           const std::map<std::string, std::pair<LangType, int>>& var_offsets = {});
+    Op convert_token_to_op(const Token& tok, const std::map<std::string, int64_t>& names = {});
     static void       link_ops(std::vector<Op>& ops, const std::map<std::string, uint64_t>& labels);
     void              parse_function(const Op& current_op);
     void              parse_struct(const Op& current_op);
     FunctionSignature parse_func_signature();
-    void              parse_func_body(Function& func);
+    std::vector<LangType> parse_type_list(const std::string& closer, const std::string& kind);
+    void                  parse_func_body(Function& func);
 
-    // 'x @Int' / 'x &Int' are the only ways to reach a variable, this reports '@x' / '&x'
-    [[noreturn]] void error_access_by_name(const Op& op, const Function& func) const;
-    // how a struct member of this type has to be moved around
-    [[nodiscard]] Op::Mode member_mode(const LangType& member_type) const;
+    // the tokens between the parentheses of 'op(...)', leaves 'i' on the ')'
+    std::vector<Token> parse_paren_args(const Op& op);
+    Token              parse_paren_arg(const Op& op);  // exactly one of them
+
+    void parse_as(const Op& op, Function& func);
+    void parse_new(const Op& op, Function& func);
+    void parse_cast(Op op, Function& func);
+    // '@' and '&': writing to and reading from a pointer
+    void parse_memory_access(Op op, Function& func);
+    // how a value of this type has to be moved around
+    [[nodiscard]] Op::Mode access_mode(const LangType& type) const;
 };

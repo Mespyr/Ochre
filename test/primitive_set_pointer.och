@@ -2,6 +2,6 @@ fun funny(^Int)
 	69 swp @Int
 
 fun main()
-	Int a
+	new(local Int) as(a)
 	a funny
 	a &Int dump

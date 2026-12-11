@@ -1,5 +1,5 @@
 fun main()
-	Int count  # count is a pointer to an integer
+	new(local Int) as(count)  # count is a pointer to an integer
 	0 count @Int
 
 	count &Int dump

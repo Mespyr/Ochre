@@ -6,8 +6,8 @@ fun print(^String)
 	&String.data 1 1 call3 pop
 
 fun main()
-	<String> # create an instance of the String struct, without assigning a variable name
-	^String pS pS @^String
+	new(String) # create an instance of the String struct, without assigning a variable name
+	new(local ^String) as(pS) pS @^String
 	"Hello World!\n"
 	pS &^String @String.data
 	pS &^String @String.size

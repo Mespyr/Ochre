@@ -3,8 +3,8 @@ struct Node
   ^Node next
 
 fun print_list_elems(^Node Int)
-	Int num_elements num_elements @Int
-	Int idx 0 idx @Int
+	new(local Int) as(num_elements) num_elements @Int
+	new(local Int) as(idx) 0 idx @Int
 
 	loop:
 		idx &Int num_elements &Int = cjmp(end_loop)
@@ -17,8 +17,8 @@ fun print_list_elems(^Node Int)
 	end_loop: pop
 
 fun main()
-	Node n1 12 n1 @Node.value
-	Node n2 13 n2 @Node.value
+	new(local Node) as(n1) 12 n1 @Node.value
+	new(local Node) as(n2) 13 n2 @Node.value
 
 	# link nodes to each other to create a sorta-infinite list
 	n2 n1 @Node.next

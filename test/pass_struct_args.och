@@ -5,5 +5,5 @@ fun printP(^String)
 	pop
 
 fun main()
-	String name
+	new(local String) as(name)
 	name printP

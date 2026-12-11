@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/declaration_error.och:2:2]
+│   Int x
+└   ^^^ unexpected type 'Int', memory is made with 'new(Int)' or 'new(local Int)'

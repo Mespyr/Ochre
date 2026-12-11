@@ -4,5 +4,5 @@ struct Row
   String row Int repeat
 
 fun main()
-	Row row1
+	new(local Row) as(row1)
 	row1 &Row.row 1 = dump # should put a type ^String on the stack

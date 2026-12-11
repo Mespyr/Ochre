@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/as_unset_error.och:5:2]
+│   x dump
+└   ^ name 'x' may be read before it is set (a jump skips its 'as')

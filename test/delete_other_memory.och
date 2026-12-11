@@ -1,0 +1,9 @@
+fun main()
+  # memory that didn't come from new()
+  0 -1 34 3 4096 0 9 call6 cast(^Int) as(raw)
+  5 raw @Int
+  raw &Int dump
+  raw delete
+  1 1 raw 26 call3 0 = dump     # unmapped
+  0 cast(^Int) delete           # deleting null does nothing
+  "ok\n" 1 1 call3 pop

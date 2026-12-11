@@ -1,5 +1,5 @@
 fun main()
-	Int n
+	new(local Int) as(n)
 	
 	n &Int 12 = dump
 

@@ -1,0 +1,4 @@
+struct Foo
+  Int x
+fun main()
+  new(Foo) &Foo.x.y dump

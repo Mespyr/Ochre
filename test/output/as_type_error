@@ -1,0 +1,10 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/as_type_error.och:3:9]
+│   'a' as(x)
+└          ^ name 'x' has type Int, it can't be set to Char
+┌[test/as_type_error.och:2:7]
+│   1 as(x)
+└        ^ NOTE: first set here

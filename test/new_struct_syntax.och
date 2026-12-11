@@ -7,15 +7,15 @@ struct Object
   String str_val
 
 fun String_init(Int ^Char) [^String]
-  <String> swp over @String.data
+  new(String) swp over @String.data
    swp over @String.size
 
 fun String_print(^String)
-  String str str @String
+  new(local String) as(str) str @String
   str &String.size str &String.data 1 1 call3 pop
 
 fun main()
-  Object obj
+  new(local Object) as(obj)
   "Hello World!\n" String_init obj @Object.str_val
   69 obj @Object.int_val
   obj &Object.str_val String_print

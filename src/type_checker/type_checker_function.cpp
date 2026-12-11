@@ -49,7 +49,7 @@ void TypeChecker::check_function_return_stack() {
 void TypeChecker::check_function() {
     // reset everything
     type_stack.clear();
-    variables.clear();
+    name_types.clear();
     label_stack_states.clear();
     jump_op_stack_states.clear();
     idx = 0;
@@ -84,4 +84,6 @@ void TypeChecker::check_function() {
             exit(1);
         }
     }
+
+    check_names_are_set();
 }

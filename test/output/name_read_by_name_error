@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/name_read_by_name_error.och:6:1]
+│ 	&x dump
+└ 	^^ 'x' already pushes its value, '&' needs a type

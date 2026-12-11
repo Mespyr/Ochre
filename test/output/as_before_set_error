@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/as_before_set_error.och:2:2]
+│   x dump
+└   ^ unknown word 'x'

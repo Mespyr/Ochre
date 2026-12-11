@@ -4,8 +4,8 @@ struct Person
   String name Int age
 
 fun main()
-	Person finn
-	String name
+	new(local Person) as(finn)
+	new(local String) as(name)
 	"Finn McGee\n" name @String.data name @String.size
 	name finn @Person.name
 	14 finn @Person.age

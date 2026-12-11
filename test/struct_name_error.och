@@ -12,6 +12,6 @@ struct TwoIs
   i64 i1 i64 i2
 
 fun main()
-	TwoIs e.a.Sports
-	TwoIs @eaSports
-	TwoIs &eaSports
+	new(local TwoIs) as(e.a.Sports)
+	new(local TwoIs) as(@eaSports)
+	new(local TwoIs) as(&eaSports)

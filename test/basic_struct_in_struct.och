@@ -7,7 +7,7 @@ struct Person
   Int age
 
 fun main()
-	Person person
+	new(local Person) as(person)
 
 	"Ben Dover" person @Person.name.data person @Person.name.size
 	69 person @Person.age

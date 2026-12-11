@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/new_size_error.och:2:12]
+│   new(local Char:0) as(x)
+└             ^^^^^^ array size must be at least 1

@@ -2,5 +2,5 @@ struct String
   Int size ^Char data
 
 fun main()
-	String s
+	new(local String) as(s)
 	s 1 = dump

@@ -1,0 +1,4 @@
+# only struct types have members
+fun main()
+	new(local Int) as(x)
+	5 @x.size

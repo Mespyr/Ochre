@@ -87,14 +87,8 @@ void TypeChecker::handle_syscall_op(const Op& op) {
     switch (op.type) {
     case Op::Type::SYSCALL0: stack_size = 1; break;
     case Op::Type::SYSCALL1: stack_size = 2; break;
-    case Op::Type::SYSCALL2:
-        stack_size = 3;
-        break;
-        break;
-    case Op::Type::SYSCALL3:
-        stack_size = 4;
-        break;
-        break;
+    case Op::Type::SYSCALL2: stack_size = 3; break;
+    case Op::Type::SYSCALL3: stack_size = 4; break;
     case Op::Type::SYSCALL4: stack_size = 5; break;
     case Op::Type::SYSCALL5: stack_size = 6; break;
     case Op::Type::SYSCALL6: stack_size = 7; break;

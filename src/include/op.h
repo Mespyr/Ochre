@@ -46,13 +46,14 @@ class Op {
         STRUCT,
         CONST,
         IMPORT,
-        // variables
-        DEFINE_VAR,
+        NEW,
+        AS,
+        // names made by 'as'
+        BIND_NAME,
+        PUSH_NAME,
+        // memory
         SET,
         READ,
-
-        PUSH_VAR,
-
         SET_PTR,
         SET_PTR_FROM_OTHER_PTR,
         SET_PTR_STRUCT_MEMBER,
@@ -76,7 +77,8 @@ class Op {
         PUSH_CHAR,
         PUSH_STR,
         PUSH_ARGV,
-        PUSH_TYPE_INSTANCE,
+        PUSH_LOCAL_TYPE_INSTANCE,
+        PUSH_HEAP_TYPE_INSTANCE,
         DELETE_PTR,
         TYPE_CAST,
         FUNCTION_CALL,
@@ -86,7 +88,7 @@ class Op {
         COUNT
     };
 
-    static_assert(std::to_underlying(Op::Type::COUNT) == 52,
+    static_assert(std::to_underlying(Op::Type::COUNT) == 55,
                   "unhandled op types in Op::symbols_map");
     static inline const bimap<std::string, Type> symbols_map = {
         {"dump", Type::DUMP},      {"+", Type::PLUS},         {"-", Type::MINUS},
@@ -101,7 +103,7 @@ class Op {
         {"const", Type::CONST},    {"struct", Type::STRUCT},  {"import", Type::IMPORT},
         {"jmp", Type::JMP},        {"cjmp", Type::CJMP},      {"delete", Type::DELETE_PTR},
         {"argv", Type::PUSH_ARGV}, {"return", Type::RETURN},  {"creturn", Type::CRETURN},
-        {"cast", Type::TYPE_CAST}};
+        {"cast", Type::TYPE_CAST}, {"new", Type::NEW},        {"as", Type::AS}};
 
     Op(Location loc, Type type) : loc(std::move(loc)), type(type) {}
 
@@ -111,14 +113,6 @@ class Op {
     Op(Location loc, Type type, std::string str_operand)
         : loc(std::move(loc)), type(type), str_operand(std::move(str_operand)) {}
 
-    Op(Location loc, Type type, int64_t int_operand, std::string str_operand)
-        : loc(std::move(loc)),
-          type(type),
-          int_operand(int_operand),
-          str_operand(std::move(str_operand)) {}
-
-    [[nodiscard]] bool is_prim_type_mode() const;
-
     Location loc;
     Type     type;
 
@@ -127,5 +121,3 @@ class Op {
     std::string str_operand;
     Mode        mode = Mode::BIT_64;
 };
-
-bool is_builtin_word(const std::string& word);

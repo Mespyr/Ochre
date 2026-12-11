@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/function_const_clash_error.och:2:4]
+│ fun A()
+└     ^ name 'A' already exists as a const

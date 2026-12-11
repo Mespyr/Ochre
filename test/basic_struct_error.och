@@ -3,5 +3,5 @@ struct String
   ^Char data
 
 fun main()
-	String name
+	new(local String) as(name)
 	"Finn" name @String.size

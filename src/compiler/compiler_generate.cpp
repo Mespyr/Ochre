@@ -15,12 +15,12 @@ void Compiler::generate_asm() {
     for (auto fn_key = program.functions.begin(); fn_key != program.functions.end(); fn_key++) {
         const Function& function = fn_key->second;
         asmp.start_new_function("func_addr_" + std::to_string(function.addr));
-        asmp.new_inst(asmp.inst_sub(Argument(Register::RSP), Argument(function.memory_capacity)));
+        asmp.new_inst(asmp.inst_sub(Argument(Register::RSP), Argument(function.frame_size)));
 
         for (const Op& op : function.ops) gen_op_asm(op, function.addr);
 
         asmp.new_inst(asmp.inst_label("addr_" + std::to_string(function.addr) + "_return"));
-        asmp.new_inst(asmp.inst_add(Argument(Register::RSP), Argument(function.memory_capacity)));
+        asmp.new_inst(asmp.inst_add(Argument(Register::RSP), Argument(function.frame_size)));
         asmp.new_inst(asmp.inst_ret());
     }
 }

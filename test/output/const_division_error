@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/const_division_error.och:1:14]
+│ const BAD 1 0 /
+└               ^ division by zero

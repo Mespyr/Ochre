@@ -25,7 +25,7 @@ class TypeChecker {
     Function*                                         function = nullptr;
     uint64_t                                          idx = 0;
     std::vector<LangType>                             type_stack;
-    std::map<std::string, LangType>                   variables;
+    std::map<std::string, LangType>                   name_types;
     std::map<std::string, std::vector<LangType>>      label_stack_states;
     std::vector<std::pair<Op, std::vector<LangType>>> jump_op_stack_states;
 
@@ -35,6 +35,9 @@ class TypeChecker {
     void        check_op();
     void        check_function();
     void        check_function_return_stack();
+    void        bind_name(const Op& op);
+    void        push_name(const Op& op);
+    void        check_names_are_set() const;
     static bool compare_type_stacks(std::vector<LangType> type_stack_1,
                                     std::vector<LangType> type_stack_2);
 };

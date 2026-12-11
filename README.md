@@ -12,10 +12,10 @@ It draws inspiration from Assembly, modernizing and pruning its features for use
 ## Features
 
 *   **Stack-Centric:** All manipulation happens directly on the stack.
-*   **Variables:** Control important instances while maintaining the stack-based architecture.
+*   **Names:** Take values off the stack with `as()` and push them back by name.
 *   **Precise Control Flow:** Tighter control flow utilizing labels and conditional jump statements.
 *   **Complex Types:** Support for complex data types backed by strict type-checking.
-*   **Heap Allocation:** Create heap-allocated struct instances that can be passed around on the stack.
+*   **Explicit Memory:** `new()` makes structs and arrays on the heap or in the function's frame.
 *   **Naming Freedom:** Extensive flexibility for naming conventions.
 
 ## Goals

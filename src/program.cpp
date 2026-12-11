@@ -39,46 +39,30 @@ std::string human_readable_type(const LangType& t) {
     return str + t.base_type;
 }
 
-std::pair<LangType, int> struct_member_offset(const Op& op, std::map<std::string, Struct> structs) {
-    static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in struct_member_offset()");
+std::pair<LangType, int> struct_member_offset(const Op&                            op,
+                                              const std::map<std::string, Struct>& structs) {
+    const std::vector<std::string> path = split_by_dot(op.str_operand);
 
-    std::vector<std::string> split_member_path = split_by_dot(op.str_operand);
-    std::string              type_name = split_member_path.front();
-
-    if (structs.contains(type_name)) {
-        const auto* struct_members = &structs.at(type_name).members;
-        int         offset = 0;  // set offset to start of variable
-        uint64_t    current_member_idx = 1;
-        LangType    member_type(op.loc);
-
-        while (current_member_idx < split_member_path.size()) {
-            if (!struct_members->contains(split_member_path.at(current_member_idx))) {
-                print_error_at_loc(op.loc, "struct '" + type_name + "' doesn't have the member '" +
-                                               split_member_path.at(1) + "' defined");
-                exit(1);
-            }
-            const std::pair<LangType, int>& member_type_offset_pair =
-                struct_members->at(split_member_path.at(current_member_idx));
-            // increment offset by the relative offset of the member
-            offset += member_type_offset_pair.second;
-            // if the member is a struct and isn't the last member of the member
-            // path access the members of the member's type and continue
-            if (structs.contains(member_type_offset_pair.first.base_type) &&
-                member_type_offset_pair.first.ptr_to_trace == 0 &&
-                current_member_idx < split_member_path.size() - 1) {
-                struct_members = &structs.at(member_type_offset_pair.first.base_type).members;
-                current_member_idx++;
-            } else {
-                member_type = member_type_offset_pair.first;
-                break;
-            }
+    LangType type(op.loc, path.front(), 0);
+    int      offset = 0;
+    for (std::size_t i = 1; i < path.size(); i++) {
+        // only a struct that is stored in place has members that can be reached from here
+        if (is_pointer(type) || !structs.contains(type.base_type)) {
+            print_error_at_loc(op.loc, "'" + path.at(i - 1) + "' (type " +
+                                           human_readable_type(type) +
+                                           ") doesn't have any members");
+            exit(1);
         }
-        return {member_type, offset};
+        const auto& members = structs.at(type.base_type).members;
+        if (!members.contains(path.at(i))) {
+            print_error_at_loc(op.loc, "struct '" + type.base_type + "' doesn't have the member '" +
+                                           path.at(i) + "' defined");
+            exit(1);
+        }
+        offset += members.at(path.at(i)).second;
+        type = members.at(path.at(i)).first;
     }
-    print_error_at_loc(op.loc,
-                       "compiler error: non-existant struct type was passed into the function "
-                       "struct_member_offset() when this function checks for the ");
-    exit(1);
+    return {type, offset};
 }
 
 std::string prim_type_name(LangPrimType type) {
@@ -92,46 +76,19 @@ std::string prim_type_name(LangPrimType type) {
     exit(1);
 }
 
-int sizeof_type(const LangType& type, std::map<std::string, Struct> structs) {
+int sizeof_type(const LangType& type, const std::map<std::string, Struct>& structs) {
+    static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in sizeof_type()");
+
     if (is_pointer(type)) return 8;
-    if (is_prim_type(type)) {
-        static_assert(PRIM_TYPES_COUNT == 2,
-                      "unhandled prim types in sizeof_type(LangType type, "
-                      "std::map<std::string, Struct> structs)");
-
-        if (type.base_type == prim_type_name(TYPE_CHAR)) return 1;
-        if (type.base_type == prim_type_name(TYPE_INT)) return 8;
-    }
+    if (type.base_type == prim_type_name(TYPE_CHAR)) return 1;
+    if (type.base_type == prim_type_name(TYPE_INT)) return 8;
     return structs.at(type.base_type).size;
-}
-int sizeof_type(const std::string& type, std::map<std::string, Struct> structs) {
-    std::pair<std::string, int> t = parse_type_str(type);
-    // t.first is type name
-    // t.second is pointer count
-    if (t.second > 0) return 8;
-    if (is_prim_type(t.first)) {
-        static_assert(PRIM_TYPES_COUNT == 2,
-                      "unhandled prim types in sizeof_type(std::string type, "
-                      "std::map<std::string, Struct> structs)");
-
-        if (t.first == prim_type_name(TYPE_CHAR)) return 1;
-        if (t.first == prim_type_name(TYPE_INT)) return 8;
-    }
-    return structs.at(t.first).size;
 }
 
 bool types_equal(const LangType& a, const LangType& b) {
     return (a.ptr_to_trace == b.ptr_to_trace && a.base_type == b.base_type);
 }
 
-bool is_prim_type(const LangType& t) {
-    static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in is_prim_type(LangType)");
-
-    if (t.base_type == prim_type_name(TYPE_INT) || t.base_type == prim_type_name(TYPE_CHAR))
-        return true;
-
-    return false;
-}
 bool is_prim_type(const std::string& t) {
     static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in is_prim_type(std::string)");
 
@@ -145,11 +102,4 @@ bool is_prim_type_int(const LangType& t) {
     return (t.ptr_to_trace == 0 && (t.base_type == prim_type_name(TYPE_INT)));
 }
 
-bool is_prim_type_int(const std::string& t) { return (t == prim_type_name(TYPE_INT)); }
-
 bool is_pointer(const LangType& t) { return (t.ptr_to_trace > 0); }
-
-bool is_pointer(const std::string& t) {
-    int pcount = parse_type_str(t).second;
-    return (pcount > 0);
-}

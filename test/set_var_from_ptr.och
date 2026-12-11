@@ -1,11 +1,11 @@
 fun dplus(^Int) [^Int]
-	Int n n @Int
+	new(local Int) as(n) n @Int
 	# n * 2 + n
 	n &Int 2 * n &Int + n @Int
 	n
 
 fun main()
-	Int count
+	new(local Int) as(count)
 	10 count @Int
 	count dplus count @Int
 	count &Int dump

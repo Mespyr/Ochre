@@ -3,10 +3,10 @@ struct String
   ^Char data
 
 fun ps(^String)
-	String s s @String
+	new(local String) as(s) s @String
 	s &String.size dump
 
 fun main()
-	String s
+	new(local String) as(s)
 	12 s @String.size
 	s ps

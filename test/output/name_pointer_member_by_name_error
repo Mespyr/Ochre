@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/name_pointer_member_by_name_error.och:10:1]
+│ 	&p.size dump
+└ 	^^^^^^^ 'p' is a name, not a type: push it, then use the struct's type, ex: 'x &Type.member'

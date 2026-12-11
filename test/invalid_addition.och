@@ -2,5 +2,5 @@ struct Str
   Int size ^Char data
 
 fun main()
-	Str s
+	new(local Str) as(s)
 	s 8 +

@@ -1,0 +1,6 @@
+# a name pushes its value, '&' needs a type
+
+fun main()
+	new(local Int) as(x)
+	0 x @Int
+	&x dump

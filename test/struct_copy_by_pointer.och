@@ -4,8 +4,8 @@ struct Triple
 	Int c
 
 fun main()
-	Triple t1
-	Triple t2
+	new(local Triple) as(t1)
+	new(local Triple) as(t2)
 	1 t1 @Triple.a
 	2 t1 @Triple.b
 	3 t1 @Triple.c

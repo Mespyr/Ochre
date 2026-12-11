@@ -7,7 +7,6 @@ Register full_register(Register reg) {
     case Register::AL: return Register::RAX;
     case Register::BL: return Register::RBX;
     case Register::CL: return Register::RCX;
-    case Register::DL: return Register::RDX;
     default: return reg;
     }
 }
@@ -43,7 +42,7 @@ RegisterEffects register_effects(const Instruction& inst) {
         } else
             fx.reads |= regs_in(dst);
     };
-    // `dst` is read and then written (add, imul, inc, cmov, ...)
+    // `dst` is read and then written (add, imul, cmov, ...)
     auto read_write_destination = [&](const Argument& dst) {
         fx.reads |= regs_in(dst);
         if (is_register_destination(dst)) fx.writes |= reg_bit(dst.reg_value);
@@ -67,7 +66,6 @@ RegisterEffects register_effects(const Instruction& inst) {
     case Type::IMUL:
     case Type::AND:
     case Type::OR:
-    case Type::XOR:
     case Type::CMOVE:
     case Type::CMOVG:
     case Type::CMOVL:
@@ -77,9 +75,6 @@ RegisterEffects register_effects(const Instruction& inst) {
         read_write_destination(inst.arguments.at(0));
         fx.reads |= regs_in(inst.arguments.at(1));
         break;
-
-    case Type::INC:
-    case Type::DEC: read_write_destination(inst.arguments.at(0)); break;
 
     case Type::CMP:
     case Type::TEST:
@@ -92,7 +87,6 @@ RegisterEffects register_effects(const Instruction& inst) {
         break;
 
     case Type::LABEL:
-    case Type::JZ:
     case Type::JNZ:
     case Type::JMP:
     case Type::CALL:

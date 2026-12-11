@@ -1,0 +1,47 @@
+const COUNT 4
+struct Pair
+  Int a
+  Int b
+
+fun fill(^Pair) as(p)
+  3 p @Pair.a
+  4 p @Pair.b
+
+fun show(^Pair) as(p)
+  p &Pair.a dump
+  p &Pair.b dump
+
+fun main()
+  new(local Pair) as(l)
+  new(Pair) as(h)
+  l fill
+  h fill
+  l show
+  h show
+  h delete
+
+  new(Char:COUNT) as(chars)
+  new(local Char:COUNT) as(frame_chars)
+  'h' chars @Char
+  'i' frame_chars @Char
+  chars &Char cast(Int) dump
+  frame_chars &Char cast(Int) dump
+  chars delete
+
+  new(local Int) as(n)
+  new(local ^Int) as(pn)
+  7 n @Int
+  n pn @^Int
+  pn &^Int &Int dump
+
+  # one slot per 'new(local ...)' in the source
+  0 as(i)
+  new(local Int) as(first)
+  loop:
+    new(local Int) as(again)
+    i 0 != cjmp(skip)
+    again as(first)
+    skip:
+    i 1 + as(i)
+    i 3 < cjmp(loop)
+  first again = dump

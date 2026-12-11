@@ -3,9 +3,9 @@ struct String
 	^Char data
 
 fun main()
-	String s
-	^String p
-	Int n
+	new(local String) as(s)
+	new(local ^String) as(p)
+	new(local Int) as(n)
 	42 s @String.size
 	s p @^String
 	p &^String &String.size dump

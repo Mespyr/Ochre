@@ -1,0 +1,4 @@
+struct Foo
+  Int x
+  Char x
+fun main()

@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/name_set_by_name_error.och:5:3]
+│ 	5 @x
+└ 	  ^^ 'x' is a name: use 'as(x)' to set it

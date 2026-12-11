@@ -1,0 +1,5 @@
+# a name is set with 'as', '@' needs a type
+
+fun main()
+	new(local Int) as(x)
+	5 @x

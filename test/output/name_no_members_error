@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/name_no_members_error.och:4:3]
+│ 	5 @x.size
+└ 	  ^^^^^^^ 'x' is a name, not a type: push it, then use the struct's type, ex: 'x &Type.member'

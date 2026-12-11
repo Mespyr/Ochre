@@ -108,10 +108,8 @@ void TypeChecker::check_op() {
         type_stack.push_back(b);
     } break;
 
-    case Op::Type::PUSH_VAR:
-        type_stack.emplace_back(op.loc, function->var_offsets.at(op.str_operand).first.base_type,
-                                function->var_offsets.at(op.str_operand).first.ptr_to_trace + 1);
-        break;
+    case Op::Type::BIND_NAME: bind_name(op); break;
+    case Op::Type::PUSH_NAME: push_name(op); break;
 
     case Op::Type::SET_PTR: {
         if (type_stack.size() < 2) {
@@ -132,7 +130,7 @@ void TypeChecker::check_op() {
         }
         expected_type.ptr_to_trace--;
 
-        if (op.is_prim_type_mode()) {
+        if (op.mode != Op::Mode::STRUCT) {
             if (!types_equal(b, expected_type)) {
                 // check in value on stack is a pointer to the said value (a
                 // variable)
@@ -146,7 +144,7 @@ void TypeChecker::check_op() {
                 op.type = Op::Type::SET_PTR_FROM_OTHER_PTR;
                 program.functions.at(func_name).ops.at(idx) = op;
             }
-        } else if (op.mode == Op::Mode::STRUCT) {
+        } else {
             expected_type.ptr_to_trace++;
             // b is the struct to copy from, so it should be a pointer to the expected_type
             if (!types_equal(b, expected_type)) {
@@ -279,7 +277,8 @@ void TypeChecker::check_op() {
                                 2);  // pointer to array of char pointers (array of strings)
         break;
 
-    case Op::Type::PUSH_TYPE_INSTANCE: {
+    case Op::Type::PUSH_LOCAL_TYPE_INSTANCE:
+    case Op::Type::PUSH_HEAP_TYPE_INSTANCE: {
         LangType t(op.loc, op.str_operand);
         t.ptr_to_trace++;
         type_stack.push_back(t);
@@ -297,8 +296,6 @@ void TypeChecker::check_op() {
             print_error_at_loc(op.loc, "Can't delete a non-pointer");
             exit(1);
         }
-        op.int_operand = sizeof_type(t, program.structs);
-        program.functions.at(func_name).ops.at(idx) = op;
     } break;
 
     case Op::Type::TYPE_CAST: {
@@ -371,7 +368,8 @@ void TypeChecker::check_op() {
 
     case Op::Type::FUN:
     case Op::Type::STRUCT:
-    case Op::Type::DEFINE_VAR:
+    case Op::Type::NEW:
+    case Op::Type::AS:
     case Op::Type::CONST:
     case Op::Type::IMPORT:
     case Op::Type::SET:

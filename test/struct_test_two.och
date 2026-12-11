@@ -2,17 +2,17 @@ struct Rectangle
   Int width Int height
 
 fun area(^Rectangle) [Int]
-	Rectangle r r @Rectangle
+	new(local Rectangle) as(r) r @Rectangle
 	r &Rectangle.width r &Rectangle.height *
 
 fun perimeter(^Rectangle) [Int]
-	Rectangle r r @Rectangle
+	new(local Rectangle) as(r) r @Rectangle
 	r &Rectangle.width 2 *
 	r &Rectangle.height 2 *
 	+
 
 fun main()
-	Rectangle r
+	new(local Rectangle) as(r)
 	12 r @Rectangle.width
 	13 r @Rectangle.height
 	

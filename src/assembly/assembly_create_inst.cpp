@@ -62,14 +62,6 @@ Instruction AssemblyProgram::inst_div(Argument arg) {
     return inst_1_arity_backend(Instruction::Type::DIV, std::move(arg));
 }
 
-Instruction AssemblyProgram::inst_inc(Argument arg) {
-    return inst_1_arity_backend(Instruction::Type::INC, std::move(arg));
-}
-
-Instruction AssemblyProgram::inst_dec(Argument arg) {
-    return inst_1_arity_backend(Instruction::Type::DEC, std::move(arg));
-}
-
 Instruction AssemblyProgram::inst_cmp(Argument arg1, Argument arg2) {
     return inst_2_arity_backend(Instruction::Type::CMP, std::move(arg1), std::move(arg2));
 }
@@ -106,20 +98,12 @@ Instruction AssemblyProgram::inst_or(Argument arg1, Argument arg2) {
     return inst_2_arity_backend(Instruction::Type::OR, std::move(arg1), std::move(arg2));
 }
 
-Instruction AssemblyProgram::inst_xor(Argument arg1, Argument arg2) {
-    return inst_2_arity_backend(Instruction::Type::XOR, std::move(arg1), std::move(arg2));
-}
-
 Instruction AssemblyProgram::inst_test(Argument arg1, Argument arg2) {
     return inst_2_arity_backend(Instruction::Type::TEST, std::move(arg1), std::move(arg2));
 }
 
 Instruction AssemblyProgram::inst_label(std::string label_name) {
     return inst_name_arg_backend(Instruction::Type::LABEL, std::move(label_name));
-}
-
-Instruction AssemblyProgram::inst_jz(std::string label_name) {
-    return inst_name_arg_backend(Instruction::Type::JZ, std::move(label_name));
 }
 
 Instruction AssemblyProgram::inst_jnz(std::string label_name) {

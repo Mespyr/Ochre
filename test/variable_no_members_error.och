@@ -1,4 +1,0 @@
-# only struct variables have members
-fun main()
-	Int x
-	5 @x.size

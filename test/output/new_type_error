@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/new_type_error.och:2:6]
+│   new(Foo) delete
+└       ^^^ unknown type 'Foo' in 'new'

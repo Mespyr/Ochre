@@ -69,7 +69,6 @@ void Compiler::coalesce_data_stack_ptr() {
             switch (i.type) {
             case Instruction::Type::LABEL:
             case Instruction::Type::JMP:
-            case Instruction::Type::JZ:
             case Instruction::Type::JNZ:
             case Instruction::Type::CALL:
             case Instruction::Type::RET:

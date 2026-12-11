@@ -1,13 +1,13 @@
 fun f0(Int Int) [Int]
-	Int v0
+	new(local Int) as(v0)
 	0 v0 @Int
 	creturn
 	-1 /
 	pop
 
 fun f1(Int Int) [Int]
-	Int v0
-	Int v1
+	new(local Int) as(v0)
+	new(local Int) as(v1)
 	0 v0 @Int
 	0 v1 @Int
 	and
@@ -30,9 +30,9 @@ fun f1(Int Int) [Int]
 	dump
 
 fun main()
-	Int v0
-	Int v1
-	Int v2
+	new(local Int) as(v0)
+	new(local Int) as(v1)
+	new(local Int) as(v2)
 	0 v0 @Int
 	0 v1 @Int
 	0 v2 @Int

@@ -28,7 +28,7 @@ void Parser::parse() {
             std::string file_path =
                 import_file_token.value.substr(1, import_file_token.value.length() - 2);
             File file(file_path, File::Mode::READ);
-            if (!file.exists()) {
+            if (!file) {
                 print_error_at_loc(import_file_token.loc,
                                    "No such file or directory, '" + file_path + "'");
                 exit(1);
@@ -57,21 +57,16 @@ void Parser::parse() {
             std::string const_name = name_token.value;
 
             if (!is_legal_name(name_token)) {
-                print_error_at_loc(name_token.loc, "illegal name for function");
-                exit(1);
-            } else if (program.functions.contains(const_name)) {
-                print_error_at_loc(name_token.loc, "function '" + const_name + "' already exists");
-                exit(1);
-            } else if (program.structs.contains(const_name)) {
-                print_error_at_loc(name_token.loc, "struct '" + const_name + "' already exists");
+                print_error_at_loc(name_token.loc, "illegal name for const");
                 exit(1);
             }
+            check_name_is_free(name_token);
             i++;
 
             // check if eof before parsing expression
             if (i >= tokens.size()) {
                 print_error_at_loc(current_op.loc,
-                                   "unexpected EOF found while parsing function definition");
+                                   "unexpected EOF found while parsing const value definition");
                 exit(1);
             }
 

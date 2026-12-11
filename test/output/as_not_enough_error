@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/as_not_enough_error.och:2:9]
+│   1 as(a b)
+└          ^ not enough items on stack for operation 'as' (expected 2, got 1)

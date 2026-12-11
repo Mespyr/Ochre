@@ -12,11 +12,11 @@ struct TwoChars
   Char c2
 
 fun main()
-	String name
+	new(local String) as(name)
 	"Hello World!\n" name @String.data name @String.size
 	name &String.size name &String.data 1 1 call3 pop
 
-	TwoCount two_count
+	new(local TwoCount) as(two_count)
 	0 two_count @TwoCount.c1
 	0 two_count @TwoCount.c2
 
@@ -26,7 +26,7 @@ fun main()
 	two_count &TwoCount.c1 dump
 	two_count &TwoCount.c2 dump
 
-	TwoChars 2c
+	new(local TwoChars) as(2c)
 	69 cast(Char) 2c @TwoChars.c1
 	65 cast(Char) 2c @TwoChars.c2
 	2c &TwoChars.c1 dump

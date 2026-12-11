@@ -3,7 +3,7 @@
 void Compiler::gen_op_asm(const Op& op, int func_addr) {
     switch (op.type) {
     case Op::Type::DUMP: {
-        asmp.compile_dump = true;
+        asmp.uses_dump = true;
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RDI)));
         asmp.new_inst(asmp.inst_call("dump"));
     } break;
@@ -126,8 +126,6 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
-        // asmp.new_inst(asmp.inst_data_push(Argument(Register::RSP, true,
-        // INFER_QWORD)));
     } break;
 
     case Op::Type::SWP: {
@@ -154,9 +152,16 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
     } break;
 
-    case Op::Type::PUSH_VAR: {
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(Register::RSP)));
-        asmp.new_inst(asmp.inst_add(Argument(Register::RAX), Argument(op.int_operand)));
+    // an 'as' name lives in its frame slot
+    case Op::Type::BIND_NAME: {
+        asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
+        asmp.new_inst(asmp.inst_mov(Argument(Register::RSP, true, INFER_NONE, op.int_operand),
+                                    Argument(Register::RAX)));
+    } break;
+
+    case Op::Type::PUSH_NAME: {
+        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX),
+                                    Argument(Register::RSP, true, INFER_NONE, op.int_operand)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
     } break;
 
@@ -181,7 +186,6 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
 
     case Op::Type::READ_PTR: {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RBX), Argument(0)));
         handle_read_data_from_ptr(op);
     } break;
 
@@ -291,23 +295,23 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));  // argv itself
     } break;
 
-    case Op::Type::PUSH_TYPE_INSTANCE: {
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(9)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RDI), Argument(0)));
+    case Op::Type::PUSH_LOCAL_TYPE_INSTANCE: {
+        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(Register::RSP)));
+        asmp.new_inst(asmp.inst_add(Argument(Register::RAX), Argument(op.int_operand)));
+        asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
+    } break;
+
+    case Op::Type::PUSH_HEAP_TYPE_INSTANCE: {
+        asmp.uses_heap_new = true;
         asmp.new_inst(asmp.inst_mov(Argument(Register::RSI), Argument(op.int_operand)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RDX), Argument(3)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::R10), Argument(33)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::R8), Argument(-1)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::R9), Argument(0)));
-        asmp.new_inst(asmp.inst_syscall());
+        asmp.new_inst(asmp.inst_call("heap_new"));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
     } break;
 
     case Op::Type::DELETE_PTR: {
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RAX), Argument(11)));
+        asmp.uses_heap_delete = true;
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RDI)));
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RSI), Argument(op.int_operand)));
-        asmp.new_inst(asmp.inst_syscall());
+        asmp.new_inst(asmp.inst_call("heap_delete"));
     } break;
 
     case Op::Type::TYPE_CAST: break;  // nothing needed to do!
@@ -327,7 +331,8 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
     } break;
 
     case Op::Type::CONST:
-    case Op::Type::DEFINE_VAR:
+    case Op::Type::NEW:
+    case Op::Type::AS:
     case Op::Type::FUN:
     case Op::Type::IMPORT:
     case Op::Type::READ:

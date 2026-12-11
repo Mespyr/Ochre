@@ -1,5 +1,6 @@
 import os
 import subprocess as sp
+import sys
 
 GENFILE_WITH_RUN_OUTPUT = lambda comp_proc, run_proc: f"""COMPILE: {comp_proc.returncode}
 STDOUT:
@@ -17,6 +18,11 @@ STDOUT:
 {comp_proc.stdout}
 STDERR:
 {comp_proc.stderr}"""
+
+def ask(question):
+	# without a terminal to answer, nothing gets saved
+	try: return input(question)
+	except EOFError: return "n"
 
 def main():
 	_test_files = os.listdir("test")
@@ -51,7 +57,7 @@ def main():
 					print(f"test \033[1;34m'{test_base_name}' \033[1;31mfailed")
 					os.system("tput sgr0")
 					print(genfile)
-					check = input(f"Would you like to update the output file for test '{test_base_name}'? (y/n) ")
+					check = ask(f"Would you like to update the output file for test '{test_base_name}'? (y/n) ")
 					if check.lower() == "y":
 						new += 1
 						with open("test/output/" + test_base_name, "w+") as outfile:
@@ -64,7 +70,7 @@ def main():
 		else:
 			# save new test file
 			print(genfile)
-			save_ = input(f"Do you want to save this to 'test/output/{test_base_name}'? (y/n) ")
+			save_ = ask(f"Do you want to save this to 'test/output/{test_base_name}'? (y/n) ")
 			if save_.lower() == "y":
 				new += 1
 				with open("test/output/" + test_base_name, "w+") as outfile:
@@ -74,6 +80,7 @@ def main():
 	print(f"\033[1;32m{passed} passed, \033[1;31m{failed} failed, \033[1;33m{new} new, \033[1;35m{not_saved} not saved")
 	os.system("tput sgr0")
 	os.system("make clean")
+	if failed or not_saved: sys.exit(1)
 
 if __name__ == "__main__":
 	main()

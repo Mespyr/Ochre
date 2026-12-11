@@ -1,0 +1,4 @@
+fun noop()
+fun main()
+  noop
+fun unused()

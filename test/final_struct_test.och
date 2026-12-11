@@ -6,7 +6,7 @@ struct String
   ^Char data
 
 fun print(^String)
-  String s s @String
+  new(local String) as(s) s @String
   s &String.size s &String.data print_raw 
   "\n" print_raw
 
@@ -17,21 +17,21 @@ struct Student
   Int age
 
 fun print_student_info(^Student)
-  Student s s @Student
+  new(local Student) as(s) s @Student
   "Name: "      print_raw s &Student.name   print
   " - School: " print_raw s &Student.school print
   " - Grade: "  print_raw s &Student.grade  dump
   " - Age: "    print_raw s &Student.age    dump
 
 fun main()
-  Student finn
+  new(local Student) as(finn)
   "Finn McGee" finn @Student.name.data finn @Student.name.size
   "Example School" finn @Student.school.data finn @Student.school.size
   9  finn @Student.grade
   15 finn @Student.age
   finn print_student_info
 
-  Student ben
+  new(local Student) as(ben)
   "Ben Dover" ben @Student.name.data ben @Student.name.size
   "Example School" ben @Student.school.data ben @Student.school.size
   10 ben @Student.grade

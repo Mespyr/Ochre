@@ -1,0 +1,9 @@
+fun sum(Int) [Int]
+  as(n)
+  0 as(total)
+  n 0 = cjmp(done)
+  n 1 - sum n + as(total)    # n must survive the recursive call
+  done: total
+
+fun main()
+  100 sum dump

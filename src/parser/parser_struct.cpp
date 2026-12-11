@@ -15,14 +15,8 @@ void Parser::parse_struct(const Op& current_op) {
     if (!is_legal_name(name_token)) {
         print_error_at_loc(name_token.loc, "illegal name for struct");
         exit(1);
-    } else if (program.functions.contains(struct_name)) {
-        print_error_at_loc(name_token.loc,
-                           "name '" + struct_name + "' already exists as a function");
-        exit(1);
-    } else if (program.structs.contains(struct_name)) {
-        print_error_at_loc(name_token.loc, "struct '" + struct_name + "' already exists");
-        exit(1);
     }
+    check_name_is_free(name_token);
     i++;
 
     // check if eof before parsing members of struct
@@ -64,15 +58,16 @@ void Parser::parse_struct(const Op& current_op) {
             exit(1);
         }
 
-        // set variable type and relative offset
-        members.insert(
-            {member_name_tok.value, {LangType(member_name_tok.loc, type_tok.value), offset}});
+        // set member type and relative offset
+        const LangType member_type(member_name_tok.loc, type_tok.value);
+        if (!members.insert({member_name_tok.value, {member_type, offset}}).second) {
+            print_error_at_loc(member_name_tok.loc,
+                               "struct member '" + member_name_tok.value + "' already exists");
+            exit(1);
+        }
 
-        // increase offset by size of type
-        if (pointer_count > 0)
-            offset += 8;
-        else
-            offset += sizeof_type(base_type, program.structs);
+        // increase offset by size of type (a pointer to this struct has no entry in structs yet)
+        offset += pointer_count > 0 ? 8 : sizeof_type(member_type, program.structs);
 
         i++;
         if (i >= tokens.size()) break;  // struct ends the file
