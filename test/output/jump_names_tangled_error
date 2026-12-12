@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/jump_names_tangled_error.och:17:4]
+│     b dump
+└     ^ name 'b' may be read before it is set (a jump skips its 'as')

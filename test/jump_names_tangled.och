@@ -1,0 +1,19 @@
+# overlapping jumps: 'mid' is entered from two places and jumps back into the first region
+fun main()
+  0 as(a)
+  3 as(n)
+  top:
+    n cjmp(left)
+    jmp(end)
+  left:
+    n 1 - as(n)
+    n 2 = cjmp(right)
+    a 1 + as(a)
+    jmp(mid)
+  right:
+    a 10 + as(a)
+  mid:
+    n cjmp(top)
+    jmp(end)
+  end:
+    a dump

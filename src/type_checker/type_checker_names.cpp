@@ -1,5 +1,6 @@
-#include <optional>
-#include <set>
+#include <algorithm>
+#include <cstdint>
+#include <deque>
 
 #include "type_checker.h"
 
@@ -38,42 +39,69 @@ void TypeChecker::push_name(const Op& op) {
 void TypeChecker::check_names_are_set() const {
     const std::vector<Op>& ops = function->ops;
 
+    // number the names, so that the names set at an op are a row of bits
+    std::map<std::string, std::size_t> name_index;
     std::map<std::string, std::size_t> label_idx;
-    for (std::size_t i = 0; i < ops.size(); i++)
-        if (ops[i].type == Op::Type::LABEL) label_idx.insert({ops[i].str_operand, i});
+    for (std::size_t i = 0; i < ops.size(); i++) {
+        if (ops[i].type == Op::Type::BIND_NAME)
+            name_index.insert({ops[i].str_operand, name_index.size()});
+        else if (ops[i].type == Op::Type::LABEL)
+            label_idx.insert({ops[i].str_operand, i});
+    }
+    if (name_index.empty()) return;
+    const std::size_t words = (name_index.size() + 63) / 64;
 
-    // the names set on every path to each op, empty while no path to the op has been found
-    std::vector<std::optional<std::set<std::string>>> set_before(ops.size());
-    std::vector<std::size_t>                          work;
+    // the names set on every path to each op, a bit for each name
+    std::vector<uint64_t>   set_before(ops.size() * words);
+    std::vector<bool>       reached(ops.size(), false);
+    std::vector<bool>       queued(ops.size(), false);
+    std::deque<std::size_t> work;
+    std::vector<uint64_t>   set_after(words);
 
-    auto reach = [&](std::size_t target, const std::set<std::string>& names) {
+    // a path with the names in 'set_after' arrives at 'target'
+    auto reach = [&](std::size_t target) {
         if (target >= ops.size()) return;
-        std::optional<std::set<std::string>>& state = set_before[target];
-        if (!state)
-            state = names;
-        else if (std::erase_if(*state, [&](const std::string& n) { return !names.contains(n); }) ==
-                 0)
-            return;
-        work.push_back(target);
+        uint64_t* before = &set_before[target * words];
+        bool      changed = !reached[target];
+        if (!reached[target]) {
+            std::copy(set_after.begin(), set_after.end(), before);
+            reached[target] = true;
+        } else {
+            for (std::size_t w = 0; w < words; w++) {
+                const uint64_t common = before[w] & set_after[w];
+                changed |= common != before[w];
+                before[w] = common;
+            }
+        }
+        if (changed && !queued[target]) {
+            queued[target] = true;
+            work.push_back(target);
+        }
     };
 
-    reach(0, {});
+    reach(0);  // nothing is set when the function starts
     while (!work.empty()) {
-        const std::size_t i = work.back();
-        work.pop_back();
+        const std::size_t i = work.front();
+        work.pop_front();
+        queued[i] = false;
 
-        std::set<std::string> names = *set_before[i];
-        const Op&             op = ops[i];
-        if (op.type == Op::Type::BIND_NAME) names.insert(op.str_operand);
+        const Op& op = ops[i];
+        std::copy_n(&set_before[i * words], words, set_after.begin());
+        if (op.type == Op::Type::BIND_NAME) {
+            const std::size_t bit = name_index.at(op.str_operand);
+            set_after[bit / 64] |= uint64_t{1} << (bit % 64);
+        }
         if (op.type == Op::Type::JMP || op.type == Op::Type::CJMP)
-            reach(label_idx.at(op.str_operand), names);
-        if (op.type != Op::Type::JMP && op.type != Op::Type::RETURN) reach(i + 1, names);
+            reach(label_idx.at(op.str_operand));
+        if (op.type != Op::Type::JMP && op.type != Op::Type::RETURN) reach(i + 1);
     }
 
     for (std::size_t i = 0; i < ops.size(); i++) {
         const Op& op = ops[i];
-        if (op.type == Op::Type::PUSH_NAME && set_before[i] &&
-            !set_before[i]->contains(op.str_operand)) {
+        if (op.type != Op::Type::PUSH_NAME || !reached[i]) continue;
+
+        const std::size_t bit = name_index.at(op.str_operand);
+        if (!((set_before[i * words + bit / 64] >> (bit % 64)) & 1)) {
             print_error_at_loc(op.loc, "name '" + op.str_operand +
                                            "' may be read before it is set (a jump skips its "
                                            "'as')");

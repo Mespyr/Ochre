@@ -1,0 +1,21 @@
+# same jumps, but 'b' is only set on the path through 'right'
+fun main()
+  0 as(a)
+  3 as(n)
+  top:
+    n cjmp(left)
+    jmp(end)
+  left:
+    n 1 - as(n)
+    n 2 = cjmp(right)
+    a 1 + as(a)
+    jmp(mid)
+  right:
+    a 10 + as(a)
+    5 as(b)
+  mid:
+    b dump
+    n cjmp(top)
+    jmp(end)
+  end:
+    a dump
