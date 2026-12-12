@@ -1,0 +1,9 @@
+# the jump to b skips the as, and the read is reached by falling through from b
+fun main()
+  1 as(c)
+  jmp(b)
+  5 as(x)
+  b:
+    c cjmp(use)
+  use:
+    x dump

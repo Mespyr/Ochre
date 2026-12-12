@@ -1,8 +1,72 @@
 #include <algorithm>
 #include <cstdint>
 #include <deque>
+#include <string>
 
 #include "type_checker.h"
+
+namespace {
+
+using LabelIndex = std::map<std::string, std::size_t>;
+
+// calls 'visit' with each op that can run right after ops[i]
+template <typename Visit>
+void for_each_successor(const std::vector<Op>& ops, const LabelIndex& labels, std::size_t i,
+                        Visit&& visit) {
+    const Op& op = ops[i];
+    if (op.type == Op::Type::JMP || op.type == Op::Type::CJMP) visit(labels.at(op.str_operand));
+    if (op.type != Op::Type::JMP && op.type != Op::Type::RETURN) visit(i + 1);
+}
+
+// Shows how ops[read] can run before its name is set: the shortest path from the start of the
+// function that doesn't pass an 'as' for the name, as the jumps it takes.
+[[noreturn]] void report_unset_name(const std::vector<Op>& ops, const LabelIndex& labels,
+                                    std::size_t read) {
+    const std::string& name = ops[read].str_operand;
+    constexpr auto     NO_OP = static_cast<std::size_t>(-1);
+
+    std::vector<std::size_t> came_from(ops.size(), NO_OP);
+    std::vector<bool>        seen(ops.size(), false);
+    std::deque<std::size_t>  work{0};
+    seen[0] = true;
+    while (!work.empty() && work.front() != read) {
+        const std::size_t i = work.front();
+        work.pop_front();
+        for_each_successor(ops, labels, i, [&](std::size_t next) {
+            const bool sets_name = next < ops.size() && ops[next].type == Op::Type::BIND_NAME &&
+                                   ops[next].str_operand == name;
+            if (next >= ops.size() || seen[next] || sets_name) return;
+            seen[next] = true;
+            came_from[next] = i;
+            work.push_back(next);
+        });
+    }
+
+    std::vector<std::size_t> path;  // the ops from the read back to the start
+    for (std::size_t i = seen[read] ? read : NO_OP; i != NO_OP; i = came_from[i]) path.push_back(i);
+    std::ranges::reverse(path);
+
+    std::vector<std::size_t> jumps;  // the jumps that are taken along the path
+    for (std::size_t k = 0; k + 1 < path.size(); k++) {
+        const Op& op = ops[path[k]];
+        if ((op.type == Op::Type::JMP || op.type == Op::Type::CJMP) && path[k + 1] != path[k] + 1)
+            jumps.push_back(path[k]);
+    }
+
+    print_error_at_loc(ops[read].loc, "name '" + name + "' may be read before it is set");
+    for (const Op& op : ops)
+        if (op.type == Op::Type::BIND_NAME && op.str_operand == name) {
+            print_note_at_loc(op.loc, "'" + name + "' is set here, but not on the path below");
+            break;
+        }
+    for (std::size_t k = 0; k < jumps.size(); k++)
+        print_note_at_loc(ops[jumps[k]].loc,
+                          "jump " + std::to_string(k + 1) + " of " + std::to_string(jumps.size()) +
+                              " on the path: goes to '" + ops[jumps[k]].str_operand + "'");
+    exit(1);
+}
+
+}  // namespace
 
 // takes the value on top of the stack, a name keeps the type it was first given
 void TypeChecker::bind_name(const Op& op) {
@@ -91,9 +155,7 @@ void TypeChecker::check_names_are_set() const {
             const std::size_t bit = name_index.at(op.str_operand);
             set_after[bit / 64] |= uint64_t{1} << (bit % 64);
         }
-        if (op.type == Op::Type::JMP || op.type == Op::Type::CJMP)
-            reach(label_idx.at(op.str_operand));
-        if (op.type != Op::Type::JMP && op.type != Op::Type::RETURN) reach(i + 1);
+        for_each_successor(ops, label_idx, i, reach);
     }
 
     for (std::size_t i = 0; i < ops.size(); i++) {
@@ -101,11 +163,7 @@ void TypeChecker::check_names_are_set() const {
         if (op.type != Op::Type::PUSH_NAME || !reached[i]) continue;
 
         const std::size_t bit = name_index.at(op.str_operand);
-        if (!((set_before[i * words + bit / 64] >> (bit % 64)) & 1)) {
-            print_error_at_loc(op.loc, "name '" + op.str_operand +
-                                           "' may be read before it is set (a jump skips its "
-                                           "'as')");
-            exit(1);
-        }
+        if (!((set_before[i * words + bit / 64] >> (bit % 64)) & 1))
+            report_unset_name(ops, label_idx, i);
     }
 }

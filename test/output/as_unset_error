@@ -4,4 +4,10 @@ STDOUT:
 STDERR:
 ┌[test/as_unset_error.och:5:2]
 │   x dump
-└   ^ name 'x' may be read before it is set (a jump skips its 'as')
+└   ^ name 'x' may be read before it is set
+┌[test/as_unset_error.och:3:7]
+│   5 as(x)
+└        ^ NOTE: 'x' is set here, but not on the path below
+┌[test/as_unset_error.och:2:4]
+│   1 cjmp(skip)
+└     ^^^^ NOTE: jump 1 of 1 on the path: goes to 'skip'

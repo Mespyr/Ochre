@@ -4,4 +4,13 @@ STDOUT:
 STDERR:
 ┌[test/jump_names_tangled_error.och:17:4]
 │     b dump
-└     ^ name 'b' may be read before it is set (a jump skips its 'as')
+└     ^ name 'b' may be read before it is set
+┌[test/jump_names_tangled_error.och:15:9]
+│     5 as(b)
+└          ^ NOTE: 'b' is set here, but not on the path below
+┌[test/jump_names_tangled_error.och:6:6]
+│     n cjmp(left)
+└       ^^^^ NOTE: jump 1 of 2 on the path: goes to 'left'
+┌[test/jump_names_tangled_error.och:12:4]
+│     jmp(mid)
+└     ^^^ NOTE: jump 2 of 2 on the path: goes to 'mid'

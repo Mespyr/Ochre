@@ -1,0 +1,13 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/jump_names_chain_error.och:9:4]
+│     x dump
+└     ^ name 'x' may be read before it is set
+┌[test/jump_names_chain_error.och:5:7]
+│   5 as(x)
+└        ^ NOTE: 'x' is set here, but not on the path below
+┌[test/jump_names_chain_error.och:4:2]
+│   jmp(b)
+└   ^^^ NOTE: jump 1 of 1 on the path: goes to 'b'
