@@ -1,0 +1,37 @@
+struct Timespec
+  Int sec
+  Int nsec
+
+# ( a b -- a mod b )
+fun modulo(Int Int) [Int]
+  / swp pop
+
+# ( pointer offset -- pointer + offset )
+fun at(^Char Int) [^Char]
+  swp cast(Int) + cast(^Char)
+
+# ( pointer i -- pointer to the i-th Int after it )
+fun int_at(^Int Int) [^Int] as(array i)
+  array cast(Int)
+  i 8 * +
+  cast(^Int)
+
+# ( a b -- the smaller of them ) and ( a b -- the larger of them )
+#
+# The answer goes on the stack first, and 'creturn' hands it back if it is the right one.
+fun min(Int Int) [Int] as(a b)
+  a  a b <= creturn pop
+  b
+
+fun max(Int Int) [Int] as(a b)
+  a  a b >= creturn pop
+  b
+
+# ( -- milliseconds since some fixed moment )
+fun now_ms() [Int]
+  new(local Timespec) as(ts)
+  ts 1 228 call2 pop # clock_gettime(CLOCK_MONOTONIC, ts)
+
+  ts &Timespec.sec 1000 *
+  ts &Timespec.nsec 1000000 / pop
+  +

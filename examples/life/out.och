@@ -1,0 +1,88 @@
+import "util.och"
+
+const ESC 27
+const FRAME_CAPACITY 262144
+
+struct Out
+  Int   len
+  ^Char data
+
+# ( character out -- )
+fun Out.put(Char ^Out) as(c out)
+  out &Out.len as(n)
+  n FRAME_CAPACITY >= creturn # the frame is full, drop the rest
+  c out &Out.data n at @Char
+  n 1 + out @Out.len
+
+# ( size text out -- )
+fun Out.str(Int ^Char ^Out) as(size text out)
+  size 0 = creturn
+  0 as(i)
+  loop:
+    text i at &Char out Out.put
+    i 1 + as(i)
+    i size < cjmp(loop)
+
+fun Out.esc(^Out) as(out)
+  ESC cast(Char) out Out.put
+
+# ESC followed by a string: "[H" out Out.csi moves the cursor home
+fun Out.csi(Int ^Char ^Out) as(size text out)
+  out Out.esc
+  size text out Out.str
+
+# the number in decimal
+fun Out.int(Int ^Out) as(value out)
+  new(local Char:24) as(digits)
+  0 as(n)
+  value as(rest)
+
+  # the digits come out last first, so they are kept and printed backwards
+  split_loop:
+    rest 10 / as(rest digit)
+    digit 48 + cast(Char) # as a character
+    digits n at @Char
+    n 1 + as(n)
+    rest 0 != cjmp(split_loop)
+  print_loop:
+    n 1 - as(n)
+    digits n at &Char out Out.put
+    n 0 != cjmp(print_loop)
+
+# a label, a number and some space: "gen 12  "
+fun Out.field(Int ^Char Int ^Out) as(size text value out)
+  size text out Out.str
+  value out Out.int
+  "  " out Out.str
+
+# 'count' horizontal lines
+fun Out.horizontal(Int ^Out) as(count out)
+  count 0 = creturn
+  0 as(i)
+  loop:
+    "──" out Out.str
+    i 1 + as(i)
+    i count < cjmp(loop)
+
+# A 256 colour foreground
+fun Out.color(Int ^Out) as(color out)
+  out Out.esc
+  "[38;5;" out Out.str
+  color out Out.int
+  'm' out Out.put
+
+fun Out.flush(^Out) as(out)
+  out &Out.len as(len)
+  0 out @Out.len
+
+  0 as(done)
+  write_loop:
+    done len >= creturn
+
+    len done -            # how much is left
+    out &Out.data done at # and where
+    1 1 call3 as(wrote)   # write(1, ..)
+    wrote 1 < creturn     # the terminal went away, drop the rest of the frame
+
+    done wrote + as(done)
+    jmp(write_loop)

@@ -1,0 +1,123 @@
+# Keys: waiting for them, and what they do.
+
+import "life.och"
+import "patterns.och"
+
+const KEY_ESCAPE 27
+const KEY_CTRL_C 3
+const KEY_ENTER 13
+const KEY_NEWLINE 10
+
+# ( key -- x y ), the direction a key moves the cursor in. The answer goes on the stack first,
+# and 'creturn' hands it back for the right key. Other keys don't move it.
+fun key_direction(Char) [Int Int] as(k)
+  -1 0   k 'a' = k 'h' = or creturn pop pop # left
+  1 0    k 'd' = k 'l' = or creturn pop pop # right
+  0 -1   k 'w' = k 'k' = or creturn pop pop # up
+  0 1    k 's' = k 'j' = or creturn pop pop # down
+  0 0
+
+# ( last byte of an arrow key -- x y ): A is up, B down, C right and D left
+fun arrow_direction(Char) [Int Int] as(k)
+  0 -1   k 'A' = creturn pop pop
+  0 1    k 'B' = creturn pop pop
+  1 0    k 'C' = creturn pop pop
+  -1 0   k 'D' = creturn pop pop
+  0 0
+
+# ( key how-far -- how far ), how far into an escape sequence the input is after a byte:
+# 0 is not in one, 1 after ESC, and 2 after ESC [ or ESC O. Arrow keys arrive as such a
+# sequence, ex: ESC [ A.
+fun escape_state(Char Int) [Int] as(k state)
+  1  k KEY_ESCAPE cast(Char) = creturn pop
+  2
+  k '[' = k 'O' = or # the byte after ESC
+  state 1 = and
+  creturn pop 0
+
+# ( key life -- ), what a key does, apart from the arrows
+fun Life.command(Char ^Life) as(k life)
+  k 'q' =
+  k 'Q' = or
+  k KEY_CTRL_C cast(Char) = or
+  cjmp(quit)
+
+  k 'p' = cjmp(toggle_run)
+
+  k 'n' =
+  k '.' = or
+  cjmp(single_step)
+
+  k ' ' =
+  k KEY_ENTER cast(Char) = or
+  k KEY_NEWLINE cast(Char) = or
+  cjmp(toggle_cell)
+
+  k '+' =
+  k '=' = or
+  cjmp(faster)
+
+  k '-' =
+  k '_' = or
+  cjmp(slower)
+
+  k 'c' = cjmp(clear)
+  k 'r' = cjmp(random)
+
+  k '1' >=
+  k '6' <= and
+  cjmp(stamp)
+
+  k key_direction life Life.move # a direction, or nothing for any other key
+  return
+
+  quit:      1 life @Life.quit  return
+  toggle_run:  life &Life.running 0 = life @Life.running return
+  single_step: life Life.step   return
+  toggle_cell: life Life.toggle return
+  faster:      life Life.faster return
+  slower:      life Life.slower return
+  clear:       life Life.clear  return
+  random:      life Life.randomize return
+  stamp:
+    k cast(Int) 48 - # the number of the key
+    life Life.stamp
+
+# ( byte life -- ), one byte of input
+fun Life.key(Int ^Life) as(key life)
+  key cast(Char) as(k)
+  life &Life.esc as(state)
+
+  k state escape_state life @Life.esc
+  life &Life.esc 0 != creturn # the start of an escape sequence
+  state 1 = creturn           # ESC and then something else: ignore it
+
+  state 2 = cjmp(arrow)
+    k life Life.command
+    return
+  arrow: k arrow_direction life Life.move
+
+# ( buffer life -- ), feeds the keys that were typed into the game
+fun Life.read_keys(^Char ^Life) as(buf life)
+  16 buf 0 0 call3 as(got) # read(0, buf, 16)
+  got 1 < creturn
+
+  0 as(i)
+  loop:
+    buf i at &Char cast(Int) life Life.key
+    i 1 + as(i)
+    i got < cjmp(loop)
+
+# ( timeout fd -- 1 if there is a key )
+#
+# Waits until a key was typed or 'timeout' milliseconds have passed (-1 waits for ever).
+fun key_ready(Int ^Int) [Int] as(timeout fd)
+  4294967296 fd @Int   # the pollfd: file 0, events POLLIN
+  timeout 1 fd 7 call3 # poll(fd, 1, timeout)
+  0 >
+
+# ( life next-step -- milliseconds ), how long to wait for a key: for ever while paused,
+# otherwise until the next generation
+fun wait_time(^Life Int) [Int] as(life next_step)
+  -1  life &Life.running 0 = creturn pop
+  next_step now_ms - 0 max

@@ -1,0 +1,70 @@
+# Conway's Game of Life
+#
+# Move the cursor, draw cells, stamp patterns and run, pause or step the simulation.
+# The grid is a torus and fills the terminal. Cells are coloured by how many generations
+# they have been alive. A hash of every generation is kept, so still lifes and
+# oscillators are recognised and their period shown.
+
+import "term.och"
+import "out.och"
+import "life.och"
+import "patterns.och"
+import "view.och"
+import "input.och"
+
+# Draws, waits for a key or the next generation, and does what it is told, until 'q'.
+fun play(^Life ^Out) as(life out)
+  new(local Char:16) as(input)
+  new(local Int) as(poll_fd)
+  0 as(next_step) # when the next generation is due
+
+  loop:
+    life out Life.draw
+    out Out.flush
+
+    life next_step wait_time poll_fd key_ready as(key_was_typed)
+    life &Life.running as(was_running)
+    key_was_typed not cjmp(no_key)
+      input life Life.read_keys
+    no_key:
+
+    life &Life.quit creturn
+    life &Life.running 0 = cjmp(loop) # paused: wait for the next key
+
+    now_ms as(now)
+    life &Life.running was_running > cjmp(restart_clock) # it was just started
+    now next_step < cjmp(loop) # not time yet
+    life Life.step
+
+    restart_clock:
+    now life &Life.delay + as(next_step)
+    jmp(loop)
+
+fun main()
+  new(local Char:64) as(saved) # the settings of the terminal, to put back
+
+  saved Term.raw cjmp(is_terminal)
+    "life needs a terminal to run in\n" 2 1 call3 pop
+    1 60 call1 pop # exit(1)
+  is_terminal:
+
+  # the board fills the terminal, with a border and four lines of text
+  Term.size as(columns rows)
+  columns 2 - 2 / pop MAX_WIDTH min as(w)
+  rows 6 - MAX_HEIGHT min as(h)
+
+  new(Out) as(out)
+  new(Char:FRAME_CAPACITY) out @Out.data
+  w h Life.new as(life)
+  3 life Life.stamp # start paused with an R-pentomino
+
+  "[?1049h" out Out.csi # the alternate screen,
+  "[?25l" out Out.csi   # no cursor,
+  "[?7l" out Out.csi    # and no line wrapping, so that a narrow terminal clips
+  life out play
+
+  "[?7h" out Out.csi
+  "[?25h" out Out.csi
+  "[?1049l" out Out.csi
+  out Out.flush
+  saved Term.restore

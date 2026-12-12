@@ -1,0 +1,142 @@
+import "life.och"
+import "out.och"
+
+# ( age -- 256 colour code ), from white (newborn) over yellow and green to blue (old)
+fun age_color(Int) [Int] as(age)
+  33   age 40 >= creturn pop # 40 generations or more
+  41   age 16 >= creturn pop
+  118  age 8 >= creturn pop
+  214  age 4 >= creturn pop
+  227  age 2 >= creturn pop
+  231 # newborn
+
+# ( life -- what the pattern is doing, as a string )
+fun Life.state(^Life) [Int ^Char] as(life)
+  "extinct"      life &Life.population 0 = creturn pop pop
+  "still life"   life &Life.period 1 = creturn pop pop
+  "oscillating"  life &Life.period 0 != creturn pop pop
+  "evolving"
+
+# ( x y life -- 1 if the cursor is on that cell )
+fun Life.is_cursor(Int Int ^Life) [Int] as(x y life)
+  x life &Life.cx =
+  y life &Life.cy =
+  and
+
+# The cursor is a yellow square, with () on a live cell.
+fun Out.cursor(Int ^Out) as(age out)
+  "[43;30m" out Out.csi
+
+  age 0 = cjmp(empty)
+    "()" out Out.str
+    jmp(done)
+  empty:
+    "  " out Out.str
+  done:
+
+  "[0m" out Out.csi
+
+# ( x y last life out -- the colour the terminal is set to now )
+#
+# Draws the cell at x, y. 'last' is the colour the terminal was set to (0 is its default one),
+# and a colour is only sent when it changes.
+fun Life.draw_cell(Int Int Int ^Life ^Out) [Int] as(x y last life out)
+  x y life Life.cell &Char cast(Int) as(age)
+  last as(color)
+
+  x y life Life.is_cursor cjmp(cursor)
+  age 0 = cjmp(dead)
+
+  alive:
+    age age_color as(wanted)
+    wanted last = cjmp(color_is_set)
+      wanted out Out.color
+      wanted as(color)
+    color_is_set:
+    "██" out Out.str
+    jmp(done)
+
+  dead:
+    "  " out Out.str
+    jmp(done)
+
+  cursor:
+    age out Out.cursor
+    0 as(color) # it puts the colours back to the default
+
+  done:
+  color
+
+# ( y life out -- ), one row of the board between two borders
+fun Life.draw_row(Int ^Life ^Out) as(y life out)
+  "│" out Out.str
+
+  0 as(last)
+  0 as(x)
+  loop:
+    x y last life out Life.draw_cell as(last)
+    x 1 + as(x)
+    x life &Life.w < cjmp(loop)
+
+  last 0 = cjmp(no_color)
+    "[0m" out Out.csi
+  no_color:
+  "│\n" out Out.str
+
+fun Life.draw_board(^Life ^Out) as(life out)
+  "┌" out Out.str
+  life &Life.w out Out.horizontal
+  "┐\n" out Out.str
+
+  0 as(y)
+  loop:
+    y life out Life.draw_row
+    y 1 + as(y)
+    y life &Life.h < cjmp(loop)
+
+  "└" out Out.str
+  life &Life.w out Out.horizontal
+  "┘\n" out Out.str
+
+# the first status line: " gen 12  pop 5  evolving (period 3)"
+fun Life.draw_counts(^Life ^Out) as(life out)
+  " " out Out.str
+  "gen " life &Life.gen out Out.field
+  "pop " life &Life.population out Out.field
+  life Life.state out Out.str
+
+  life &Life.period 1 <= cjmp(no_period)
+    " (period " out Out.str
+    life &Life.period out Out.int
+    ")" out Out.str
+  no_period:
+  "[K\n" out Out.csi # the rest of the line is cleared
+
+# the second one: " RUNNING  delay 150  cursor 24 17"
+fun Life.draw_mode(^Life ^Out) as(life out)
+  " " out Out.str
+
+  life &Life.running cjmp(running)
+    "PAUSED   " out Out.str
+    jmp(show_the_rest)
+  running:
+    "RUNNING  " out Out.str
+  show_the_rest:
+
+  "delay " life &Life.delay out Out.field
+  "cursor " life &Life.cx out Out.field
+  life &Life.cy out Out.int
+  "[K\n" out Out.csi
+
+fun Life.draw_help(^Out) as(out)
+  " arrows/wasd/hjkl move  space toggle  p run/pause  n step  +/- speed" out Out.str
+  "[K\n" out Out.csi
+  " 1-6 stamp: glider lwss r-pentomino gun pulsar acorn  r random  c clear  q quit" out Out.str
+  "[J" out Out.csi # and everything below is cleared
+
+fun Life.draw(^Life ^Out) as(life out)
+  "[H" out Out.csi # the cursor goes home, the frame is drawn over the last one
+  life out Life.draw_board
+  life out Life.draw_counts
+  life out Life.draw_mode
+  out Life.draw_help

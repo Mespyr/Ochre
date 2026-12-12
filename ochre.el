@@ -25,7 +25,7 @@
 (defconst ochre-highlights
   `(("\\_<&\\S-+"                           . font-lock-variable-name-face)
     ("\\(?:^\\|\\s-\\)@\\S-+"               . font-lock-variable-name-face)
-    ("\\^+\\w+"                              . font-lock-type-face)
+    ("\\^+\\w+"                             . font-lock-type-face)
     (,(regexp-opt ochre-types 'symbols)     . font-lock-type-face)
     (,(regexp-opt ochre-keywords 'symbols)  . font-lock-keyword-face)
     (,(regexp-opt ochre-funcs 'symbols)     . font-lock-function-name-face)

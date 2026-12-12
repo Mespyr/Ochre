@@ -1,0 +1,56 @@
+import "util.och"
+
+const TCGETS 21505
+const TCSETS 21506
+const TIOCGWINSZ 21523
+
+# The bits in the termios structure that are changed (its size is 64 bytes at most)
+const C_IFLAG 1     # the second byte of c_iflag has ICRNL (1) and IXON (4)
+const C_LFLAG 12    # the first byte of c_lflag has ISIG (1), ICANON (2) and ECHO (8)
+const INPUT_BITS 5
+const LOCAL_BITS 11
+
+# ( buffer offset mask -- ) clears the bits of 'mask' in the byte at 'offset'
+fun clear_bits(^Char Int Int) as(buf offset mask)
+  buf offset at &Char cast(Int) as(byte)
+  byte byte mask and - # the byte without the bits
+  cast(Char)
+  buf offset at @Char
+
+# Switches the terminal to raw mode: no line editing, echo or signal keys, and Enter is a
+# plain 13. 'saved' (64 bytes) receives the old settings. Returns 1 if it worked, and 0 if
+# the input isn't a terminal.
+fun Term.raw(^Char) [Int] as(saved)
+  new(local Char:64) as(raw)
+
+  0 # the answer if this isn't a terminal
+  saved TCGETS 0 16 call3 # ioctl(0, TCGETS, saved)
+  0 != creturn pop
+
+  0 as(i)
+  copy_loop:
+    saved i at &Char
+    raw i at @Char
+    i 1 + as(i)
+    i 64 < cjmp(copy_loop)
+
+  raw C_IFLAG INPUT_BITS clear_bits
+  raw C_LFLAG LOCAL_BITS clear_bits
+  raw TCSETS 0 16 call3 0 = # ioctl(0, TCSETS, raw), 1 if it worked
+
+fun Term.restore(^Char) as(saved)
+  saved TCSETS 0 16 call3 pop
+
+# ( -- columns rows ), 80 by 24 if the terminal can't say
+fun Term.size() [Int Int]
+  new(local Int) as(ws)
+
+  80 24 # the answer if it can't
+  ws TIOCGWINSZ 1 16 call3 0 != creturn # ioctl(1, TIOCGWINSZ, ws)
+
+  # the first two 16 bit fields of the answer are the rows and then the columns
+  ws &Int 65536 / as(rest rows)
+  rest 65536 modulo as(columns)
+
+  rows 8 < columns 12 < or creturn # nonsense, keep the 80 by 24
+  pop pop columns rows

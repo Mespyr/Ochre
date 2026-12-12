@@ -1,0 +1,104 @@
+# Patterns that can be stamped on the grid.
+#
+# Each pattern is a function that gives its rows, one for each y: 'O' is a live cell and '.' an
+# empty one. For a row past the last one it gives no characters. The row is put on the stack
+# first and 'creturn' hands it back for the right y.
+
+import "life.och"
+
+# a glider, which walks diagonally
+fun glider_row(Int) [Int ^Char] as(y)
+  ".O."  y 0 = creturn pop pop
+  "..O"  y 1 = creturn pop pop
+  "OOO"  y 2 = creturn pop pop
+  ""
+
+# the lightweight spaceship
+fun lwss_row(Int) [Int ^Char] as(y)
+  ".O..O"  y 0 = creturn pop pop
+  "O...."  y 1 = creturn pop pop
+  "O...O"  y 2 = creturn pop pop
+  "OOOO."  y 3 = creturn pop pop
+  ""
+
+# the r-pentomino: five cells that take over 1000 generations to settle
+fun rpentomino_row(Int) [Int ^Char] as(y)
+  ".OO"  y 0 = creturn pop pop
+  "OO."  y 1 = creturn pop pop
+  ".O."  y 2 = creturn pop pop
+  ""
+
+# the Gosper glider gun, which shoots a glider every 30 generations
+fun gun_row(Int) [Int ^Char] as(y)
+  "........................O..........."  y 0 = creturn pop pop
+  "......................O.O..........."  y 1 = creturn pop pop
+  "............OO......OO............OO"  y 2 = creturn pop pop
+  "...........O...O....OO............OO"  y 3 = creturn pop pop
+  "OO........O.....O...OO.............."  y 4 = creturn pop pop
+  "OO........O...O.OO....O.O..........."  y 5 = creturn pop pop
+  "..........O.....O.......O..........."  y 6 = creturn pop pop
+  "...........O...O...................."  y 7 = creturn pop pop
+  "............OO......................"  y 8 = creturn pop pop
+  ""
+
+# the pulsar, an oscillator with period 3
+fun pulsar_row(Int) [Int ^Char] as(y)
+  "..OOO...OOO.."  y 0 = creturn pop pop
+  "............."  y 1 = creturn pop pop
+  "O....O.O....O"  y 2 = creturn pop pop
+  "O....O.O....O"  y 3 = creturn pop pop
+  "O....O.O....O"  y 4 = creturn pop pop
+  "..OOO...OOO.."  y 5 = creturn pop pop
+  "............."  y 6 = creturn pop pop
+  "..OOO...OOO.."  y 7 = creturn pop pop
+  "O....O.O....O"  y 8 = creturn pop pop
+  "O....O.O....O"  y 9 = creturn pop pop
+  "O....O.O....O"  y 10 = creturn pop pop
+  "............."  y 11 = creturn pop pop
+  "..OOO...OOO.."  y 12 = creturn pop pop
+  ""
+
+# the acorn: seven cells that take 5206 generations to settle
+fun acorn_row(Int) [Int ^Char] as(y)
+  ".O....."  y 0 = creturn pop pop
+  "...O..."  y 1 = creturn pop pop
+  "OO..OOO"  y 2 = creturn pop pop
+  ""
+
+# row 'y' of the pattern of a key, 1 to 6
+fun pattern_row(Int Int) [Int ^Char] as(which y)
+  y glider_row       which 1 = creturn pop pop
+  y lwss_row         which 2 = creturn pop pop
+  y rpentomino_row   which 3 = creturn pop pop
+  y gun_row          which 4 = creturn pop pop
+  y pulsar_row       which 5 = creturn pop pop
+  y acorn_row        which 6 = creturn pop pop
+  ""
+
+# Draws one row of a pattern, 'y' places below the cursor.
+fun Life.stamp_row(Int Int ^Char ^Life) as(y size row life)
+  0 as(x)
+  loop:
+    row x at &Char 'O' != cjmp(skip) # a gap
+
+    life &Life.cx x + life &Life.w modulo as(px)
+    life &Life.cy y + life &Life.h modulo as(py)
+    1 cast(Char)
+    px py life Life.cell
+    @Char
+
+    skip:
+    x 1 + as(x)
+    x size < cjmp(loop)
+
+# Draws the pattern of a key (1 to 6) with its top left corner on the cursor.
+fun Life.stamp(Int ^Life) as(which life)
+  0 as(y)
+  loop:
+    which y pattern_row as(size row)
+    size 0 = cjmp(finished)
+    y size row life Life.stamp_row
+    y 1 + as(y)
+    jmp(loop)
+  finished:
+  life Life.edited

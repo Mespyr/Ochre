@@ -1,0 +1,242 @@
+import "util.och"
+
+const MAX_WIDTH 120
+const MAX_HEIGHT 60
+const MAX_CELLS MAX_WIDTH MAX_HEIGHT *
+const HISTORY 64 # how many hashes of past grids are kept
+
+# The numbers that every grid is hashed with: hash = (hash + 3 + 4 * alive) * HASH_PRIME
+const HASH_START 1469598103934665603
+const HASH_PRIME 1099511628211
+
+# A cell holds the number of generations it has been alive (0 is dead, 255 is the most).
+struct Life
+  Int   w
+  Int   h
+  ^Char cells
+  ^Char next       # the cells of the next generation, while it is made
+  ^Int  history    # hash of the last generations, to find repeats
+  Int   hcount     # how many hashes were stored since the last edit
+  Int   period     # 0 while the pattern is still changing
+  Int   gen
+  Int   population 
+  Int   cx         # the cursor
+  Int   cy
+  Int   running
+  Int   delay      # milliseconds between generations
+  Int   quit
+  Int   esc        # how far into an escape sequence the input is
+
+# ( width height -- life ), with the cursor in the middle
+fun Life.new(Int Int) [^Life] as(w h)
+  new(Life) as(life)
+  w life @Life.w
+  h life @Life.h
+
+  new(Char:MAX_CELLS) life @Life.cells
+  new(Char:MAX_CELLS) life @Life.next
+  new(Int:HISTORY) life @Life.history
+
+  w 2 / pop life @Life.cx
+  h 2 / pop life @Life.cy
+  150 life @Life.delay
+  life
+
+# ( x y life -- pointer to the cell )
+fun Life.cell(Int Int ^Life) [^Char] as(x y life)
+  life &Life.cells
+  y life &Life.w * x +
+  at
+
+# ---------------------------------------------------------------------------------------
+# History: still lifes and oscillators come back to a grid that was seen before.
+
+# ( life -- population hash of the grid )
+fun Life.scan(^Life) [Int Int] as(life)
+  life &Life.w life &Life.h * as(total)
+  life &Life.cells as(cells)
+  0 as(population)
+  HASH_START as(hash)
+
+  0 as(i)
+  loop:
+    cells i at &Char cast(Int) 0 != as(alive)
+    population alive + as(population)
+
+    hash  3 alive 4 * +  +
+    HASH_PRIME *
+    as(hash)
+
+    i 1 + as(i)
+    i total < cjmp(loop)
+
+  population hash
+
+# ( hash life -- how many generations ago the grid had this hash, 0 if it hasn't been seen )
+fun Life.seen(Int ^Life) [Int] as(hash life)
+  life &Life.history as(history)
+  life &Life.hcount as(count)
+
+  1 as(d) # how many generations ago
+  search:
+    d HISTORY >= # looked at as many as are kept...
+    d count > or # ...or at all there are
+    cjmp(not_seen)
+
+    count d - HISTORY modulo as(slot)
+    d # the answer if the hash is the same
+    history slot int_at &Int hash =
+    creturn pop
+
+    d 1 + as(d)
+    jmp(search)
+
+  not_seen:
+    0
+
+# ( hash life -- ), remembers the grid of this generation
+fun Life.record(Int ^Life) as(hash life)
+  life &Life.hcount as(count)
+  hash life Life.seen life @Life.period
+
+  hash
+  life &Life.history count HISTORY modulo int_at
+  @Int
+  count 1 + life @Life.hcount
+
+# the grid was changed by hand: forget what came before
+fun Life.edited(^Life) as(life)
+  life Life.scan as(population hash)
+  population life @Life.population
+
+  0 life @Life.hcount
+  hash life Life.record
+
+# ---------------------------------------------------------------------------------------
+# A generation.
+
+# ( x y life -- the number of live cells around x, y ), the grid wraps around
+fun Life.neighbours(Int Int ^Life) [Int] as(x y life)
+  life &Life.w as(w)
+  life &Life.h as(h)
+  life &Life.cells as(cells)
+  0 as(n)
+
+  0 as(dy)
+  dy_loop:
+    0 as(dx)
+    dx_loop:
+      dx 1 = dy 1 = and cjmp(skip) # that is the cell itself
+
+      # the place of the neighbour, after wrapping around the edges
+      x w + 1 - dx + w modulo as(nx)
+      y h + 1 - dy + h modulo as(ny)
+
+      cells  ny w * nx +  at
+      &Char cast(Int) 0 != # 1 if it is alive
+      n + as(n)
+
+      skip:
+      dx 1 + as(dx)
+      dx 3 < cjmp(dx_loop)
+    dy 1 + as(dy)
+    dy 3 < cjmp(dy_loop)
+
+  n
+
+# ( age neighbours -- the age in the next generation )
+#
+# A dead cell with three neighbours is born, a live cell with two or three survives and grows
+# older, and every other cell is dead.
+fun next_age(Int Int) [Int] as(age n)
+  0  age 0 = n 3 != and creturn pop             # dead, and not three neighbours
+  0  age 0 != n 2 != n 3 != and and creturn pop # alive, but alone or crowded
+  age 1 + 255 min
+
+fun Life.step(^Life) as(life)
+  life &Life.w as(w)
+  life &Life.h as(h)
+  life &Life.cells as(cells)
+  life &Life.next as(next)
+
+  0 as(y)
+  row_loop:
+    0 as(x)
+    col_loop:
+      y w * x + as(i)
+
+      cells i at &Char cast(Int) # the age now
+      x y life Life.neighbours   # and the live neighbours
+      next_age
+      cast(Char)
+      next i at @Char
+
+      x 1 + as(x)
+      x w < cjmp(col_loop)
+    y 1 + as(y)
+    y h < cjmp(row_loop)
+
+  # the grid that was just made is the one in use, and the old one is room for the next
+  next life @Life.cells
+  cells life @Life.next
+  life &Life.gen 1 + life @Life.gen
+
+  life Life.scan as(population hash)
+  population life @Life.population
+  hash life Life.record
+
+# ---------------------------------------------------------------------------------------
+# Editing.
+
+fun Life.toggle(^Life) as(life)
+  life &Life.cx life &Life.cy life Life.cell as(cell)
+  cell &Char cast(Int) 0 = # 1 if it is dead
+  cast(Char) cell @Char    # dead becomes alive and back
+  life Life.edited
+
+fun Life.clear(^Life) as(life)
+  0 as(i)
+  loop:
+    0 cast(Char) life &Life.cells i at @Char
+    i 1 + as(i)
+    i MAX_CELLS < cjmp(loop)
+
+  0 life @Life.gen
+  life Life.edited
+
+fun Life.randomize(^Life) as(life)
+  life &Life.w life &Life.h * as(total)
+  new(local Char:MAX_CELLS) as(bytes)
+  0 total bytes 318 call3 pop # getrandom(bytes, total, 0)
+
+  0 as(i)
+  loop:
+    bytes i at &Char cast(Int)
+    77 < # a cell is alive if its byte is below 77, so 30%
+    cast(Char)
+    life &Life.cells i at @Char
+
+    i 1 + as(i)
+    i total < cjmp(loop)
+
+  0 life @Life.gen
+  life Life.edited
+
+# ( dx dy life -- ), where dx and dy are -1, 0 or 1. The cursor wraps around the edges.
+fun Life.move(Int Int ^Life) as(dx dy life)
+  # the extra width keeps the sum from going below 0
+  life &Life.cx dx +  life &Life.w +  life &Life.w modulo
+  life @Life.cx
+
+  life &Life.cy dy +  life &Life.h +  life &Life.h modulo
+  life @Life.cy
+
+fun Life.faster(^Life) as(life)
+  life &Life.delay 3 * 4 / pop # three quarters
+  10 max                       # but at least 10 ms
+  life @Life.delay
+
+fun Life.slower(^Life) as(life)
+  life &Life.delay 4 * 3 / pop 1 + # a third more
+  1000 min                         # but at most a second
+  life @Life.delay
