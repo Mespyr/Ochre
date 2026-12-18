@@ -1,0 +1,14 @@
+COMPILE: 0
+STDOUT:
+
+STDERR:
+
+RUN: 0
+STDOUT:
+11
+97
+10
+back
+zzzzz
+
+STDERR:

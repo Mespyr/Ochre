@@ -96,6 +96,9 @@ int main(int argc, const char* argv[]) {
     compiler.optimize_data_stack();
     while (compiler.changes_made()) compiler.perform_optimizations();
     compiler.lower_data_stack();
+    compiler.remove_jumps_to_next_label();
+    compiler.propagate_register_copies();
+    compiler.remove_dead_register_writes();
     compiler.write_asm_to_file(args.asm_filename());
 
     if (!run_program({"fasm", args.asm_filename(), args.output_filename()})) {

@@ -1,0 +1,36 @@
+# A function leaves early while its names still have constants that nobody has read: the names of
+# the caller must be there when it comes back.
+fun early(Int) [Int] as(n)
+  0 as(i)
+  0 as(acc)
+  loop:
+    1 as(p)
+    2 as(q)
+    3 as(r)
+    4 as(s)
+    acc p + q + r + s + as(acc)
+    i 1 + as(i)
+    acc  i n >= creturn pop            # leaves with the sum so far, once i reaches n
+    5 as(p)
+    6 as(q)
+    7 as(r)
+    8 as(s)
+    acc p + q + r + s + as(acc)
+    jmp(loop)
+  acc                                  # never reached, but the end of the function needs a result
+
+fun main()
+  1 as(a)
+  2 as(b)
+  3 as(c)
+  4 as(d)
+  0 as(k)
+  loop:
+    k 1 + early as(got)
+    a b + c + d + got + dump
+    a 3 + as(a)
+    b 3 + as(b)
+    c 3 + as(c)
+    d 3 + as(d)
+    k 1 + as(k)
+    k 4 < cjmp(loop)

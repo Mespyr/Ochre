@@ -1,0 +1,33 @@
+# Up to six arguments and four results are passed in registers, more of them in memory: functions
+# on both sides of each boundary, with values underneath the call that have to survive it, and
+# the result of one call used as the arguments of the next.
+fun sum6(Int Int Int Int Int Int) [Int]
+  + + + + +
+
+fun sum7(Int Int Int Int Int Int Int) [Int]
+  + + + + + +
+
+fun weigh6(Int Int Int Int Int Int) [Int] as(a b c d e f)
+  a  b 2 * +  c 3 * +  d 4 * +  e 5 * +  f 6 * +
+
+fun weigh7(Int Int Int Int Int Int Int) [Int] as(a b c d e f g)
+  a  b 2 * +  c 3 * +  d 4 * +  e 5 * +  f 6 * +  g 7 * +
+
+fun spread4(Int) [Int Int Int Int]
+  dup 1 + dup 1 + dup 1 +
+
+fun spread5(Int) [Int Int Int Int Int]
+  dup 1 + dup 1 + dup 1 + dup 1 +
+
+fun main()
+  1000 2000
+  1 2 3 4 5 6 sum6 dump
+  7 8 9 10 11 12 13 sum7 dump
+  1 2 3 4 5 6 weigh6 dump
+  1 2 3 4 5 6 7 weigh7 dump
+  10 spread4 dump dump dump dump
+  20 spread5 dump dump dump dump dump
+  5 spread4 + + + dump
+  6 spread5 + + + + dump
+  1 2 3 4 5 6 sum6 dup dup dup dup dup sum6 dump
+  dump dump                            # what was underneath

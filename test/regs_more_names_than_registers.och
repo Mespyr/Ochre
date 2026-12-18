@@ -1,0 +1,35 @@
+# Eight hot names and four registers: the names without one stay in the frame, and both kinds
+# work on each other. The numbers wrap around, like every Int.
+fun main()
+  1 as(a)
+  2 as(b)
+  3 as(c)
+  4 as(d)
+  5 as(e)
+  6 as(f)
+  7 as(g)
+  8 as(h)
+  0 as(i)
+  outer:
+    0 as(j)
+    inner:
+      a b + as(a)
+      b c + as(b)
+      c d + as(c)
+      d e + as(d)
+      e f + as(e)
+      f g + as(f)
+      g h + as(g)
+      h a + as(h)
+      j 1 + as(j)
+      j 5 < cjmp(inner)
+    i 1 + as(i)
+    i 4 < cjmp(outer)
+  a dump
+  b dump
+  c dump
+  d dump
+  e dump
+  f dump
+  g dump
+  h dump

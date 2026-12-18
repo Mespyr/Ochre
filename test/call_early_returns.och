@@ -1,0 +1,52 @@
+# Early returns with one, three, four and five results (five are returned in memory), from
+# inside loops and branches, with creturn and with return.
+fun first_over(Int Int) [Int Int] as(lo limit)
+  lo as(n)
+  loop:
+    n n * as(sq)
+    n sq  sq limit > creturn pop pop
+    n 1 + as(n)
+    jmp(loop)
+  0 0                                  # never reached, but the end of the function needs results
+
+fun four(Int) [Int Int Int Int] as(x)
+  x 1 + x 2 + x 3 + x 4 +
+  x 10 < creturn
+  pop pop pop pop
+  x 100 + x 200 + x 300 + x 400 +
+
+fun five(Int) [Int Int Int Int Int] as(x)
+  x 1 + x 2 + x 3 + x 4 + x 5 +
+  x 10 < creturn
+  pop pop pop pop pop
+  x x x x x
+
+fun search(Int) [Int Int Int] as(target)
+  0 as(i)
+  loop:
+    i target i  i i * target = creturn pop pop pop
+    i 1 + as(i)
+    i 100 < cjmp(loop)
+  0 0 0
+
+fun sign(Int) [Int] as(n)
+  n 0 = cjmp(zero)
+  n 0 > cjmp(positive)
+  -1 return pop
+  positive:
+  1 return pop
+  zero:
+  0
+
+fun main()
+  3 50 first_over dump dump
+  0 10 first_over dump dump
+  5 four dump dump dump dump
+  50 four dump dump dump dump
+  5 five dump dump dump dump dump
+  50 five dump dump dump dump dump
+  49 search dump dump dump
+  50 search dump dump dump
+  -7 sign dump
+  7 sign dump
+  0 sign dump

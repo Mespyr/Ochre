@@ -1,0 +1,165 @@
+# The arguments of a call, and the values that are returned, are rearranged by swp and rot, so
+# that the registers they are in have to be exchanged: argument and return registers that swap
+# places (cycles of two and three), and, past the registers, the same with values in memory.
+# show_n prints what it gets, the value on top first.
+
+fun show2(Int Int)
+  dump dump
+
+fun show3(Int Int Int)
+  dump dump dump
+
+fun show4(Int Int Int Int)
+  dump dump dump dump
+
+fun show5(Int Int Int Int Int)
+  dump dump dump dump dump
+
+fun show6(Int Int Int Int Int Int)
+  dump dump dump dump dump dump
+
+fun pass_2_0(Int Int)
+  swp show2
+
+fun pass_2_1(Int Int)
+  swp show2
+
+fun pass_2_2(Int Int)
+  swp swp swp swp swp show2
+
+fun pass_3_0(Int Int Int)
+  rot show3
+
+fun pass_3_1(Int Int Int)
+  rot swp rot rot show3
+
+fun pass_3_2(Int Int Int)
+  swp rot swp rot rot show3
+
+fun pass_4_0(Int Int Int Int)
+  rot swp rot rot rot show4
+
+fun pass_4_1(Int Int Int Int)
+  rot swp rot rot rot show4
+
+fun pass_4_2(Int Int Int Int)
+  swp swp swp swp show4
+
+fun pass_5_0(Int Int Int Int Int)
+  rot rot swp rot swp show5
+
+fun pass_5_1(Int Int Int Int Int)
+  rot rot rot rot show5
+
+fun pass_5_2(Int Int Int Int Int)
+  swp show5
+
+fun pass_6_0(Int Int Int Int Int Int)
+  rot swp rot rot show6
+
+fun pass_6_1(Int Int Int Int Int Int)
+  rot show6
+
+fun pass_6_2(Int Int Int Int Int Int)
+  rot rot swp rot rot show6
+
+fun back_2_0(Int Int) [Int Int]
+  swp swp
+
+fun back_2_1(Int Int) [Int Int]
+  swp
+
+fun back_2_2(Int Int) [Int Int]
+  swp swp swp swp swp
+
+fun back_3_0(Int Int Int) [Int Int Int]
+  rot swp swp
+
+fun back_3_1(Int Int Int) [Int Int Int]
+  rot swp swp rot swp
+
+fun back_3_2(Int Int Int) [Int Int Int]
+  swp rot swp
+
+fun back_4_0(Int Int Int Int) [Int Int Int Int]
+  rot rot swp swp rot
+
+fun back_4_1(Int Int Int Int) [Int Int Int Int]
+  rot
+
+fun back_4_2(Int Int Int Int) [Int Int Int Int]
+  rot
+
+fun back_5_0(Int Int Int Int Int) [Int Int Int Int Int]
+  swp rot rot
+
+fun back_5_1(Int Int Int Int Int) [Int Int Int Int Int]
+  swp rot rot rot swp
+
+fun back_5_2(Int Int Int Int Int) [Int Int Int Int Int]
+  swp
+
+fun back_6_0(Int Int Int Int Int Int) [Int Int Int Int Int Int]
+  rot
+
+fun back_6_1(Int Int Int Int Int Int) [Int Int Int Int Int Int]
+  swp
+
+fun back_6_2(Int Int Int Int Int Int) [Int Int Int Int Int Int]
+  rot rot
+
+fun relay_2_0(Int Int)
+  swp swp back_2_0 swp swp swp pass_2_0
+
+fun relay_2_1(Int Int)
+  swp swp back_2_1 swp swp swp swp pass_2_1
+
+fun relay_3_0(Int Int Int)
+  rot back_3_0 rot swp swp pass_3_0
+
+fun relay_3_1(Int Int Int)
+  swp swp rot swp rot back_3_1 rot swp swp rot swp pass_3_1
+
+fun relay_4_0(Int Int Int Int)
+  rot back_4_0 swp rot pass_4_0
+
+fun relay_4_1(Int Int Int Int)
+  swp rot rot back_4_1 swp pass_4_1
+
+fun main()
+  65 66 pass_2_0
+  77 80 pass_2_1
+  79 11 pass_2_2
+  13 58 2 pass_3_0
+  45 46 49 pass_3_1
+  59 19 83 pass_3_2
+  55 12 52 75 pass_4_0
+  68 34 54 73 pass_4_1
+  91 67 86 14 pass_4_2
+  16 81 90 59 87 pass_5_0
+  52 56 26 38 35 pass_5_1
+  20 84 77 59 67 pass_5_2
+  60 66 99 64 56 72 pass_6_0
+  41 59 13 57 89 92 pass_6_1
+  9 84 35 64 48 13 pass_6_2
+  58 2 back_2_0 show2
+  58 75 back_2_1 show2
+  97 70 back_2_2 show2
+  41 86 75 back_3_0 show3
+  77 89 65 back_3_1 show3
+  18 76 40 back_3_2 show3
+  2 14 50 10 back_4_0 show4
+  83 46 99 4 back_4_1 show4
+  42 88 39 58 back_4_2 show4
+  74 80 22 20 76 back_5_0 show5
+  87 91 9 71 52 back_5_1 show5
+  83 23 6 83 70 back_5_2 show5
+  97 83 25 62 92 87 back_6_0 show6
+  83 68 28 67 18 21 back_6_1 show6
+  55 69 54 11 50 40 back_6_2 show6
+  37 60 relay_2_0
+  30 1 relay_2_1
+  46 21 46 relay_3_0
+  56 22 14 relay_3_1
+  36 76 9 38 relay_4_0
+  53 33 54 2 relay_4_1

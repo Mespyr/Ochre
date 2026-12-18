@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -11,6 +12,15 @@
 #include "../include/file.h"
 
 // all used registers (as far as I know)
+//
+// rsp  the return stack, r15  the data stack: nothing else may use them
+// rax rbx rcx rdx rsi rdi r8 r9 r10    what the code generator computes in
+// r11                                  never written by the code generator, so it is always free
+//                                        (a syscall clobbers it, which doesn't matter: the data
+//                                        stack is in memory then)
+// rbp r12 r13 r14                      hold 'as' names, see compiler_registers.cpp
+//
+// The full registers have to come before the byte registers: a RegSet has a bit for each of them.
 enum class Register {
     RAX,
     RBX,
@@ -22,7 +32,12 @@ enum class Register {
     R10,
     R8,
     R9,
+    R11,
     R15,  // data stack pointer
+    RBP,
+    R12,
+    R13,
+    R14,
 
     AL,
     BL,
@@ -104,12 +119,19 @@ class Instruction {
         TEST,
 
         LABEL,  // not an instruction, but an indicator to place a label
+        JZ,
         JNZ,
         JMP,
 
         CALL,
         SYSCALL,
-        RET
+        RET,
+
+        // Not instructions either: the virtual stack turns these into real ones, once it knows
+        // where the values that are returned are (see compiler_virtual_stack.cpp). They never
+        // get as far as the assembly file.
+        RETURN_VALUES,  // leaves the function by jumping to the label in arg_name
+        RETURN_IF       // the same if rax isn't 0. The condition has been popped into rax
     };
 
     explicit Instruction(Type t) : type(t) {}
@@ -118,7 +140,12 @@ class Instruction {
 
     Type                  type;
     std::vector<Argument> arguments;
-    std::string           arg_name;  // used by LABEL, JNZ, JMP, CALL
+    std::string           arg_name;  // used by LABEL, JZ, JNZ, JMP, CALL, RETURN_VALUES, RETURN_IF
+
+    // The registers that a CALL, RET or JMP out of a function reads, when that is known exactly:
+    // the arguments of the function that is called, or the values that the function returns.
+    // When it is not set, registers_read_by() assumes the worst.
+    std::optional<std::uint32_t> barrier_reads;
 
     std::string to_string() const;
 };
@@ -140,6 +167,13 @@ struct RegisterEffects {
     bool barrier = false;
 };
 RegisterEffects register_effects(const Instruction& inst);
+
+constexpr RegSet ALL_REGISTERS = ~RegSet{0};
+
+// The registers an instruction that ends a basic block reads. No Ochre word leaves a value in a
+// register for the next one (values live on the data stack), so every other register is dead at
+// that point.
+RegSet registers_read_by(const Instruction& inst);
 
 class AssemblyProgram {
   public:
@@ -179,6 +213,7 @@ class AssemblyProgram {
     Instruction inst_test(Argument arg1, Argument arg2);
 
     Instruction inst_label(std::string label_name);
+    Instruction inst_jz(std::string label_name);
     Instruction inst_jnz(std::string label_name);
     Instruction inst_jmp(std::string label_name);
 

@@ -28,6 +28,21 @@ bool is_register_destination(const Argument& arg) {
 
 }  // namespace
 
+RegSet registers_read_by(const Instruction& inst) {
+    if (inst.barrier_reads) return *inst.barrier_reads;
+
+    switch (inst.type) {
+    case Instruction::Type::SYSCALL:
+        return reg_bit(Register::RAX) | reg_bit(Register::RDI) | reg_bit(Register::RSI) |
+               reg_bit(Register::RDX) | reg_bit(Register::R10) | reg_bit(Register::R8) |
+               reg_bit(Register::R9);
+    case Instruction::Type::CALL:  // the dump routine takes its argument in rdi
+        return reg_bit(Register::RDI) | reg_bit(Register::RSI) | reg_bit(Register::RDX) |
+               reg_bit(Register::RCX) | reg_bit(Register::R8) | reg_bit(Register::R9);
+    default: return 0;
+    }
+}
+
 RegisterEffects register_effects(const Instruction& inst) {
     using Type = Instruction::Type;
     RegisterEffects fx;
@@ -86,12 +101,18 @@ RegisterEffects register_effects(const Instruction& inst) {
         fx.writes |= reg_bit(Register::RAX) | reg_bit(Register::RDX);
         break;
 
+    // the value that is tested has been popped into rax. What it returns is on the data stack as
+    // far as the instructions before it can tell, and only the taken path reads it
+    case Type::RETURN_IF: fx.reads |= reg_bit(Register::RAX); break;
+
     case Type::LABEL:
+    case Type::JZ:
     case Type::JNZ:
     case Type::JMP:
     case Type::CALL:
     case Type::SYSCALL:
-    case Type::RET: fx.barrier = true; break;
+    case Type::RET:
+    case Type::RETURN_VALUES: fx.barrier = true; break;
     }
 
     return fx;

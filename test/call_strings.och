@@ -1,0 +1,34 @@
+# A string is two values, its size and a pointer: both are passed in registers, constants and
+# labels as well as values that were computed.
+fun length_of(Int ^Char) [Int]
+  pop
+
+fun first_char(Int ^Char) [Char] as(size text)
+  text &Char
+
+fun same(Int ^Char) [Int ^Char]
+
+fun print(Int ^Char)
+  1 1 call3 pop
+
+fun at(^Char Int) [^Char]
+  swp cast(Int) + cast(^Char)
+
+fun fill(^Char Int Char) as(p n c)                # n copies of c at p
+  0 as(i)
+  loop:
+    i n >= creturn
+    c p i at @Char
+    i 1 + as(i)
+    jmp(loop)
+
+fun main()
+  "hello world" same length_of dump
+  "abc" first_char cast(Int) dump
+  7 "xyz" length_of + dump
+  "back\n" same print
+  new(Char:8) as(buffer)
+  buffer 5 'z' fill
+  5 buffer print
+  "\n" print
+  buffer delete

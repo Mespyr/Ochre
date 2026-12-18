@@ -106,6 +106,10 @@ Instruction AssemblyProgram::inst_label(std::string label_name) {
     return inst_name_arg_backend(Instruction::Type::LABEL, std::move(label_name));
 }
 
+Instruction AssemblyProgram::inst_jz(std::string label_name) {
+    return inst_name_arg_backend(Instruction::Type::JZ, std::move(label_name));
+}
+
 Instruction AssemblyProgram::inst_jnz(std::string label_name) {
     return inst_name_arg_backend(Instruction::Type::JNZ, std::move(label_name));
 }

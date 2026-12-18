@@ -1,0 +1,22 @@
+# Operands that are names: they are read straight from their registers, as the divisor of a
+# division, in comparisons, with and/or, and with a name that is changed in place afterwards.
+fun main()
+  7 as(a)
+  3 as(b)
+  1000 as(c)
+  0 as(i)
+  loop:
+    c a / as(q r)                       # a name is the divisor
+    q r + b - as(s)
+    s dump
+
+    a b * 5 + as(a)                     # changed in place, after being read
+    a c < as(small)                     # names compared with each other
+    small dump
+
+    a 255 and b or as(m)
+    m dump
+
+    c 3 - as(c)
+    i 1 + as(i)
+    i 6 < cjmp(loop)

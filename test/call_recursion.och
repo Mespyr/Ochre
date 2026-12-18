@@ -1,0 +1,30 @@
+# Recursion with several arguments and several results: the registers of every level are its own.
+fun ack(Int Int) [Int] as(m n)
+  n 1 +  m 0 = creturn pop
+  n 0 = cjmp(base)
+  m 1 -  m n 1 - ack  ack as(result)
+  jmp(done)
+  base:
+  m 1 - 1 ack as(result)
+  done:
+  result
+
+# (fib n, fib n + 1)
+fun fibpair(Int) [Int Int] as(n)
+  0 1  n 0 = creturn pop pop
+  n 1 - fibpair as(a b)
+  b a b +
+
+fun tri(Int Int Int) [Int] as(n a b)
+  a  n 0 = creturn pop
+  n 1 -  a n +  b 1 +  tri
+
+fun main()
+  2 3 ack dump
+  3 3 ack dump
+  3 5 ack dump
+  0 fibpair dump dump
+  1 fibpair dump dump
+  30 fibpair dump dump
+  100 0 0 tri dump
+  1000 7 3 tri dump

@@ -1,0 +1,42 @@
+# The names in registers of main live through calls of a function that uses all four registers
+# itself, and through dump, heap_new and heap_delete.
+fun noisy(Int) [Int] as(n)
+  0 as(p)
+  1 as(q)
+  2 as(r)
+  3 as(s)
+  0 as(i)
+  loop:
+    p q + n + as(p)
+    q r + as(q)
+    r s + as(r)
+    s p + as(s)
+    p dump                             # the dump routine uses most of the other registers
+    new(Int) as(cell)                  # and so do heap_new and heap_delete
+    s cell @Int
+    cell &Int as(t)
+    cell delete
+    s t + as(s)
+    i 1 + as(i)
+    i 3 < cjmp(loop)
+  p q + r + s +
+
+fun main()
+  10 as(a)
+  20 as(b)
+  30 as(c)
+  40 as(d)
+  0 as(k)
+  loop:
+    k noisy as(got)
+    a b + c + d + got + dump
+    a 1 + as(a)
+    b 2 + as(b)
+    c 3 + as(c)
+    d 4 + as(d)
+    k 1 + as(k)
+    k 3 < cjmp(loop)
+  a dump
+  b dump
+  c dump
+  d dump

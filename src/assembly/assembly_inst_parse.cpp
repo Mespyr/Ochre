@@ -52,7 +52,10 @@ std::string Instruction::to_string() const {
     case Instruction::Type::AND: output.append("and"); break;
     case Instruction::Type::OR: output.append("or"); break;
     case Instruction::Type::LABEL: return arg_name + ":"; break;
+    case Instruction::Type::JZ: return "jz " + arg_name; break;
     case Instruction::Type::JNZ: return "jnz " + arg_name; break;
+    case Instruction::Type::RETURN_VALUES: return "return_values " + arg_name; break;  // abstract
+    case Instruction::Type::RETURN_IF: return "return_if " + arg_name; break;          // abstract
     case Instruction::Type::JMP: return "jmp " + arg_name; break;
     case Instruction::Type::TEST: output.append("test"); break;
     case Instruction::Type::CALL: return "call " + arg_name; break;

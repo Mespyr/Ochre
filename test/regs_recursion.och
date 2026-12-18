@@ -1,0 +1,28 @@
+# Every level keeps five hot names (four get a register), calls itself in the middle of using
+# them, and uses them again after the call: the callee has to give the registers back untouched.
+fun mix(Int) [Int] as(depth)
+  0 depth 0 = creturn pop
+
+  depth as(a)                          # different in every level, so that a register that was
+  depth 2 + as(b)                      # not given back shows
+  depth 4 + as(c)
+  depth 6 + as(d)
+  depth 8 + as(e)
+
+  0 as(i)
+  loop:
+    a b + as(a)
+    b c + as(b)
+    c d + as(c)
+    d e + as(d)
+    e i + 1 + as(e)
+    i 1 + as(i)
+    i 4 < cjmp(loop)
+
+  depth 1 - mix as(r)
+  a b + c + d + e + r +
+
+fun main()
+  1 mix dump
+  2 mix dump
+  6 mix dump

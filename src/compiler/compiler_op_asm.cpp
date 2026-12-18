@@ -152,14 +152,22 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
     } break;
 
-    // an 'as' name lives in its frame slot
+    // an 'as' name lives in a register if it has a home, and in its frame slot if it doesn't
     case Op::Type::BIND_NAME: {
+        if (auto home = name_homes.find(op.str_operand); home != name_homes.end()) {
+            asmp.new_inst(asmp.inst_data_pop(Argument(home->second)));
+            break;
+        }
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_mov(Argument(Register::RSP, true, INFER_NONE, op.int_operand),
                                     Argument(Register::RAX)));
     } break;
 
     case Op::Type::PUSH_NAME: {
+        if (auto home = name_homes.find(op.str_operand); home != name_homes.end()) {
+            asmp.new_inst(asmp.inst_data_push(Argument(home->second)));
+            break;
+        }
         asmp.new_inst(asmp.inst_mov(Argument(Register::RAX),
                                     Argument(Register::RSP, true, INFER_NONE, op.int_operand)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
@@ -316,18 +324,38 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
 
     case Op::Type::TYPE_CAST: break;  // nothing needed to do!
 
-    case Op::Type::FUNCTION_CALL:
-        asmp.new_inst(asmp.inst_call("func_addr_" +
-                                     std::to_string(program.functions.at(op.str_operand).addr)));
-        break;
+    case Op::Type::FUNCTION_CALL: {
+        const Function& callee = program.functions.at(op.str_operand);
+        const auto      convention = call_convention(callee.signature);
 
-    case Op::Type::RETURN:
-        asmp.new_inst(asmp.inst_jmp("addr_" + std::to_string(func_addr) + "_return"));
-        break;
+        Instruction call = asmp.inst_call("func_addr_" + std::to_string(callee.addr));
+        // what the callee reads: its arguments, if they are in registers
+        call.barrier_reads =
+            convention.args_in_registers ? argument_registers(convention.n_args) : RegSet{0};
+        asmp.new_inst(std::move(call));
+    } break;
+
+    // A function that returns values in registers doesn't know where they are until the virtual
+    // stack has run, so that expands these. With nothing to return they are plain jumps.
+    case Op::Type::RETURN: {
+        const std::string label = "addr_" + std::to_string(func_addr) + "_return";
+        if (current_convention.returns_in_registers && current_convention.n_rets > 0) {
+            asmp.new_inst(Instruction(Instruction::Type::RETURN_VALUES, label));
+            break;
+        }
+        Instruction jump = asmp.inst_jmp(label);
+        if (current_convention.returns_in_registers) jump.barrier_reads = 0;
+        asmp.new_inst(std::move(jump));
+    } break;
     case Op::Type::CRETURN: {
+        const std::string label = "addr_" + std::to_string(func_addr) + "_return";
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
+        if (current_convention.returns_in_registers && current_convention.n_rets > 0) {
+            asmp.new_inst(Instruction(Instruction::Type::RETURN_IF, label));
+            break;
+        }
         asmp.new_inst(asmp.inst_test(Argument(Register::RAX), Argument(Register::RAX)));
-        asmp.new_inst(asmp.inst_jnz("addr_" + std::to_string(func_addr) + "_return"));
+        asmp.new_inst(asmp.inst_jnz(label));
     } break;
 
     case Op::Type::CONST:

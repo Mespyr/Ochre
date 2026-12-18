@@ -118,26 +118,28 @@ When walking function `f`:
 | `mov rax, 3`                    | pending `{rax: 3}`; physical `rax` is still x                                                    | nothing        |
 | `data_push rax`                 | `rax` is a pending constant, so push the constant: slots `[rax, rax, 3]`                         | nothing        |
 | `data_pop rax` / `data_pop rbx` | `rax` becomes pending 3 again; `rbx` takes slot `rax`                                            | `mov rbx, rax` |
-| `imul rax, rbx`                 | it reads `rax`, so the constant must materialize. Slot 0 reads the old `rax`, so it spills first | `data_push rax`, `mov rax, 3`, `imul` | 
+| `imul rax, rbx`                 | it reads `rax`, so the constant must materialize. Slot 0 reads the old `rax`, so it moves to a free register first | `mov r11, rax`, `mov rax, 3`, `imul` | 
 | ... |
 
-A slot is written to memory (an actual `data_push`, in stack order, deepest first) in only two situations:
+A slot leaves its register in only two situations:
 
-- Something is about to overwrite a register a slot reads.
-- The basic block ends: a label, jump, call, ret or syscall. These are the "barriers", and at one, pending constants nobody reads are dropped (only a syscall's input registers, or rdi etc. for call dump, are written first).
+- Something is about to overwrite a register a slot reads. The slot is **moved to a free register** with one `mov`, and no memory is touched. Only if there is no free register is it written to memory (an actual `data_push`, in stack order, deepest first).
+- The basic block ends: a label, jump, call, ret or syscall. These are the "barriers" (a call of a function of the program is handled specially, see below), and at one, pending constants nobody reads are dropped (only a syscall's input registers, or rdi etc. for call dump, are written first).
 
-The result is 12 instructions instead of 23:
+A register is free if nothing reads its value before it is written again. That comes from a liveness pass over the function, run before the virtual stack, and it is combined with what the model knows: no slot or pending constant uses the register, the instruction being handled doesn't touch it, and it is not one of the registers that hold names (see below). Of the free registers the one that is not used again for the longest time is picked. The scratch registers are `rax rbx rcx rdx rsi rdi r8 r9 r10`, and `r11`, which the generator never uses otherwise. `r15` (the data stack) and `rsp` (the return stack) are never handed out.
+
+The result is 12 instructions instead of 23, and the stack is only touched at the start and at the end:
 ```
 data_pop rax
 mov rbx, rax
-data_push rax
+mov r11, rax          ; the second slot reading rax moved here, since rax is about to be 3
 mov rax, 3
 imul rax, rbx
-data_pop rbx
+mov rbx, r11
 add rbx, 5
-data_push rax
+mov r11, rax          ; and 3x is moved out of the way of rax
 mov rax, rbx
-data_pop rbx
+mov rbx, r11
 add rbx, rax
 data_push rbx
 ```
@@ -163,19 +165,89 @@ This pass consists of 3 sub-steps *(specific functions called within the compile
 
 - **`lower_data_push_pop`**: Every abstract `data_pop` becomes `mov r, [r15]; add r15, 8`, and `data_push` becomes `sub r15, 8; mov [r15], r`.
 - **`coalesce_data_stack_ptr`**: Every `add/sub r15, N` is deferred and folded into the offsets of later `[r15+k]` operands. The pending amount is written back with `lea` (which doesn't touch flags) before a label, jump, call or ret.
-- **`forward_data_stack_memory`**: tracks what each `[r15+k]` word holds. A store of the value already at that address is deleted, and a load of a value still in a register becomes a register move.
- 
-After all of the optimization steps, the function goes from 23 to 11 instructions:
+- **`forward_data_stack_memory`**: tracks what each `[r15+k]` word holds. A store of the value already at that address is deleted, and a load of a value still in a register becomes a register move. It also knows which registers are copies of each other (`mov rbx, rax`), so that when a register is overwritten, what it was known to hold carries over to its copy. That is how a stack word that the virtual stack moved to a free register is still recognised as the value that is already in memory.
+
+After all of the optimization steps, the function goes from 23 to 12 instructions, and only two of them touch memory:
 ```
 mov rax, [r15]       ; x
 mov rbx, rax
+mov r11, rax         ; a second copy of x
 mov rax, 3
 imul rax, rbx        ; 3x
-mov rbx, [r15]       ; x again, from memory
+mov rbx, r11         ; x again, from the copy
 add rbx, 5           ; x + 5
-mov [r15], rax       ; spill 3x
+mov r11, rax         ; 3x, out of the way of rax
 mov rax, rbx
-mov rbx, [r15]       ; reload 3x
+mov rbx, r11
 add rbx, rax
 mov [r15], rbx
 ```
+The older version of this walkthrough had 11 instructions here, but five of them were loads and stores: it wrote a slot to memory where this one moves it to a free register.
+
+### Step 5: Copies and dead register writes
+Two passes run last. The first one reads operands from where they are. A word pops its inputs into the registers it computes in, which is a copy (`mov rbx, rbp`) when the input already is in a register, as a name is. After a copy the two registers have the same value until one of them is written, so an instruction that only reads the copy reads the original:
+```
+mov rbx, rbp                 cmp rax, rbp
+cmp rax, rbx            →
+```
+The copy is then dead. Only operands that an instruction reads are changed: not the first operand of `add` or `imul` (it is written too) and not the registers that `div` uses without naming them.
+
+The second pass goes through each function backwards, keeping the set of registers that might still be read, and deletes a `mov` into a register that nothing reads before it is written again. The earlier steps leave these behind. For example the virtual stack moved a stack word to a free register, and then `forward_data_stack_memory` found that memory already had the value, so nothing reads the copy. At a label, jump, call, ret or syscall only the registers the instruction itself reads are live, plus the registers that have to survive a call (the name registers below, and `r15` and `rsp`).
+
+### Passing values in registers
+A function takes its arguments from the top of the data stack and leaves its results there. That is still what a call means, but when there are few enough of them the top values travel in registers (`call_convention.h`):
+
+- A function with at most 6 arguments gets them in `rdi rsi r8 r9 r10 r11`, with the value on top of the stack (the last argument) in the first.
+- A function that returns at most 4 values returns them in `rax rbx rsi rdi`, the value on top first.
+- Otherwise all of them are on the data stack in memory, as before. It is all or nothing, for the arguments and for the results, so that the caller and the callee never have to agree on a mix.
+
+**The callee** begins by pushing its argument registers onto the virtual stack, so the first word that uses an argument takes it from the register: `as(a b)` copies it into the register of the name, and an operator computes with it directly. Where it returns (`return`, `creturn`, the end of the function) the virtual stack puts the top slots in the result registers. It has to be the virtual stack, because only it knows which register each value is in. A `creturn` becomes
+
+```
+test rax, rax
+jz stay
+mov rax, ...          ; the values go to their registers on the way out
+jmp return
+stay:
+```
+
+and the code after `stay:` keeps the stack as it was, so the path that does not return pays nothing for the registers.
+
+**The caller** takes the top slots as the arguments. Everything below them goes to memory first, because the callee overwrites every register except the name registers. Then the arguments are moved into their registers, all at once: `mov rdi, rsi` followed by `mov rsi, rdi` would give both registers the same value, so a move waits until nobody needs its destination any more, and a cycle is broken by saving one of its registers in a spare one. When the call returns, the result registers are slots again.
+
+For example, `fibonacci` (`dup 2 < creturn  dup 1 - fibonacci  swp 2 - fibonacci +`) gets its argument in `rdi`, and its two recursive calls load `rdi` and use the result in `rax`:
+```
+cmp rdi, 2
+mov rcx, 0
+mov rdx, 1
+cmovl rcx, rdx
+mov r11, rdi          ; a second copy of n, for after the call
+test rcx, rcx
+jz stay
+mov rax, r11          ; n is the result
+jmp return
+stay:
+mov rbx, r11
+sub rbx, 1
+mov [r15-8], r11      ; n has to be kept across the call, so it goes to memory
+mov rdi, rbx          ; the argument
+lea r15, [r15-8]
+call fibonacci
+mov rbx, [r15]
+sub rbx, 2
+mov [r15], rax        ; the result of the first call, kept across the second
+mov rdi, rbx
+call fibonacci
+mov rbx, [r15]
+add rbx, rax
+mov rax, rbx
+lea r15, [r15+8]
+return:
+ret
+```
+The version before had 12 loads and stores in this function, and this one has 6.
+
+### Names in registers
+`as` names (`as(x)`) are kept in registers too. A function gives its most used names a register of their own for its whole body: `rbp`, `r12`, `r13` and `r14`, which nothing else in the generated code writes. A use counts for 8 times as much for every loop it is in (a loop is a jump back to a label), so the names that the inner loops use come first. A name is only worth a register if its uses add up to at least 5, because saving and restoring it costs two `mov`s. The other names stay in slots of the stack frame.
+
+The four registers are **callee saved**. A function that uses them saves them in its frame when it starts and puts them back before it returns, so a call never changes them, and the caller never has to save anything around one. This also means that a name bound to a constant can stay a constant at compile time: the virtual stack hands its register the constant only when a label, jump or call needs it there.

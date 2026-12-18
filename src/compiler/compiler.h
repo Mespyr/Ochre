@@ -15,6 +15,7 @@
 #include "../include/file.h"
 #include "../include/op.h"
 #include "../include/program.h"
+#include "call_convention.h"
 
 class Compiler {
   public:
@@ -25,10 +26,16 @@ class Compiler {
     [[nodiscard]] bool changes_made() const;
     void               optimize_data_stack();
     void               lower_data_stack();
+    void               remove_jumps_to_next_label();
+    void               propagate_register_copies();
+    void               remove_dead_register_writes();
     void               write_asm_to_file(const std::string& output_filename);
 
   private:
     void gen_op_asm(const Op& op, int func_addr);
+
+    // 'as' names that live in a register (compiler_registers.cpp)
+    [[nodiscard]] std::map<std::string, Register> choose_name_homes(const Function& function) const;
 
     void handle_write_data_to_ptr(const Op& op);
     void handle_copy_ptr_to_ptr(const Op& op);
@@ -50,6 +57,16 @@ class Compiler {
 
     Program         program;
     AssemblyProgram asmp;
+
+    // how each function ("func_addr_3") gets its arguments and gives its results
+    std::map<std::string, CallConvention> conventions;
+    // the one of the function that is being generated
+    CallConvention current_convention;
+
+    // the names of the function being generated that are kept in a register
+    std::map<std::string, Register> name_homes;
+    // for each assembly function, the registers that are live across its labels and jumps
+    std::map<std::string, RegSet> home_registers;
 
     std::size_t idx = 0;
     uint32_t    number_of_changes = std::numeric_limits<uint32_t>::max();

@@ -1,0 +1,26 @@
+# A name is rebound while its old value is still on the stack, and names are swapped through it.
+fun fib(Int) [Int] as(n)
+  0 as(a)
+  1 as(b)
+  loop:
+    n 0 = cjmp(done)
+    b  a b +  as(a b)                  # a is the old b, b is the old a + b
+    n 1 - as(n)
+    jmp(loop)
+  done:
+  a
+
+fun main()
+  3 as(k)
+  loop:
+    k as(x)
+    x                                  # the old value, on the stack
+    k 10 * as(x)                       # x is rebound while it is there
+    x dump
+    dump
+    k 1 - as(k)
+    k cjmp(loop)
+
+  0 fib dump
+  10 fib dump
+  50 fib dump

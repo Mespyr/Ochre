@@ -33,6 +33,12 @@
 - Setting a struct member through a pointer now checks the type of the value strictly, as setting a pointer already did. Storing an `Int` in a `Char` member needs a `cast(Char)`, where previously it was let through when setting by variable name.
 - Replace traditional variables with `as` keyword, which pops values into function-local names. Writing a name pushes its value, the rightmost name takes the top of the stack, and a name keeps its first type. Reading a name that a jump may have skipped setting is an error.
 - Replace `<T>` and `Type name` declarations with `new()`: `new(T)` and `new(T:N)` allocate on the heap, `new(local T)` and `new(local T:N)` in the function's frame.
+- Pass the arguments of a function (up to 6) and its results (up to 4) in registers instead of on the data stack in memory. The values of a call that are in registers are moved all at once, with cycles broken through a spare register, and a conditional return only puts its values in their registers on the way out. A function with more arguments or results still uses the data stack for all of them.
+- Read operands straight from the register they were copied from (`cmp rax, rbp` instead of `mov rbx, rbp` and `cmp rax, rbx`), and delete the copy that is then not needed.
+- Keep the `as` names a function uses most in registers (`rbp`, `r12`, `r13` and `r14`, callee saved) instead of in frame slots. Names in loops count for more, and names that don't get a register stay in the frame.
+- When an instruction is about to overwrite a register that a pending stack value reads, move the value to a free register (found with a liveness pass over the function) instead of writing it to memory. `r11` is now used as a free register, and `r15` and `rsp` are never handed out.
+- Teach the store/load forwarding that a register copy holds the same value, so that what it knew about a register carries over to its copy.
+- Remove register writes that nothing reads, as a last pass.
 
 ### v0.2.1 Release Notes (2026-10-13)
 - Optimize chained 'mov' instructions to reduce them down to a single instruction.

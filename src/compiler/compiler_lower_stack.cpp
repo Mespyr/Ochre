@@ -1,3 +1,6 @@
+#include <optional>
+#include <utility>
+
 #include "compiler.h"
 
 /*
@@ -69,6 +72,7 @@ void Compiler::coalesce_data_stack_ptr() {
             switch (i.type) {
             case Instruction::Type::LABEL:
             case Instruction::Type::JMP:
+            case Instruction::Type::JZ:
             case Instruction::Type::JNZ:
             case Instruction::Type::CALL:
             case Instruction::Type::RET:
@@ -110,9 +114,13 @@ void Compiler::coalesce_data_stack_ptr() {
     mov [r15-8], rax     [r15-8] holds rax
     mov rbx, [r15-8]     -> mov rbx, rax
 
-  An entry stays valid until the register it names is written. Calls, jumps, labels and syscalls
-  forget everything. Only r15-relative addresses are tracked: nothing else in an Ochre program can
-  point into the data stack (locals live on rsp, in the return stack).
+  An entry stays valid until the register it names is written. A register that was copied from
+  another one (mov rbx, rax) is known to have its value, so when that register is overwritten the
+  entries that named it go to the copy instead of being lost. This matters for a slot that the
+  virtual stack moved to a free register: the stack word it came from still holds the same value.
+  Calls, jumps, labels and syscalls forget everything. Only r15-relative addresses are tracked:
+  nothing else in an Ochre program can point into the data stack (locals live on rsp, in the return
+  stack).
 */
 void Compiler::forward_data_stack_memory() {
     auto is_stack_slot = [](const Argument& arg) {
@@ -136,11 +144,44 @@ void Compiler::forward_data_stack_memory() {
     for (auto& [func_name, insts] : asmp.code) {
         std::vector<Instruction>    out;
         std::map<int64_t, Argument> known;  // offset from r15 -> the value stored there
+        // register -> the register it was copied from, while both still have that value. What a
+        // register was copied from is never itself a copy.
+        std::map<Register, Register> copy_of;
+
+        auto root_of = [&](Register reg) {
+            auto it = copy_of.find(reg);
+            return it == copy_of.end() ? reg : it->second;
+        };
+        auto same_register_value = [&](Register a, Register b) { return root_of(a) == root_of(b); };
 
         auto forget_writes = [&](RegSet written) {
+            // a register that is about to be overwritten but has a copy: the copy takes over
+            for (std::size_t r = 0; r < std::to_underlying(Register::AL); r++) {
+                Register overwritten = static_cast<Register>(r);
+                if (!(written & reg_bit(overwritten))) continue;
+
+                std::optional<Register> heir;
+                for (const auto& [copy, original] : copy_of)
+                    if (original == overwritten && !(written & reg_bit(copy))) {
+                        heir = copy;
+                        break;
+                    }
+                if (!heir) continue;
+
+                for (auto& [offset, value] : known)
+                    if (value.type == Argument::Type::REGISTER && value.reg_value == overwritten)
+                        value = Argument(*heir);
+                for (auto& [copy, original] : copy_of)
+                    if (original == overwritten && copy != *heir) original = *heir;
+                copy_of.erase(*heir);
+            }
+
             std::erase_if(known, [&](const auto& entry) {
                 return entry.second.type == Argument::Type::REGISTER &&
                        (written & reg_bit(entry.second.reg_value));
+            });
+            std::erase_if(copy_of, [&](const auto& entry) {
+                return (written & reg_bit(entry.first)) || (written & reg_bit(entry.second));
             });
         };
 
@@ -153,7 +194,12 @@ void Compiler::forward_data_stack_memory() {
                 if (is_stack_slot(dst) && !src.read_pointer &&
                     (src.type == Argument::Type::INTEGER || is_full_register(src))) {
                     auto entry = known.find(dst.add_amount);
-                    if (entry != known.end() && same_value(entry->second, src)) continue;
+                    if (entry != known.end() &&
+                        (same_value(entry->second, src) ||
+                         (entry->second.type == Argument::Type::REGISTER &&
+                          src.type == Argument::Type::REGISTER &&
+                          same_register_value(entry->second.reg_value, src.reg_value))))
+                        continue;
                     known.insert_or_assign(dst.add_amount, src);
                     out.push_back(std::move(inst));
                     continue;
@@ -171,6 +217,8 @@ void Compiler::forward_data_stack_memory() {
                             continue;  // the register already has it
                         forget_writes(reg_bit(into));
                         known.insert_or_assign(offset, value);
+                        if (value.type == Argument::Type::REGISTER)
+                            copy_of[into] = root_of(value.reg_value);
                         out.push_back(asmp.inst_mov(Argument(into), std::move(value)));
                     } else {
                         forget_writes(reg_bit(into));
@@ -193,10 +241,18 @@ void Compiler::forward_data_stack_memory() {
             }
 
             RegisterEffects fx = register_effects(inst);
-            if (fx.barrier)
+            if (fx.barrier) {
                 known.clear();
-            else
+                copy_of.clear();
+            } else {
                 forget_writes(fx.writes);
+                // mov rbx, rax: rbx has what rax has, until either is written
+                if (inst.type == Instruction::Type::MOV && is_full_register(inst.arguments.at(0)) &&
+                    is_full_register(inst.arguments.at(1)) &&
+                    inst.arguments.at(0).reg_value != inst.arguments.at(1).reg_value)
+                    copy_of[inst.arguments.at(0).reg_value] =
+                        root_of(inst.arguments.at(1).reg_value);
+            }
             out.push_back(std::move(inst));
         }
         insts = std::move(out);

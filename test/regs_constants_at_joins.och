@@ -1,0 +1,16 @@
+# A name is a constant on both sides of a join, but a different one: the constant must be in the
+# register when the paths meet.
+fun main()
+  0 as(i)
+  0 as(total)
+  loop:
+    i 2 / swp pop cjmp(odd)
+    10 as(v)
+    jmp(join)
+    odd:
+    20 as(v)
+    join:
+    total v + as(total)
+    i 1 + as(i)
+    i 10 < cjmp(loop)
+  total dump
