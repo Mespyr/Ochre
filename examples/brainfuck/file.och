@@ -1,0 +1,39 @@
+import "util.och"
+
+struct File
+  Int fd
+
+const O_RDONLY 0
+const AT_FDCWD -100
+const SYS_openat 257
+
+fun File.open(^Char) [^File] as(name)
+  0 O_RDONLY name AT_FDCWD SYS_openat call4 
+  as(fd) fd 0 < cjmp(fail)
+  new(File) as(file)
+  fd file @File.fd file
+  return pop
+  fail: 0 cast(^File)
+
+const SYS_close 3
+
+fun File.close(^File)
+  dup &File.fd SYS_close call1 pop
+  delete
+ 
+const SYS_fstat 5
+const SYS_read 0
+
+fun File.read(^File) [^String] as(file)
+  new(local Char:144) as(stat)
+  # get file size
+  stat file &File.fd SYS_fstat call2 pop
+  # get to size offset
+  stat cast(Int) 48 + cast(^Int) &Int as(size)
+  size alloc cast(Int) as(buf)
+  0 as(total_read)
+  loop:
+    size total_read - buf total_read + file &File.fd SYS_read call3
+	total_read + as(total_read)
+	total_read size != cjmp(loop)
+  size buf cast(^Char) String.new

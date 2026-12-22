@@ -12,6 +12,10 @@ fun Tape.new(Int) [^Tape]
   size tape @Tape.size
   tape
 
+fun Tape.close(^Tape)
+  dup &Tape.feed delete
+  delete
+
 fun Tape.cell(^Tape) [^Int] as(tape)
   tape &Tape.feed_ptr 8 * tape &Tape.feed inc_ptr
 
@@ -25,8 +29,9 @@ fun Tape.minus(^Tape)
   Tape.cell as(cell)
   cell &Int 1 - 256 modulo cell @Int
 
-fun Tape.shift_by(Int ^Tape) as(by tape)
-  by tape &Tape.feed_ptr + tape &Tape.size modulo tape @Tape.feed_ptr
+fun Tape.shift_by(Int ^Tape) as(tape)
+  tape &Tape.feed_ptr +
+  tape &Tape.size modulo tape @Tape.feed_ptr
 
 fun Tape.print(^Tape)
   new(local Char) as(c)

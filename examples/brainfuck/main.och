@@ -1,4 +1,5 @@
 import "tape.och"
+import "file.och"
 import "util.och"
 
 fun find_matching_start_bracket(^String Int) [Int]
@@ -29,7 +30,7 @@ fun find_matching_end_bracket(^String Int) [Int]
     pop depth -1 != cjmp(loop)
   idx
 
-fun run_program(^Tape ^String) [^Tape ^String]
+fun run_program(^Tape ^String)
   0 as(tape program idx)
 
   loop:
@@ -61,10 +62,29 @@ fun run_program(^Tape ^String) [^Tape ^String]
     next:
       pop idx 1 + as(idx)
       idx program &String.size < cjmp(loop)
-  tape program
 
 fun main()
-  30000 Tape.new
-  "++++[>+++++<-]>[<+++++>-]+<+[>[>+>+<<-]++>>[<<+>>-]>>>[-]++>[-]+>>>+[[-]++++++>>>]<<<[[<++++++++<++>>-]+<.<[>----<-]<]<<[>>>>>[>>>[-]+++++++++<[>-<-]+++++++++>[-[<->-]+[<<<]]<[>+<-]>]<<-]<<-]"
+  argv as(argc args)
+  argc 2 >= cjmp(open_file)
+    "No file passed!\n" 1 1 call3 pop
+	return
 
-  String.new run_program delete delete
+  open_file:
+  args cast(Int) 8 + cast(^^Char)
+  &^Char File.open as(file)
+
+  file 0 cast(^File) != cjmp(read_file)
+    "Couldn't open file!\n" 1 1 call3 pop
+    return
+
+  read_file:
+  file File.read as(code)
+  30000 Tape.new as(tape)
+
+  tape code run_program
+
+  # cleanup
+  code &String.data delete
+  code delete
+  tape Tape.close
+  file File.close
