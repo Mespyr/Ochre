@@ -347,7 +347,12 @@ void TypeChecker::check_op() {
         }
     } break;
 
-    case Op::Type::RETURN: check_function_return_stack(); break;
+    case Op::Type::RETURN: {
+		check_function_return_stack();
+		// since unconditional returns don't execute further into the function
+		// we can clear the stack
+		type_stack.clear();
+	} break;
     case Op::Type::CRETURN: {
         if (type_stack.size() < 1) {
             print_not_enough_arguments_error(op.loc, 1, 0, Op::symbols_map.at(Op::Type::CRETURN),

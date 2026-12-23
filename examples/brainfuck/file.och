@@ -10,7 +10,7 @@ const SYS_openat 257
 fun File.open(^Char) [^File] as(name)
   0 O_RDONLY name AT_FDCWD SYS_openat call4 as(fd)
   fd 0 >= cjmp(make_file_struct)
-    0 cast(^File) return pop
+    0 cast(^File) return
   make_file_struct:
   new(File) as(file)
   fd file @File.fd file

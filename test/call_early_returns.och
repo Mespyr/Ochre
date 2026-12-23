@@ -32,9 +32,9 @@ fun search(Int) [Int Int Int] as(target)
 fun sign(Int) [Int] as(n)
   n 0 = cjmp(zero)
   n 0 > cjmp(positive)
-  -1 return pop
+  -1 return
   positive:
-  1 return pop
+  1 return
   zero:
   0
 

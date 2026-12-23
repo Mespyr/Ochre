@@ -39,6 +39,7 @@
 - When an instruction is about to overwrite a register that a pending stack value reads, move the value to a free register (found with a liveness pass over the function) instead of writing it to memory. `r11` is now used as a free register, and `r15` and `rsp` are never handed out.
 - Teach the store/load forwarding that a register copy holds the same value, so that what it knew about a register carries over to its copy.
 - Remove register writes that nothing reads, as a last pass.
+- Make `return` keyword clear stack after checking types in typechecker. Prevents need for popping values off the stack after using a "funcion-ending" keyword. Since `creturn` doesn't always exit, it keeps the values on the stack in the type-checker.
 
 ### v0.2.1 Release Notes (2026-10-13)
 - Optimize chained 'mov' instructions to reduce them down to a single instruction.
