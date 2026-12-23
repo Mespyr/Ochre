@@ -11,7 +11,7 @@ fun fizzbuzz(Int)
   else: dump
 
 fun main()
-  1 loop:
-    dup fizzbuzz
-    1 + dup 100 <= cjmp(loop)
+  0 loop:
+    1 + dup fizzbuzz
+    dup 100 <= cjmp(loop)
   pop

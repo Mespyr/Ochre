@@ -8,12 +8,12 @@ const AT_FDCWD -100
 const SYS_openat 257
 
 fun File.open(^Char) [^File] as(name)
-  0 O_RDONLY name AT_FDCWD SYS_openat call4 
-  as(fd) fd 0 < cjmp(fail)
+  0 O_RDONLY name AT_FDCWD SYS_openat call4 as(fd)
+  fd 0 >= cjmp(make_file_struct)
+    0 cast(^File) return pop
+  make_file_struct:
   new(File) as(file)
   fd file @File.fd file
-  return pop
-  fail: 0 cast(^File)
 
 const SYS_close 3
 
@@ -26,13 +26,10 @@ const SYS_read 0
 
 fun File.read(^File) [^String] as(file)
   new(local Char:144) as(stat)
-  # get file size
-  stat file &File.fd SYS_fstat call2 pop
-  # get to size offset
-  stat cast(Int) 48 + cast(^Int) &Int as(size)
-  size alloc cast(Int) as(buf)
-  0 as(total_read)
-  loop:
+  stat file &File.fd SYS_fstat call2 pop # fstat on file descriptor
+  stat cast(Int) 48 + cast(^Int) &Int as(size) # get to size offset
+  size alloc cast(Int) as(buf) # allocate buffer to read file
+  0 as(total_read) loop:
     size total_read - buf total_read + file &File.fd SYS_read call3
 	total_read + as(total_read)
 	total_read size != cjmp(loop)
