@@ -3,9 +3,11 @@ fun print(Int ^Char) 1 1 call3 pop
 struct String
   Int size ^Char data
 
-fun String.print(^String) [^String] as(s)
+fun String.print(^String) as(s)
   s &String.size s &String.data print
-  s
+
+fun String.free(^String)
+  dup &String.data delete delete
 
 fun read() [^String]
   new(Char:256) as(buffer)
@@ -17,9 +19,8 @@ fun read() [^String]
 
 fun main()
   "Type something: " print
-  read
+  read as(s)
   "You typed: " print
-  String.print as(s)
-  s &String.data delete
-  s delete
+  s String.print 
+  s String.free
   "\n" print
