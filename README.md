@@ -217,19 +217,12 @@ and the code after `stay:` keeps the stack as it was, so the path that does not 
 
 For example, `fibonacci` (`dup 2 < creturn  dup 1 - fibonacci  swp 2 - fibonacci +`) gets its argument in `rdi`, and its two recursive calls load `rdi` and use the result in `rax`:
 ```
+mov rax, rdi          ; n, a copy for the result and for after the test
 cmp rdi, 2
-mov rcx, 0
-mov rdx, 1
-cmovl rcx, rdx
-mov r11, rdi          ; a second copy of n, for after the call
-test rcx, rcx
-jz stay
-mov rax, r11          ; n is the result
-jmp return
-stay:
-mov rbx, r11
+jl return             ; n is the result: it is in rax already
+mov rbx, rax
 sub rbx, 1
-mov [r15-8], r11      ; n has to be kept across the call, so it goes to memory
+mov [r15-8], rax      ; n has to be kept across the call, so it goes to memory
 mov rdi, rbx          ; the argument
 lea r15, [r15-8]
 call fibonacci
@@ -246,6 +239,16 @@ return:
 ret
 ```
 The version before had 12 loads and stores in this function, and this one has 6.
+
+### Branches on comparisons
+A comparison word makes a 0 or a 1 and pushes it, and a `cjmp` pops it again, tests it and jumps if it is not 0. When the next op after a comparison is a `cjmp` or a `creturn`, the flags that the `cmp` has just set already say what the jump needs to know, and the 0 or 1 is never made:
+
+```
+a b < cjmp(label)        cmp rax, rbx
+                    →    jl label
+```
+
+Each `not` in between turns the condition around (`jl` becomes `jge`), and `x not cjmp(label)`, which has no comparison, is a `test` and a jump on zero. A `creturn` on a comparison jumps out on the condition in the same way, and the values it returns are put in their registers only on the way out. Nothing may change the flags between the `cmp` and the jump: the spills in between are movs and a `lea` (the stack pointer changes are folded into a `lea` for that reason), which leave them alone. One more rewrite takes the `jge stay / jmp return / stay:` that a conditional return that has nothing to place leaves, and makes it `jl return`.
 
 ### Names in registers
 `as` names (`as(x)`) are kept in registers too. A function gives its most used names a register of their own for its whole body: `rbp`, `r12`, `r13` and `r14`, which nothing else in the generated code writes. A use counts for 8 times as much for every loop it is in (a loop is a jump back to a label), so the names that the inner loops use come first. A name is only worth a register if its uses add up to at least 5, because saving and restoring it costs two `mov`s. The other names stay in slots of the stack frame.

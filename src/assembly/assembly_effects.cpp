@@ -103,11 +103,14 @@ RegisterEffects register_effects(const Instruction& inst) {
 
     // the value that is tested has been popped into rax. What it returns is on the data stack as
     // far as the instructions before it can tell, and only the taken path reads it
-    case Type::RETURN_IF: fx.reads |= reg_bit(Register::RAX); break;
+    case Type::RETURN_IF:
+        if (!inst.condition) fx.reads |= reg_bit(Register::RAX);  // otherwise it is the flags
+        break;
 
     case Type::LABEL:
     case Type::JZ:
     case Type::JNZ:
+    case Type::JCC:
     case Type::JMP:
     case Type::CALL:
     case Type::SYSCALL:

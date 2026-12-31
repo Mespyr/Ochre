@@ -47,7 +47,13 @@ void Compiler::generate_asm() {
             for (std::size_t k = current_convention.n_args; k-- > 0;)
                 asmp.new_inst(asmp.inst_data_push(Argument(ARGUMENT_REGISTERS[k])));
 
-        for (const Op& op : function.ops) gen_op_asm(op, function.addr);
+        for (std::size_t i = 0; i < function.ops.size(); i++) {
+            if (std::size_t fused = gen_fused_branch(function.ops, i, function.addr)) {
+                i += fused - 1;
+                continue;
+            }
+            gen_op_asm(function.ops[i], function.addr);
+        }
 
         // what is left on the stack at the end of the function is what it returns
         const std::string return_label = "addr_" + std::to_string(function.addr) + "_return";

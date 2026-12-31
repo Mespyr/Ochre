@@ -110,6 +110,12 @@ Instruction AssemblyProgram::inst_jz(std::string label_name) {
     return inst_name_arg_backend(Instruction::Type::JZ, std::move(label_name));
 }
 
+Instruction AssemblyProgram::inst_jcc(Condition condition, std::string label_name) {
+    Instruction jump = inst_name_arg_backend(Instruction::Type::JCC, std::move(label_name));
+    jump.condition = condition;
+    return jump;
+}
+
 Instruction AssemblyProgram::inst_jnz(std::string label_name) {
     return inst_name_arg_backend(Instruction::Type::JNZ, std::move(label_name));
 }

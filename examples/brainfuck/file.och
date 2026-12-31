@@ -1,12 +1,20 @@
 import "util.och"
 
+# wrapper for a file descriptor
 struct File
   Int fd
 
-const O_RDONLY 0
-const AT_FDCWD -100
+# syscalls used
+const SYS_read 0
+const SYS_close 3
+const SYS_fstat 5
 const SYS_openat 257
 
+const O_RDONLY 0
+const AT_FDCWD -100
+
+# returns a File struct with a file descriptor
+# if it fails to open the file, retuns a Null File (0)
 fun File.open(^Char) [^File] as(name)
   0 O_RDONLY name AT_FDCWD SYS_openat call4 as(fd)
   fd 0 >= cjmp(make_file_struct)
@@ -15,22 +23,23 @@ fun File.open(^Char) [^File] as(name)
   new(File) as(file)
   fd file @File.fd file
 
-const SYS_close 3
-
-fun File.close(^File)
-  dup &File.fd SYS_close call1 pop
-  delete
- 
-const SYS_fstat 5
-const SYS_read 0
-
-fun File.read(^File) [^String] as(file)
+# read the entire file contents:
+# fstat file for size, then allocate buffer that size
+# then read the file until the total read is equal to
+# the file size
+fun File.read(^File) [^String]
+  &File.fd as(fd)
   new(local Char:144) as(stat)
-  stat file &File.fd SYS_fstat call2 pop # fstat on file descriptor
+  stat fd SYS_fstat call2 pop # fstat on file descriptor
   stat cast(Int) 48 + cast(^Int) &Int as(size) # get to size offset
   size alloc cast(Int) as(buf) # allocate buffer to read file
   0 as(total_read) loop:
-    size total_read - buf total_read + file &File.fd SYS_read call3
+    size total_read - buf total_read + fd SYS_read call3
 	total_read + as(total_read)
 	total_read size != cjmp(loop)
   size buf cast(^Char) String.new
+
+# closes the file descriptor and deletes the struct
+fun File.close(^File)
+  dup &File.fd SYS_close call1 pop
+  delete

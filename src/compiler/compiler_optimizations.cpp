@@ -62,6 +62,7 @@ void Compiler::remove_dead_register_writes() {
             case Instruction::Type::LABEL: live |= always_live; continue;
             // the next instruction may or may not run
             case Instruction::Type::JZ:
+            case Instruction::Type::JCC:
             case Instruction::Type::JNZ: live |= registers_read_by(inst) | always_live; continue;
             // control leaves: only what the target (or the callee) reads is live
             case Instruction::Type::JMP:
@@ -193,20 +194,51 @@ void Compiler::propagate_register_copies() {
     }
 }
 
-// `jmp label` right before `label:` is a fall through. They come from leaving a function at its
-// end, since the code that places the returned values ends with a jump to the return label.
+// Two things that leave a jump that is not needed. They come from leaving a function: the
+// code that puts the returned values in their registers ends with a jump to the return label.
+//
+//   jmp label                       a jump to the next label is a fall through
+//   label:
+//
+//   jge stay                        a jump over a jump is a jump the other way
+//   jmp return              =>      jl return
+//   stay:                           stay:
 void Compiler::remove_jumps_to_next_label() {
     for (auto& [func_name, insts] : asmp.code) {
         std::vector<Instruction> kept;
         for (std::size_t i = 0; i < insts.size(); i++) {
-            const bool jumps_to_next = insts[i].type == Instruction::Type::JMP &&
+            Instruction& inst = insts[i];
+
+            const bool jumps_to_next = inst.type == Instruction::Type::JMP &&
                                        i + 1 < insts.size() &&
                                        insts[i + 1].type == Instruction::Type::LABEL &&
-                                       insts[i + 1].arg_name == insts[i].arg_name;
-            if (jumps_to_next)
+                                       insts[i + 1].arg_name == inst.arg_name;
+            if (jumps_to_next) {
                 number_of_changes++;
-            else
-                kept.push_back(std::move(insts[i]));
+                continue;
+            }
+
+            const bool jumps_over_a_jump =
+                (inst.type == Instruction::Type::JCC || inst.type == Instruction::Type::JZ ||
+                 inst.type == Instruction::Type::JNZ) &&
+                i + 2 < insts.size() && insts[i + 1].type == Instruction::Type::JMP &&
+                insts[i + 2].type == Instruction::Type::LABEL &&
+                insts[i + 2].arg_name == inst.arg_name;
+            if (jumps_over_a_jump) {
+                Instruction jump = inst;
+                jump.arg_name = insts[i + 1].arg_name;
+                jump.barrier_reads = insts[i + 1].barrier_reads;
+                switch (inst.type) {
+                case Instruction::Type::JCC: jump.condition = inverse(*inst.condition); break;
+                case Instruction::Type::JZ: jump.type = Instruction::Type::JNZ; break;
+                default: jump.type = Instruction::Type::JZ; break;
+                }
+                kept.push_back(std::move(jump));
+                i++;  // the jmp is gone, the label stays
+                number_of_changes++;
+                continue;
+            }
+            kept.push_back(std::move(inst));
         }
         insts = std::move(kept);
     }

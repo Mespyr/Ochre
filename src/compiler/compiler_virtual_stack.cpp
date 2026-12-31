@@ -419,11 +419,15 @@ class DataStackSimulator {
     // rax is not 0: leave. The test and the jump come first, and the values are only put in their
     // registers on the way out. The code that follows keeps the stack as it was.
     void handle_return_if(const Instruction& inst) {
-        write_pending_constants(reg_bit(Register::RAX));
-        out.push_back(asmp.inst_test(Argument(Register::RAX), Argument(Register::RAX)));
-
         const std::string stay = inst.arg_name + "_stay" + std::to_string(skip_labels++);
-        out.push_back(asmp.inst_jz(stay));
+        if (inst.condition) {
+            // a cmp has set the flags, and nothing between it and this jump changes them
+            out.push_back(asmp.inst_jcc(inverse(*inst.condition), stay));
+        } else {
+            write_pending_constants(reg_bit(Register::RAX));
+            out.push_back(asmp.inst_test(Argument(Register::RAX), Argument(Register::RAX)));
+            out.push_back(asmp.inst_jz(stay));
+        }
         emit_returned_values();
         out.push_back(jump_out(inst.arg_name));
         out.push_back(asmp.inst_label(stay));

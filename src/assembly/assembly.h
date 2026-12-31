@@ -88,6 +88,21 @@ class Argument {
     [[nodiscard]] std::string to_string() const;
 };
 
+// what a cmp can be asked about, with the signed meaning that the comparison words have
+enum class Condition { EQ, NE, LT, GT, LE, GE };
+
+inline Condition inverse(Condition condition) {
+    switch (condition) {
+    case Condition::EQ: return Condition::NE;
+    case Condition::NE: return Condition::EQ;
+    case Condition::LT: return Condition::GE;
+    case Condition::GT: return Condition::LE;
+    case Condition::LE: return Condition::GT;
+    case Condition::GE: return Condition::LT;
+    }
+    std::unreachable();
+}
+
 class Instruction {
   public:
     enum class Type {
@@ -121,6 +136,7 @@ class Instruction {
         LABEL,  // not an instruction, but an indicator to place a label
         JZ,
         JNZ,
+        JCC,  // jumps if the condition holds (signed)
         JMP,
 
         CALL,
@@ -131,7 +147,7 @@ class Instruction {
         // where the values that are returned are (see compiler_virtual_stack.cpp). They never
         // get as far as the assembly file.
         RETURN_VALUES,  // leaves the function by jumping to the label in arg_name
-        RETURN_IF       // the same if rax isn't 0. The condition has been popped into rax
+        RETURN_IF       // the same if rax isn't 0 (it has been popped), or if `condition` holds
     };
 
     explicit Instruction(Type t) : type(t) {}
@@ -141,6 +157,9 @@ class Instruction {
     Type                  type;
     std::vector<Argument> arguments;
     std::string           arg_name;  // used by LABEL, JZ, JNZ, JMP, CALL, RETURN_VALUES, RETURN_IF
+
+    // for JCC, and RETURN_IF when it follows a cmp: the condition that makes it jump (or return)
+    std::optional<Condition> condition;
 
     // The registers that a CALL, RET or JMP out of a function reads, when that is known exactly:
     // the arguments of the function that is called, or the values that the function returns.
@@ -214,6 +233,7 @@ class AssemblyProgram {
 
     Instruction inst_label(std::string label_name);
     Instruction inst_jz(std::string label_name);
+    Instruction inst_jcc(Condition condition, std::string label_name);
     Instruction inst_jnz(std::string label_name);
     Instruction inst_jmp(std::string label_name);
 

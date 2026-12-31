@@ -33,6 +33,8 @@ class Compiler {
 
   private:
     void gen_op_asm(const Op& op, int func_addr);
+    // a comparison or not that is followed by a cjmp or creturn: one cmp and one jump
+    std::size_t gen_fused_branch(const std::vector<Op>& ops, std::size_t i, int func_addr);
 
     // 'as' names that live in a register (compiler_registers.cpp)
     [[nodiscard]] std::map<std::string, Register> choose_name_homes(const Function& function) const;

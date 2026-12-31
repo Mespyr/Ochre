@@ -1,4 +1,6 @@
+#include <array>
 #include <cstdint>
+#include <utility>
 
 #include "assembly.h"
 
@@ -54,6 +56,10 @@ std::string Instruction::to_string() const {
     case Instruction::Type::LABEL: return arg_name + ":"; break;
     case Instruction::Type::JZ: return "jz " + arg_name; break;
     case Instruction::Type::JNZ: return "jnz " + arg_name; break;
+    case Instruction::Type::JCC: {
+        static constexpr std::array<const char*, 6> NAMES = {"je", "jne", "jl", "jg", "jle", "jge"};
+        return std::string(NAMES.at(std::to_underlying(*condition))) + " " + arg_name;
+    }
     case Instruction::Type::RETURN_VALUES: return "return_values " + arg_name; break;  // abstract
     case Instruction::Type::RETURN_IF: return "return_if " + arg_name; break;          // abstract
     case Instruction::Type::JMP: return "jmp " + arg_name; break;

@@ -1,0 +1,577 @@
+# A comparison followed by cjmp or creturn is one cmp and one conditional jump, and every 'not' in
+# between turns the condition around. All six comparisons, with no, one and two nots, as the
+# condition of a cjmp and of a creturn that returns nothing, one, two and five values. The
+# numbers include negative ones, since the comparisons are signed.
+
+fun mask(Int Int) [Int] as(a b)
+  0 as(m)
+  a b = cjmp(yes0)
+  jmp(done0)
+  yes0:
+  m 1 + as(m)
+  done0:
+  a b = not cjmp(yes1)
+  jmp(done1)
+  yes1:
+  m 2 + as(m)
+  done1:
+  a b = not not cjmp(yes2)
+  jmp(done2)
+  yes2:
+  m 4 + as(m)
+  done2:
+  a b != cjmp(yes3)
+  jmp(done3)
+  yes3:
+  m 8 + as(m)
+  done3:
+  a b != not cjmp(yes4)
+  jmp(done4)
+  yes4:
+  m 16 + as(m)
+  done4:
+  a b != not not cjmp(yes5)
+  jmp(done5)
+  yes5:
+  m 32 + as(m)
+  done5:
+  a b < cjmp(yes6)
+  jmp(done6)
+  yes6:
+  m 64 + as(m)
+  done6:
+  a b < not cjmp(yes7)
+  jmp(done7)
+  yes7:
+  m 128 + as(m)
+  done7:
+  a b < not not cjmp(yes8)
+  jmp(done8)
+  yes8:
+  m 256 + as(m)
+  done8:
+  a b > cjmp(yes9)
+  jmp(done9)
+  yes9:
+  m 512 + as(m)
+  done9:
+  a b > not cjmp(yes10)
+  jmp(done10)
+  yes10:
+  m 1024 + as(m)
+  done10:
+  a b > not not cjmp(yes11)
+  jmp(done11)
+  yes11:
+  m 2048 + as(m)
+  done11:
+  a b <= cjmp(yes12)
+  jmp(done12)
+  yes12:
+  m 4096 + as(m)
+  done12:
+  a b <= not cjmp(yes13)
+  jmp(done13)
+  yes13:
+  m 8192 + as(m)
+  done13:
+  a b <= not not cjmp(yes14)
+  jmp(done14)
+  yes14:
+  m 16384 + as(m)
+  done14:
+  a b >= cjmp(yes15)
+  jmp(done15)
+  yes15:
+  m 32768 + as(m)
+  done15:
+  a b >= not cjmp(yes16)
+  jmp(done16)
+  yes16:
+  m 65536 + as(m)
+  done16:
+  a b >= not not cjmp(yes17)
+  jmp(done17)
+  yes17:
+  m 131072 + as(m)
+  done17:
+  m
+
+fun zero_tests(Int) [Int] as(x)
+  0 as(m)
+  x not cjmp(z1)
+  jmp(zd1)
+  z1:
+  m 1 + as(m)
+  zd1:
+  x not not cjmp(z2)
+  jmp(zd2)
+  z2:
+  m 2 + as(m)
+  zd2:
+  x not not not cjmp(z3)
+  jmp(zd3)
+  z3:
+  m 4 + as(m)
+  zd3:
+  m
+
+fun ret0_eq_0(Int Int) as(a b)
+  a b = creturn
+  a dump
+
+fun ret0_eq_1(Int Int) as(a b)
+  a b = not creturn
+  a dump
+
+fun ret0_ne_0(Int Int) as(a b)
+  a b != creturn
+  a dump
+
+fun ret0_ne_1(Int Int) as(a b)
+  a b != not creturn
+  a dump
+
+fun ret0_lt_0(Int Int) as(a b)
+  a b < creturn
+  a dump
+
+fun ret0_lt_1(Int Int) as(a b)
+  a b < not creturn
+  a dump
+
+fun ret0_gt_0(Int Int) as(a b)
+  a b > creturn
+  a dump
+
+fun ret0_gt_1(Int Int) as(a b)
+  a b > not creturn
+  a dump
+
+fun ret0_le_0(Int Int) as(a b)
+  a b <= creturn
+  a dump
+
+fun ret0_le_1(Int Int) as(a b)
+  a b <= not creturn
+  a dump
+
+fun ret0_ge_0(Int Int) as(a b)
+  a b >= creturn
+  a dump
+
+fun ret0_ge_1(Int Int) as(a b)
+  a b >= not creturn
+  a dump
+
+fun ret1_eq_0(Int Int) [Int] as(a b)
+  100 a b = creturn pop 200
+
+fun ret1_eq_1(Int Int) [Int] as(a b)
+  100 a b = not creturn pop 200
+
+fun ret1_eq_2(Int Int) [Int] as(a b)
+  100 a b = not not creturn pop 200
+
+fun ret1_ne_0(Int Int) [Int] as(a b)
+  100 a b != creturn pop 200
+
+fun ret1_ne_1(Int Int) [Int] as(a b)
+  100 a b != not creturn pop 200
+
+fun ret1_ne_2(Int Int) [Int] as(a b)
+  100 a b != not not creturn pop 200
+
+fun ret1_lt_0(Int Int) [Int] as(a b)
+  100 a b < creturn pop 200
+
+fun ret1_lt_1(Int Int) [Int] as(a b)
+  100 a b < not creturn pop 200
+
+fun ret1_lt_2(Int Int) [Int] as(a b)
+  100 a b < not not creturn pop 200
+
+fun ret1_gt_0(Int Int) [Int] as(a b)
+  100 a b > creturn pop 200
+
+fun ret1_gt_1(Int Int) [Int] as(a b)
+  100 a b > not creturn pop 200
+
+fun ret1_gt_2(Int Int) [Int] as(a b)
+  100 a b > not not creturn pop 200
+
+fun ret1_le_0(Int Int) [Int] as(a b)
+  100 a b <= creturn pop 200
+
+fun ret1_le_1(Int Int) [Int] as(a b)
+  100 a b <= not creturn pop 200
+
+fun ret1_le_2(Int Int) [Int] as(a b)
+  100 a b <= not not creturn pop 200
+
+fun ret1_ge_0(Int Int) [Int] as(a b)
+  100 a b >= creturn pop 200
+
+fun ret1_ge_1(Int Int) [Int] as(a b)
+  100 a b >= not creturn pop 200
+
+fun ret1_ge_2(Int Int) [Int] as(a b)
+  100 a b >= not not creturn pop 200
+
+fun ret2_eq_0(Int Int) [Int Int] as(a b)
+  100 101 a b = creturn pop pop 200 201
+
+fun ret2_eq_1(Int Int) [Int Int] as(a b)
+  100 101 a b = not creturn pop pop 200 201
+
+fun ret2_ne_0(Int Int) [Int Int] as(a b)
+  100 101 a b != creturn pop pop 200 201
+
+fun ret2_ne_1(Int Int) [Int Int] as(a b)
+  100 101 a b != not creturn pop pop 200 201
+
+fun ret2_lt_0(Int Int) [Int Int] as(a b)
+  100 101 a b < creturn pop pop 200 201
+
+fun ret2_lt_1(Int Int) [Int Int] as(a b)
+  100 101 a b < not creturn pop pop 200 201
+
+fun ret2_gt_0(Int Int) [Int Int] as(a b)
+  100 101 a b > creturn pop pop 200 201
+
+fun ret2_gt_1(Int Int) [Int Int] as(a b)
+  100 101 a b > not creturn pop pop 200 201
+
+fun ret2_le_0(Int Int) [Int Int] as(a b)
+  100 101 a b <= creturn pop pop 200 201
+
+fun ret2_le_1(Int Int) [Int Int] as(a b)
+  100 101 a b <= not creturn pop pop 200 201
+
+fun ret2_ge_0(Int Int) [Int Int] as(a b)
+  100 101 a b >= creturn pop pop 200 201
+
+fun ret2_ge_1(Int Int) [Int Int] as(a b)
+  100 101 a b >= not creturn pop pop 200 201
+
+fun ret5_eq_0(Int Int) [Int Int Int Int Int] as(a b)
+  100 101 102 103 104 a b = creturn pop pop pop pop pop 200 201 202 203 204
+
+fun ret5_ne_0(Int Int) [Int Int Int Int Int] as(a b)
+  100 101 102 103 104 a b != creturn pop pop pop pop pop 200 201 202 203 204
+
+fun ret5_lt_0(Int Int) [Int Int Int Int Int] as(a b)
+  100 101 102 103 104 a b < creturn pop pop pop pop pop 200 201 202 203 204
+
+fun ret5_gt_0(Int Int) [Int Int Int Int Int] as(a b)
+  100 101 102 103 104 a b > creturn pop pop pop pop pop 200 201 202 203 204
+
+fun ret5_le_0(Int Int) [Int Int Int Int Int] as(a b)
+  100 101 102 103 104 a b <= creturn pop pop pop pop pop 200 201 202 203 204
+
+fun ret5_ge_0(Int Int) [Int Int Int Int Int] as(a b)
+  100 101 102 103 104 a b >= creturn pop pop pop pop pop 200 201 202 203 204
+
+fun main()
+  1 2 mask dump
+  2 1 mask dump
+  3 3 mask dump
+  -1 1 mask dump
+  1 -1 mask dump
+  -5 -5 mask dump
+  5 -9223372036854775807 mask dump
+  -9223372036854775807 5 mask dump
+  0 0 mask dump
+  -9223372036854775807 -9223372036854775807 mask dump
+  -2 -1 mask dump
+  0 zero_tests dump
+  5 zero_tests dump
+  -3 zero_tests dump
+  1 2 ret0_eq_0
+  2 1 ret0_eq_0
+  3 3 ret0_eq_0
+  -1 1 ret0_eq_0
+  1 -1 ret0_eq_0
+  -5 -5 ret0_eq_0
+  1 2 ret0_eq_1
+  2 1 ret0_eq_1
+  3 3 ret0_eq_1
+  -1 1 ret0_eq_1
+  1 -1 ret0_eq_1
+  -5 -5 ret0_eq_1
+  1 2 ret0_ne_0
+  2 1 ret0_ne_0
+  3 3 ret0_ne_0
+  -1 1 ret0_ne_0
+  1 -1 ret0_ne_0
+  -5 -5 ret0_ne_0
+  1 2 ret0_ne_1
+  2 1 ret0_ne_1
+  3 3 ret0_ne_1
+  -1 1 ret0_ne_1
+  1 -1 ret0_ne_1
+  -5 -5 ret0_ne_1
+  1 2 ret0_lt_0
+  2 1 ret0_lt_0
+  3 3 ret0_lt_0
+  -1 1 ret0_lt_0
+  1 -1 ret0_lt_0
+  -5 -5 ret0_lt_0
+  1 2 ret0_lt_1
+  2 1 ret0_lt_1
+  3 3 ret0_lt_1
+  -1 1 ret0_lt_1
+  1 -1 ret0_lt_1
+  -5 -5 ret0_lt_1
+  1 2 ret0_gt_0
+  2 1 ret0_gt_0
+  3 3 ret0_gt_0
+  -1 1 ret0_gt_0
+  1 -1 ret0_gt_0
+  -5 -5 ret0_gt_0
+  1 2 ret0_gt_1
+  2 1 ret0_gt_1
+  3 3 ret0_gt_1
+  -1 1 ret0_gt_1
+  1 -1 ret0_gt_1
+  -5 -5 ret0_gt_1
+  1 2 ret0_le_0
+  2 1 ret0_le_0
+  3 3 ret0_le_0
+  -1 1 ret0_le_0
+  1 -1 ret0_le_0
+  -5 -5 ret0_le_0
+  1 2 ret0_le_1
+  2 1 ret0_le_1
+  3 3 ret0_le_1
+  -1 1 ret0_le_1
+  1 -1 ret0_le_1
+  -5 -5 ret0_le_1
+  1 2 ret0_ge_0
+  2 1 ret0_ge_0
+  3 3 ret0_ge_0
+  -1 1 ret0_ge_0
+  1 -1 ret0_ge_0
+  -5 -5 ret0_ge_0
+  1 2 ret0_ge_1
+  2 1 ret0_ge_1
+  3 3 ret0_ge_1
+  -1 1 ret0_ge_1
+  1 -1 ret0_ge_1
+  -5 -5 ret0_ge_1
+  1 2 ret1_eq_0 dump
+  2 1 ret1_eq_0 dump
+  3 3 ret1_eq_0 dump
+  -1 1 ret1_eq_0 dump
+  1 -1 ret1_eq_0 dump
+  -5 -5 ret1_eq_0 dump
+  1 2 ret1_eq_1 dump
+  2 1 ret1_eq_1 dump
+  3 3 ret1_eq_1 dump
+  -1 1 ret1_eq_1 dump
+  1 -1 ret1_eq_1 dump
+  -5 -5 ret1_eq_1 dump
+  1 2 ret1_eq_2 dump
+  2 1 ret1_eq_2 dump
+  3 3 ret1_eq_2 dump
+  -1 1 ret1_eq_2 dump
+  1 -1 ret1_eq_2 dump
+  -5 -5 ret1_eq_2 dump
+  1 2 ret1_ne_0 dump
+  2 1 ret1_ne_0 dump
+  3 3 ret1_ne_0 dump
+  -1 1 ret1_ne_0 dump
+  1 -1 ret1_ne_0 dump
+  -5 -5 ret1_ne_0 dump
+  1 2 ret1_ne_1 dump
+  2 1 ret1_ne_1 dump
+  3 3 ret1_ne_1 dump
+  -1 1 ret1_ne_1 dump
+  1 -1 ret1_ne_1 dump
+  -5 -5 ret1_ne_1 dump
+  1 2 ret1_ne_2 dump
+  2 1 ret1_ne_2 dump
+  3 3 ret1_ne_2 dump
+  -1 1 ret1_ne_2 dump
+  1 -1 ret1_ne_2 dump
+  -5 -5 ret1_ne_2 dump
+  1 2 ret1_lt_0 dump
+  2 1 ret1_lt_0 dump
+  3 3 ret1_lt_0 dump
+  -1 1 ret1_lt_0 dump
+  1 -1 ret1_lt_0 dump
+  -5 -5 ret1_lt_0 dump
+  1 2 ret1_lt_1 dump
+  2 1 ret1_lt_1 dump
+  3 3 ret1_lt_1 dump
+  -1 1 ret1_lt_1 dump
+  1 -1 ret1_lt_1 dump
+  -5 -5 ret1_lt_1 dump
+  1 2 ret1_lt_2 dump
+  2 1 ret1_lt_2 dump
+  3 3 ret1_lt_2 dump
+  -1 1 ret1_lt_2 dump
+  1 -1 ret1_lt_2 dump
+  -5 -5 ret1_lt_2 dump
+  1 2 ret1_gt_0 dump
+  2 1 ret1_gt_0 dump
+  3 3 ret1_gt_0 dump
+  -1 1 ret1_gt_0 dump
+  1 -1 ret1_gt_0 dump
+  -5 -5 ret1_gt_0 dump
+  1 2 ret1_gt_1 dump
+  2 1 ret1_gt_1 dump
+  3 3 ret1_gt_1 dump
+  -1 1 ret1_gt_1 dump
+  1 -1 ret1_gt_1 dump
+  -5 -5 ret1_gt_1 dump
+  1 2 ret1_gt_2 dump
+  2 1 ret1_gt_2 dump
+  3 3 ret1_gt_2 dump
+  -1 1 ret1_gt_2 dump
+  1 -1 ret1_gt_2 dump
+  -5 -5 ret1_gt_2 dump
+  1 2 ret1_le_0 dump
+  2 1 ret1_le_0 dump
+  3 3 ret1_le_0 dump
+  -1 1 ret1_le_0 dump
+  1 -1 ret1_le_0 dump
+  -5 -5 ret1_le_0 dump
+  1 2 ret1_le_1 dump
+  2 1 ret1_le_1 dump
+  3 3 ret1_le_1 dump
+  -1 1 ret1_le_1 dump
+  1 -1 ret1_le_1 dump
+  -5 -5 ret1_le_1 dump
+  1 2 ret1_le_2 dump
+  2 1 ret1_le_2 dump
+  3 3 ret1_le_2 dump
+  -1 1 ret1_le_2 dump
+  1 -1 ret1_le_2 dump
+  -5 -5 ret1_le_2 dump
+  1 2 ret1_ge_0 dump
+  2 1 ret1_ge_0 dump
+  3 3 ret1_ge_0 dump
+  -1 1 ret1_ge_0 dump
+  1 -1 ret1_ge_0 dump
+  -5 -5 ret1_ge_0 dump
+  1 2 ret1_ge_1 dump
+  2 1 ret1_ge_1 dump
+  3 3 ret1_ge_1 dump
+  -1 1 ret1_ge_1 dump
+  1 -1 ret1_ge_1 dump
+  -5 -5 ret1_ge_1 dump
+  1 2 ret1_ge_2 dump
+  2 1 ret1_ge_2 dump
+  3 3 ret1_ge_2 dump
+  -1 1 ret1_ge_2 dump
+  1 -1 ret1_ge_2 dump
+  -5 -5 ret1_ge_2 dump
+  1 2 ret2_eq_0 dump dump
+  2 1 ret2_eq_0 dump dump
+  3 3 ret2_eq_0 dump dump
+  -1 1 ret2_eq_0 dump dump
+  1 -1 ret2_eq_0 dump dump
+  -5 -5 ret2_eq_0 dump dump
+  1 2 ret2_eq_1 dump dump
+  2 1 ret2_eq_1 dump dump
+  3 3 ret2_eq_1 dump dump
+  -1 1 ret2_eq_1 dump dump
+  1 -1 ret2_eq_1 dump dump
+  -5 -5 ret2_eq_1 dump dump
+  1 2 ret2_ne_0 dump dump
+  2 1 ret2_ne_0 dump dump
+  3 3 ret2_ne_0 dump dump
+  -1 1 ret2_ne_0 dump dump
+  1 -1 ret2_ne_0 dump dump
+  -5 -5 ret2_ne_0 dump dump
+  1 2 ret2_ne_1 dump dump
+  2 1 ret2_ne_1 dump dump
+  3 3 ret2_ne_1 dump dump
+  -1 1 ret2_ne_1 dump dump
+  1 -1 ret2_ne_1 dump dump
+  -5 -5 ret2_ne_1 dump dump
+  1 2 ret2_lt_0 dump dump
+  2 1 ret2_lt_0 dump dump
+  3 3 ret2_lt_0 dump dump
+  -1 1 ret2_lt_0 dump dump
+  1 -1 ret2_lt_0 dump dump
+  -5 -5 ret2_lt_0 dump dump
+  1 2 ret2_lt_1 dump dump
+  2 1 ret2_lt_1 dump dump
+  3 3 ret2_lt_1 dump dump
+  -1 1 ret2_lt_1 dump dump
+  1 -1 ret2_lt_1 dump dump
+  -5 -5 ret2_lt_1 dump dump
+  1 2 ret2_gt_0 dump dump
+  2 1 ret2_gt_0 dump dump
+  3 3 ret2_gt_0 dump dump
+  -1 1 ret2_gt_0 dump dump
+  1 -1 ret2_gt_0 dump dump
+  -5 -5 ret2_gt_0 dump dump
+  1 2 ret2_gt_1 dump dump
+  2 1 ret2_gt_1 dump dump
+  3 3 ret2_gt_1 dump dump
+  -1 1 ret2_gt_1 dump dump
+  1 -1 ret2_gt_1 dump dump
+  -5 -5 ret2_gt_1 dump dump
+  1 2 ret2_le_0 dump dump
+  2 1 ret2_le_0 dump dump
+  3 3 ret2_le_0 dump dump
+  -1 1 ret2_le_0 dump dump
+  1 -1 ret2_le_0 dump dump
+  -5 -5 ret2_le_0 dump dump
+  1 2 ret2_le_1 dump dump
+  2 1 ret2_le_1 dump dump
+  3 3 ret2_le_1 dump dump
+  -1 1 ret2_le_1 dump dump
+  1 -1 ret2_le_1 dump dump
+  -5 -5 ret2_le_1 dump dump
+  1 2 ret2_ge_0 dump dump
+  2 1 ret2_ge_0 dump dump
+  3 3 ret2_ge_0 dump dump
+  -1 1 ret2_ge_0 dump dump
+  1 -1 ret2_ge_0 dump dump
+  -5 -5 ret2_ge_0 dump dump
+  1 2 ret2_ge_1 dump dump
+  2 1 ret2_ge_1 dump dump
+  3 3 ret2_ge_1 dump dump
+  -1 1 ret2_ge_1 dump dump
+  1 -1 ret2_ge_1 dump dump
+  -5 -5 ret2_ge_1 dump dump
+  1 2 ret5_eq_0 dump dump dump dump dump
+  2 1 ret5_eq_0 dump dump dump dump dump
+  3 3 ret5_eq_0 dump dump dump dump dump
+  -1 1 ret5_eq_0 dump dump dump dump dump
+  1 -1 ret5_eq_0 dump dump dump dump dump
+  -5 -5 ret5_eq_0 dump dump dump dump dump
+  1 2 ret5_ne_0 dump dump dump dump dump
+  2 1 ret5_ne_0 dump dump dump dump dump
+  3 3 ret5_ne_0 dump dump dump dump dump
+  -1 1 ret5_ne_0 dump dump dump dump dump
+  1 -1 ret5_ne_0 dump dump dump dump dump
+  -5 -5 ret5_ne_0 dump dump dump dump dump
+  1 2 ret5_lt_0 dump dump dump dump dump
+  2 1 ret5_lt_0 dump dump dump dump dump
+  3 3 ret5_lt_0 dump dump dump dump dump
+  -1 1 ret5_lt_0 dump dump dump dump dump
+  1 -1 ret5_lt_0 dump dump dump dump dump
+  -5 -5 ret5_lt_0 dump dump dump dump dump
+  1 2 ret5_gt_0 dump dump dump dump dump
+  2 1 ret5_gt_0 dump dump dump dump dump
+  3 3 ret5_gt_0 dump dump dump dump dump
+  -1 1 ret5_gt_0 dump dump dump dump dump
+  1 -1 ret5_gt_0 dump dump dump dump dump
+  -5 -5 ret5_gt_0 dump dump dump dump dump
+  1 2 ret5_le_0 dump dump dump dump dump
+  2 1 ret5_le_0 dump dump dump dump dump
+  3 3 ret5_le_0 dump dump dump dump dump
+  -1 1 ret5_le_0 dump dump dump dump dump
+  1 -1 ret5_le_0 dump dump dump dump dump
+  -5 -5 ret5_le_0 dump dump dump dump dump
+  1 2 ret5_ge_0 dump dump dump dump dump
+  2 1 ret5_ge_0 dump dump dump dump dump
+  3 3 ret5_ge_0 dump dump dump dump dump
+  -1 1 ret5_ge_0 dump dump dump dump dump
+  1 -1 ret5_ge_0 dump dump dump dump dump
+  -5 -5 ret5_ge_0 dump dump dump dump dump
