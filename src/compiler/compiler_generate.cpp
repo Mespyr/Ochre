@@ -47,9 +47,11 @@ void Compiler::generate_asm() {
             for (std::size_t k = current_convention.n_args; k-- > 0;)
                 asmp.new_inst(asmp.inst_data_push(Argument(ARGUMENT_REGISTERS[k])));
 
+        const std::map<std::size_t, Branch> branches = find_branches(function.ops);
         for (std::size_t i = 0; i < function.ops.size(); i++) {
-            if (std::size_t fused = gen_fused_branch(function.ops, i, function.addr)) {
-                i += fused - 1;
+            if (auto branch = branches.find(i); branch != branches.end()) {
+                gen_branch(function.ops, branch->second, function.addr);
+                i = branch->second.jump;
                 continue;
             }
             gen_op_asm(function.ops[i], function.addr);
