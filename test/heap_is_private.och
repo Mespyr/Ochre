@@ -1,11 +1,11 @@
 fun main()
-  new(Int) as(p)
-  1 p @Int
+  new(i64) as(p)
+  1 p @i64
   57 call0 0 = cjmp(child)
   0 0 0 -1 61 call4 pop         # wait4
-  p &Int dump
+  p &i64 dump
   jmp(end)
   child:
-    2 p @Int
+    2 p @i64
     0 60 call1 pop
   end:

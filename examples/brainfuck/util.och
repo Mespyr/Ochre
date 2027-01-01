@@ -1,23 +1,23 @@
-fun modulo(Int Int) [Int] / swp pop
+fun modulo(i64 i64) [i64] / swp pop
 
-fun get_char_at_idx(^Char Int) [Char]
-  swp cast(Int) + cast(^Char) &Char
+fun get_char_at_idx(^u8 i64) [u8]
+  swp cast(i64) + cast(^u8) &u8
 
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
-fun String.new(Int ^Char) [^String]
+fun String.new(u64 ^u8) [^String]
   new(String)
   swp over @String.data
   swp over @String.size
 
 struct Memory
-  Int data_raw
+  i64 data_raw
 
-fun alloc(Int) [^Memory] as(size)
+fun alloc(i64) [^Memory] as(size)
   0 -1 33 3 size 0 9 call6
   cast(^Memory)
 
-fun inc_ptr(Int ^Int) [^Int]
-  cast(Int) + cast(^Int)
+fun inc_ptr(i64 ^i64) [^i64]
+  cast(i64) + cast(^i64)

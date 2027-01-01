@@ -56,6 +56,7 @@ class Compiler {
 
   private:
     void gen_op_asm(const Op& op, int func_addr);
+    void gen_wrap(const Op& op, Register reg);
     // comparisons that decide a cjmp or creturn: compares and jumps (compiler_branches.cpp)
     [[nodiscard]] static std::map<std::size_t, Branch> find_branches(const std::vector<Op>& ops);
     void gen_branch(const std::vector<Op>& ops, const Branch& branch, int func_addr);

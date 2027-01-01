@@ -65,7 +65,9 @@ Op Parser::convert_token_to_op(const Token& tok, const std::map<std::string, int
             print_error_at_loc(tok.loc, "unexpected '" + tok.value + "' char found while parsing");
             exit(1);
         }
-        return Op(tok.loc, Op::Type::PUSH_CHAR, static_cast<int64_t>(*value));
+        // a char is a u8
+        return Op(tok.loc, Op::Type::PUSH_CHAR,
+                  static_cast<int64_t>(static_cast<unsigned char>(*value)));
     } else if (tok.type == Token::Type::STRING)
         return Op(tok.loc, Op::Type::PUSH_STR,
                   add_escapes_to_string(tok.value.substr(1, tok.value.length() - 2)));

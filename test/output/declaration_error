@@ -3,5 +3,5 @@ STDOUT:
 
 STDERR:
 ┌[test/declaration_error.och:2:2]
-│   Int x
-└   ^^^ unexpected type 'Int', memory is made with 'new(Int)' or 'new(local Int)'
+│   i64 x
+└   ^^^ unexpected type 'i64', memory is made with 'new(i64)' or 'new(local i64)'

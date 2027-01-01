@@ -2,7 +2,7 @@ import "life.och"
 import "out.och"
 
 # ( age -- 256 colour code ), from white (newborn) over yellow and green to blue (old)
-fun age_color(Int) [Int] as(age)
+fun age_color(i64) [i64] as(age)
   33   age 40 >= creturn pop # 40 generations or more
   41   age 16 >= creturn pop
   118  age 8 >= creturn pop
@@ -11,20 +11,20 @@ fun age_color(Int) [Int] as(age)
   231 # newborn
 
 # ( life -- what the pattern is doing, as a string )
-fun Life.state(^Life) [Int ^Char] as(life)
+fun Life.state(^Life) [u64 ^u8] as(life)
   "extinct"      life &Life.population 0 = creturn pop pop
   "still life"   life &Life.period 1 = creturn pop pop
   "oscillating"  life &Life.period 0 != creturn pop pop
   "evolving"
 
 # ( x y life -- 1 if the cursor is on that cell )
-fun Life.is_cursor(Int Int ^Life) [Int] as(x y life)
+fun Life.is_cursor(i64 i64 ^Life) [i64] as(x y life)
   x life &Life.cx =
   y life &Life.cy =
   and
 
 # The cursor is a yellow square, with () on a live cell.
-fun Out.cursor(Int ^Out) as(age out)
+fun Out.cursor(i64 ^Out) as(age out)
   "[43;30m" out Out.csi
 
   age 0 = cjmp(empty)
@@ -40,8 +40,8 @@ fun Out.cursor(Int ^Out) as(age out)
 #
 # Draws the cell at x, y. 'last' is the colour the terminal was set to (0 is its default one),
 # and a colour is only sent when it changes.
-fun Life.draw_cell(Int Int Int ^Life ^Out) [Int] as(x y last life out)
-  x y life Life.cell &Char cast(Int) as(age)
+fun Life.draw_cell(i64 i64 i64 ^Life ^Out) [i64] as(x y last life out)
+  x y life Life.cell &u8 cast(i64) as(age)
   last as(color)
 
   x y life Life.is_cursor cjmp(cursor)
@@ -68,7 +68,7 @@ fun Life.draw_cell(Int Int Int ^Life ^Out) [Int] as(x y last life out)
   color
 
 # ( y life out -- ), one row of the board between two borders
-fun Life.draw_row(Int ^Life ^Out) as(y life out)
+fun Life.draw_row(i64 ^Life ^Out) as(y life out)
   "│" out Out.str
 
   0 as(last)

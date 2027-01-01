@@ -2,4 +2,4 @@ fun main ()
   0 loop:
     1 + dup dump
 	dup 10 < cjmp(loop)
-  cast(^Int) dump
+  cast(^i64) dump

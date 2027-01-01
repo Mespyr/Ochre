@@ -1,4 +1,4 @@
-fun func() [Int]
+fun func() [i64]
 	12 13 +
 
 fun main()

@@ -11,7 +11,17 @@
 
 // PROGRAM TYPES
 
-enum LangPrimType { TYPE_CHAR, TYPE_INT, PRIM_TYPES_COUNT };
+enum LangPrimType {
+    TYPE_I8,
+    TYPE_I16,
+    TYPE_I32,
+    TYPE_I64,
+    TYPE_U8,
+    TYPE_U16,
+    TYPE_U32,
+    TYPE_U64,
+    PRIM_TYPES_COUNT
+};
 
 class LangType {
   public:
@@ -25,6 +35,8 @@ class LangType {
     // the amount of pointers to the type (ex: ^^int is a pointer to a pointer to an int, so it
     // would be 2)
     int ptr_to_trace = 0;
+    // for a number whose type is not decided yet: its index in the type checker's literals
+    int literal = -1;
 };
 
 // PROGRAM BLOCKS
@@ -95,3 +107,8 @@ bool is_prim_type(const std::string& t);
 bool is_prim_type_int(const LangType& t);
 
 bool is_pointer(const LangType& t);
+
+bool is_signed_type(const LangType& t);
+
+// can the integer type hold every value from min to max?
+bool literals_fit(const LangType& t, int64_t min, int64_t max);

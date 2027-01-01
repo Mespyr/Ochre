@@ -1,11 +1,11 @@
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
-fun extract_char(^String) [Char]
+fun extract_char(^String) [u8]
 	new(local String) as(s) s @String           # set string to var on stack to access members
-	new(local Char) as(char) s &String.data char @Char # read first char in ^i8 by abusing how @ works
-	char &Char                 # read value in char
+	new(local u8) as(char) s &String.data char @u8 # read first char in ^i8 by abusing how @ works
+	char &u8                 # read value in char
 
 fun main()
 	new(local String) as(str)

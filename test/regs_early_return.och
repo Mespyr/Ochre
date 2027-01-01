@@ -1,6 +1,6 @@
 # A function leaves early while its names still have constants that nobody has read: the names of
 # the caller must be there when it comes back.
-fun early(Int) [Int] as(n)
+fun early(i64) [i64] as(n)
   0 as(i)
   0 as(acc)
   loop:

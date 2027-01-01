@@ -1,18 +1,18 @@
 struct Node
-  Int value
+  i64 value
   ^Node next
 
-fun print_list_elems(^Node Int)
-	new(local Int) as(num_elements) num_elements @Int
-	new(local Int) as(idx) 0 idx @Int
+fun print_list_elems(^Node i64)
+	new(local i64) as(num_elements) num_elements @i64
+	new(local i64) as(idx) 0 idx @i64
 
 	loop:
-		idx &Int num_elements &Int = cjmp(end_loop)
+		idx &i64 num_elements &i64 = cjmp(end_loop)
 
 		dup &Node.value dump # print value of current node
 		&Node.next # go to next node
 
-		idx &Int 1 + idx @Int
+		idx &i64 1 + idx @i64
 		jmp(loop)
 	end_loop: pop
 

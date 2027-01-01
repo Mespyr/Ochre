@@ -3,8 +3,8 @@ fun main()
   a dump b dump
   b a as(a b)          # swap
   a dump b dump
-  new(Int) as(p)
-  41 p @Int
-  p &Int 1 + p @Int    # a name can hold a pointer
-  p &Int dump
+  new(i64) as(p)
+  41 p @i64
+  p &i64 1 + p @i64    # a name can hold a pointer
+  p &i64 dump
   p delete

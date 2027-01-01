@@ -82,7 +82,9 @@ void TypeChecker::bind_name(const Op& op) {
     LangType bound = value;
     bound.loc = op.loc;
     const auto [name, is_new] = name_types.insert({op.str_operand, bound});
-    if (!is_new && !types_equal(name->second, value)) {
+    if (!is_new && !unify(name->second, value)) {
+        resolve(name->second);
+        resolve(value);
         print_error_at_loc(op.loc, "name '" + op.str_operand + "' has type " +
                                        human_readable_type(name->second) + ", it can't be set to " +
                                        human_readable_type(value));

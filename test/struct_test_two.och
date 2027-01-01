@@ -1,11 +1,11 @@
 struct Rectangle
-  Int width Int height
+  i64 width i64 height
 
-fun area(^Rectangle) [Int]
+fun area(^Rectangle) [i64]
 	new(local Rectangle) as(r) r @Rectangle
 	r &Rectangle.width r &Rectangle.height *
 
-fun perimeter(^Rectangle) [Int]
+fun perimeter(^Rectangle) [i64]
 	new(local Rectangle) as(r) r @Rectangle
 	r &Rectangle.width 2 *
 	r &Rectangle.height 2 *

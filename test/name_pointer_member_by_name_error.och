@@ -1,7 +1,7 @@
 # a name holding a pointer to a struct: use the struct's type to reach the member
 struct String
-	Int size
-	^Char data
+	u64 size
+	^u8 data
 
 fun main()
 	new(local String) as(s)

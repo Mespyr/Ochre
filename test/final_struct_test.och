@@ -1,9 +1,9 @@
-fun print_raw(Int ^Char)
+fun print_raw(u64 ^u8)
   1 1 call3 pop
 
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
 fun print(^String)
   new(local String) as(s) s @String
@@ -13,8 +13,8 @@ fun print(^String)
 struct Student
   String name
   String school
-  Int grade
-  Int age
+  i64 grade
+  i64 age
 
 fun print_student_info(^Student)
   new(local Student) as(s) s @Student

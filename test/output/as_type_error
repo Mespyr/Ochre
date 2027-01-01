@@ -4,7 +4,7 @@ STDOUT:
 STDERR:
 ┌[test/as_type_error.och:3:9]
 │   'a' as(x)
-└          ^ name 'x' has type Int, it can't be set to Char
-┌[test/as_type_error.och:2:7]
-│   1 as(x)
-└        ^ NOTE: first set here
+└          ^ name 'x' has type i64, it can't be set to u8
+┌[test/as_type_error.och:2:17]
+│   1 cast(i64) as(x)
+└                  ^ NOTE: first set here

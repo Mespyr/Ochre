@@ -1,11 +1,11 @@
-fun dplus(^Int) [^Int]
-	new(local Int) as(n) n @Int
+fun dplus(^i64) [^i64]
+	new(local i64) as(n) n @i64
 	# n * 2 + n
-	n &Int 2 * n &Int + n @Int
+	n &i64 2 * n &i64 + n @i64
 	n
 
 fun main()
-	new(local Int) as(count)
-	10 count @Int
-	count dplus count @Int
-	count &Int dump
+	new(local i64) as(count)
+	10 count @i64
+	count dplus count @i64
+	count &i64 dump

@@ -1,33 +1,33 @@
 # A string is two values, its size and a pointer: both are passed in registers, constants and
 # labels as well as values that were computed.
-fun length_of(Int ^Char) [Int]
+fun length_of(u64 ^u8) [u64]
   pop
 
-fun first_char(Int ^Char) [Char] as(size text)
-  text &Char
+fun first_char(u64 ^u8) [u8] as(size text)
+  text &u8
 
-fun same(Int ^Char) [Int ^Char]
+fun same(u64 ^u8) [u64 ^u8]
 
-fun print(Int ^Char)
+fun print(u64 ^u8)
   1 1 call3 pop
 
-fun at(^Char Int) [^Char]
-  swp cast(Int) + cast(^Char)
+fun at(^u8 i64) [^u8]
+  swp cast(i64) + cast(^u8)
 
-fun fill(^Char Int Char) as(p n c)                # n copies of c at p
+fun fill(^u8 i64 u8) as(p n c)                # n copies of c at p
   0 as(i)
   loop:
     i n >= creturn
-    c p i at @Char
+    c p i at @u8
     i 1 + as(i)
     jmp(loop)
 
 fun main()
   "hello world" same length_of dump
-  "abc" first_char cast(Int) dump
+  "abc" first_char cast(i64) dump
   7 "xyz" length_of + dump
   "back\n" same print
-  new(Char:8) as(buffer)
+  new(u8:8) as(buffer)
   buffer 5 'z' fill
   5 buffer print
   "\n" print

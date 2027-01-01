@@ -1,2 +1,2 @@
 fun main()
-  new(local Char:0) as(x)
+  new(local u8:0) as(x)

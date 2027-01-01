@@ -1,13 +1,13 @@
 fun main()
-	new(local Int) as(count)
-	10 count @Int # initialize
+	new(local i64) as(count)
+	10 count @i64 # initialize
 
 	# count down
 	loop:
-		count &Int dump
-		count &Int 0 = cjmp(end_loop)
+		count &i64 dump
+		count &i64 0 = cjmp(end_loop)
 
-		count &Int 1 - count @Int
+		count &i64 1 - count @i64
 		jmp(loop)
 	end_loop:
 

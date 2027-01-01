@@ -1,34 +1,34 @@
 struct Timespec
-  Int sec
-  Int nsec
+  i64 sec
+  i64 nsec
 
 # ( a b -- a mod b )
-fun modulo(Int Int) [Int]
+fun modulo(i64 i64) [i64]
   / swp pop
 
 # ( pointer offset -- pointer + offset )
-fun at(^Char Int) [^Char]
-  swp cast(Int) + cast(^Char)
+fun at(^u8 i64) [^u8]
+  swp cast(i64) + cast(^u8)
 
-# ( pointer i -- pointer to the i-th Int after it )
-fun int_at(^Int Int) [^Int] as(array i)
-  array cast(Int)
+# ( pointer i -- pointer to the i-th i64 after it )
+fun int_at(^i64 i64) [^i64] as(array i)
+  array cast(i64)
   i 8 * +
-  cast(^Int)
+  cast(^i64)
 
 # ( a b -- the smaller of them ) and ( a b -- the larger of them )
 #
 # The answer goes on the stack first, and 'creturn' hands it back if it is the right one.
-fun min(Int Int) [Int] as(a b)
+fun min(i64 i64) [i64] as(a b)
   a  a b <= creturn pop
   b
 
-fun max(Int Int) [Int] as(a b)
+fun max(i64 i64) [i64] as(a b)
   a  a b >= creturn pop
   b
 
 # ( -- milliseconds since some fixed moment )
-fun now_ms() [Int]
+fun now_ms() [i64]
   new(local Timespec) as(ts)
   ts 1 228 call2 pop # clock_gettime(CLOCK_MONOTONIC, ts)
 

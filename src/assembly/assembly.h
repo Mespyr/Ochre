@@ -88,8 +88,19 @@ class Argument {
     [[nodiscard]] std::string to_string() const;
 };
 
-// what a cmp can be asked about, with the signed meaning that the comparison words have
-enum class Condition { EQ, NE, LT, GT, LE, GE };
+// what a cmp can be asked about. LT GT LE GE are for signed values, the last four for unsigned ones
+enum class Condition { EQ, NE, LT, GT, LE, GE, BELOW, ABOVE, BELOW_EQ, ABOVE_EQ };
+
+// the condition that compares unsigned values the way `condition` compares signed ones
+inline Condition as_unsigned(Condition condition) {
+    switch (condition) {
+    case Condition::LT: return Condition::BELOW;
+    case Condition::GT: return Condition::ABOVE;
+    case Condition::LE: return Condition::BELOW_EQ;
+    case Condition::GE: return Condition::ABOVE_EQ;
+    default: return condition;
+    }
+}
 
 inline Condition inverse(Condition condition) {
     switch (condition) {
@@ -99,6 +110,10 @@ inline Condition inverse(Condition condition) {
     case Condition::GT: return Condition::LE;
     case Condition::LE: return Condition::GT;
     case Condition::GE: return Condition::LT;
+    case Condition::BELOW: return Condition::ABOVE_EQ;
+    case Condition::ABOVE: return Condition::BELOW_EQ;
+    case Condition::BELOW_EQ: return Condition::ABOVE;
+    case Condition::ABOVE_EQ: return Condition::BELOW;
     }
     std::unreachable();
 }
@@ -121,6 +136,13 @@ class Instruction {
         SUB,
         IMUL,
         DIV,
+        IDIV,
+        CQO,  // sign extends rax into rdx, before an idiv
+
+        // the low `bits` of a register or of memory, extended to a whole register
+        EXTEND,
+        // writes the low `bits` of a register to memory
+        STORE,
 
         CMP,
         CMOVE,
@@ -129,6 +151,7 @@ class Instruction {
         CMOVGE,
         CMOVLE,
         CMOVNE,
+        CMOVCC,  // cmov on `condition`
         AND,
         OR,
         TEST,
@@ -136,7 +159,7 @@ class Instruction {
         LABEL,  // not an instruction, but an indicator to place a label
         JZ,
         JNZ,
-        JCC,  // jumps if the condition holds (signed)
+        JCC,  // jumps if the condition holds
         JMP,
 
         CALL,
@@ -158,7 +181,12 @@ class Instruction {
     std::vector<Argument> arguments;
     std::string           arg_name;  // used by LABEL, JZ, JNZ, JMP, CALL, RETURN_VALUES, RETURN_IF
 
-    // for JCC, and RETURN_IF when it follows a cmp: the condition that makes it jump (or return)
+    // for EXTEND and STORE: 8, 16 or 32, and how EXTEND fills the upper bits
+    int  bits = 64;
+    bool sign_extend = false;
+
+    // for JCC, CMOVCC, and RETURN_IF when it follows a cmp: the condition that makes it jump (or
+    // return)
     std::optional<Condition> condition;
 
     // The registers that a CALL, RET or JMP out of a function reads, when that is known exactly:
@@ -198,6 +226,7 @@ class AssemblyProgram {
   public:
     // which runtime routines have to be written
     bool                                            uses_dump = false;
+    bool                                            uses_dump_signed = false;  // needs dump too
     bool                                            uses_heap_new = false;
     bool                                            uses_heap_delete = false;
     std::map<std::string, std::vector<Instruction>> code;
@@ -219,6 +248,11 @@ class AssemblyProgram {
     Instruction inst_sub(Argument arg1, Argument arg2);
     Instruction inst_imul(Argument arg1, Argument arg2);
     Instruction inst_div(Argument arg);
+    Instruction inst_idiv(Argument arg);
+    Instruction inst_cqo();
+    Instruction inst_extend(Argument dst, Argument src, int bits, bool sign_extend);
+    Instruction inst_store(Argument dst, Argument src, int bits);
+    Instruction inst_cmovcc(Condition condition, Argument arg1, Argument arg2);
 
     Instruction inst_cmp(Argument arg1, Argument arg2);
     Instruction inst_cmove(Argument arg1, Argument arg2);

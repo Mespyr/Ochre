@@ -7,14 +7,14 @@
 import "life.och"
 
 # a glider, which walks diagonally
-fun glider_row(Int) [Int ^Char] as(y)
+fun glider_row(i64) [u64 ^u8] as(y)
   ".O."  y 0 = creturn pop pop
   "..O"  y 1 = creturn pop pop
   "OOO"  y 2 = creturn pop pop
   ""
 
 # the lightweight spaceship
-fun lwss_row(Int) [Int ^Char] as(y)
+fun lwss_row(i64) [u64 ^u8] as(y)
   ".O..O"  y 0 = creturn pop pop
   "O...."  y 1 = creturn pop pop
   "O...O"  y 2 = creturn pop pop
@@ -22,14 +22,14 @@ fun lwss_row(Int) [Int ^Char] as(y)
   ""
 
 # the r-pentomino: five cells that take over 1000 generations to settle
-fun rpentomino_row(Int) [Int ^Char] as(y)
+fun rpentomino_row(i64) [u64 ^u8] as(y)
   ".OO"  y 0 = creturn pop pop
   "OO."  y 1 = creturn pop pop
   ".O."  y 2 = creturn pop pop
   ""
 
 # the Gosper glider gun, which shoots a glider every 30 generations
-fun gun_row(Int) [Int ^Char] as(y)
+fun gun_row(i64) [u64 ^u8] as(y)
   "........................O..........."  y 0 = creturn pop pop
   "......................O.O..........."  y 1 = creturn pop pop
   "............OO......OO............OO"  y 2 = creturn pop pop
@@ -42,7 +42,7 @@ fun gun_row(Int) [Int ^Char] as(y)
   ""
 
 # the pulsar, an oscillator with period 3
-fun pulsar_row(Int) [Int ^Char] as(y)
+fun pulsar_row(i64) [u64 ^u8] as(y)
   "..OOO...OOO.."  y 0 = creturn pop pop
   "............."  y 1 = creturn pop pop
   "O....O.O....O"  y 2 = creturn pop pop
@@ -59,14 +59,14 @@ fun pulsar_row(Int) [Int ^Char] as(y)
   ""
 
 # the acorn: seven cells that take 5206 generations to settle
-fun acorn_row(Int) [Int ^Char] as(y)
+fun acorn_row(i64) [u64 ^u8] as(y)
   ".O....."  y 0 = creturn pop pop
   "...O..."  y 1 = creturn pop pop
   "OO..OOO"  y 2 = creturn pop pop
   ""
 
 # row 'y' of the pattern of a key, 1 to 6
-fun pattern_row(Int Int) [Int ^Char] as(which y)
+fun pattern_row(i64 i64) [u64 ^u8] as(which y)
   y glider_row       which 1 = creturn pop pop
   y lwss_row         which 2 = creturn pop pop
   y rpentomino_row   which 3 = creturn pop pop
@@ -76,23 +76,23 @@ fun pattern_row(Int Int) [Int ^Char] as(which y)
   ""
 
 # Draws one row of a pattern, 'y' places below the cursor.
-fun Life.stamp_row(Int Int ^Char ^Life) as(y size row life)
+fun Life.stamp_row(i64 u64 ^u8 ^Life) as(y size row life)
   0 as(x)
   loop:
-    row x at &Char 'O' != cjmp(skip) # a gap
+    row x at &u8 'O' != cjmp(skip) # a gap
 
     life &Life.cx x + life &Life.w modulo as(px)
     life &Life.cy y + life &Life.h modulo as(py)
-    1 cast(Char)
+    1 cast(u8)
     px py life Life.cell
-    @Char
+    @u8
 
     skip:
     x 1 + as(x)
-    x size < cjmp(loop)
+    x cast(u64) size < cjmp(loop)
 
 # Draws the pattern of a key (1 to 6) with its top left corner on the cursor.
-fun Life.stamp(Int ^Life) as(which life)
+fun Life.stamp(i64 ^Life) as(which life)
   0 as(y)
   loop:
     which y pattern_row as(size row)

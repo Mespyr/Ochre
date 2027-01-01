@@ -1,0 +1,3 @@
+# two types don't mix without a cast
+fun main()
+  1 cast(u8) 1 cast(u64) + dump

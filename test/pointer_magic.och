@@ -9,8 +9,8 @@
 # 6. save that value to a var of type String and print it
 
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
 fun get_string_in_ptr_ptr(^^String) [^String]
 	# save the string to s (^^String is pointer to ^String which is type of var s)

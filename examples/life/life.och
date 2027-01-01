@@ -11,31 +11,31 @@ const HASH_PRIME 1099511628211
 
 # A cell holds the number of generations it has been alive (0 is dead, 255 is the most).
 struct Life
-  Int   w
-  Int   h
-  ^Char cells
-  ^Char next       # the cells of the next generation, while it is made
-  ^Int  history    # hash of the last generations, to find repeats
-  Int   hcount     # how many hashes were stored since the last edit
-  Int   period     # 0 while the pattern is still changing
-  Int   gen
-  Int   population 
-  Int   cx         # the cursor
-  Int   cy
-  Int   running
-  Int   delay      # milliseconds between generations
-  Int   quit
-  Int   esc        # how far into an escape sequence the input is
+  i64   w
+  i64   h
+  ^u8 cells
+  ^u8 next       # the cells of the next generation, while it is made
+  ^i64  history    # hash of the last generations, to find repeats
+  i64   hcount     # how many hashes were stored since the last edit
+  i64   period     # 0 while the pattern is still changing
+  i64   gen
+  i64   population 
+  i64   cx         # the cursor
+  i64   cy
+  i64   running
+  i64   delay      # milliseconds between generations
+  i64   quit
+  i64   esc        # how far into an escape sequence the input is
 
 # ( width height -- life ), with the cursor in the middle
-fun Life.new(Int Int) [^Life] as(w h)
+fun Life.new(i64 i64) [^Life] as(w h)
   new(Life) as(life)
   w life @Life.w
   h life @Life.h
 
-  new(Char:MAX_CELLS) life @Life.cells
-  new(Char:MAX_CELLS) life @Life.next
-  new(Int:HISTORY) life @Life.history
+  new(u8:MAX_CELLS) life @Life.cells
+  new(u8:MAX_CELLS) life @Life.next
+  new(i64:HISTORY) life @Life.history
 
   w 2 / pop life @Life.cx
   h 2 / pop life @Life.cy
@@ -43,7 +43,7 @@ fun Life.new(Int Int) [^Life] as(w h)
   life
 
 # ( x y life -- pointer to the cell )
-fun Life.cell(Int Int ^Life) [^Char] as(x y life)
+fun Life.cell(i64 i64 ^Life) [^u8] as(x y life)
   life &Life.cells
   y life &Life.w * x +
   at
@@ -52,7 +52,7 @@ fun Life.cell(Int Int ^Life) [^Char] as(x y life)
 # History: still lifes and oscillators come back to a grid that was seen before.
 
 # ( life -- population hash of the grid )
-fun Life.scan(^Life) [Int Int] as(life)
+fun Life.scan(^Life) [i64 i64] as(life)
   life &Life.w life &Life.h * as(total)
   life &Life.cells as(cells)
   0 as(population)
@@ -60,7 +60,7 @@ fun Life.scan(^Life) [Int Int] as(life)
 
   0 as(i)
   loop:
-    cells i at &Char cast(Int) 0 != as(alive)
+    cells i at &u8 cast(i64) 0 != as(alive)
     population alive + as(population)
 
     hash  3 alive 4 * +  +
@@ -73,7 +73,7 @@ fun Life.scan(^Life) [Int Int] as(life)
   population hash
 
 # ( hash life -- how many generations ago the grid had this hash, 0 if it hasn't been seen )
-fun Life.seen(Int ^Life) [Int] as(hash life)
+fun Life.seen(i64 ^Life) [i64] as(hash life)
   life &Life.history as(history)
   life &Life.hcount as(count)
 
@@ -85,7 +85,7 @@ fun Life.seen(Int ^Life) [Int] as(hash life)
 
     count d - HISTORY modulo as(slot)
     d # the answer if the hash is the same
-    history slot int_at &Int hash =
+    history slot int_at &i64 hash =
     creturn pop
 
     d 1 + as(d)
@@ -95,13 +95,13 @@ fun Life.seen(Int ^Life) [Int] as(hash life)
     0
 
 # ( hash life -- ), remembers the grid of this generation
-fun Life.record(Int ^Life) as(hash life)
+fun Life.record(i64 ^Life) as(hash life)
   life &Life.hcount as(count)
   hash life Life.seen life @Life.period
 
   hash
   life &Life.history count HISTORY modulo int_at
-  @Int
+  @i64
   count 1 + life @Life.hcount
 
 # the grid was changed by hand: forget what came before
@@ -116,7 +116,7 @@ fun Life.edited(^Life) as(life)
 # A generation.
 
 # ( x y life -- the number of live cells around x, y ), the grid wraps around
-fun Life.neighbours(Int Int ^Life) [Int] as(x y life)
+fun Life.neighbours(i64 i64 ^Life) [i64] as(x y life)
   life &Life.w as(w)
   life &Life.h as(h)
   life &Life.cells as(cells)
@@ -133,7 +133,7 @@ fun Life.neighbours(Int Int ^Life) [Int] as(x y life)
       y h + 1 - dy + h modulo as(ny)
 
       cells  ny w * nx +  at
-      &Char cast(Int) 0 != # 1 if it is alive
+      &u8 cast(i64) 0 != # 1 if it is alive
       n + as(n)
 
       skip:
@@ -148,7 +148,7 @@ fun Life.neighbours(Int Int ^Life) [Int] as(x y life)
 #
 # A dead cell with three neighbours is born, a live cell with two or three survives and grows
 # older, and every other cell is dead.
-fun next_age(Int Int) [Int] as(age n)
+fun next_age(i64 i64) [i64] as(age n)
   0  age 0 = n 3 != and creturn pop             # dead, and not three neighbours
   0  age 0 != n 2 != n 3 != and and creturn pop # alive, but alone or crowded
   age 1 + 255 min
@@ -165,11 +165,11 @@ fun Life.step(^Life) as(life)
     col_loop:
       y w * x + as(i)
 
-      cells i at &Char cast(Int) # the age now
+      cells i at &u8 cast(i64) # the age now
       x y life Life.neighbours   # and the live neighbours
       next_age
-      cast(Char)
-      next i at @Char
+      cast(u8)
+      next i at @u8
 
       x 1 + as(x)
       x w < cjmp(col_loop)
@@ -190,14 +190,14 @@ fun Life.step(^Life) as(life)
 
 fun Life.toggle(^Life) as(life)
   life &Life.cx life &Life.cy life Life.cell as(cell)
-  cell &Char cast(Int) 0 = # 1 if it is dead
-  cast(Char) cell @Char    # dead becomes alive and back
+  cell &u8 cast(i64) 0 = # 1 if it is dead
+  cast(u8) cell @u8    # dead becomes alive and back
   life Life.edited
 
 fun Life.clear(^Life) as(life)
   0 as(i)
   loop:
-    0 cast(Char) life &Life.cells i at @Char
+    0 cast(u8) life &Life.cells i at @u8
     i 1 + as(i)
     i MAX_CELLS < cjmp(loop)
 
@@ -206,15 +206,15 @@ fun Life.clear(^Life) as(life)
 
 fun Life.randomize(^Life) as(life)
   life &Life.w life &Life.h * as(total)
-  new(local Char:MAX_CELLS) as(bytes)
+  new(local u8:MAX_CELLS) as(bytes)
   0 total bytes 318 call3 pop # getrandom(bytes, total, 0)
 
   0 as(i)
   loop:
-    bytes i at &Char cast(Int)
+    bytes i at &u8 cast(i64)
     77 < # a cell is alive if its byte is below 77, so 30%
-    cast(Char)
-    life &Life.cells i at @Char
+    cast(u8)
+    life &Life.cells i at @u8
 
     i 1 + as(i)
     i total < cjmp(loop)
@@ -223,7 +223,7 @@ fun Life.randomize(^Life) as(life)
   life Life.edited
 
 # ( dx dy life -- ), where dx and dy are -1, 0 or 1. The cursor wraps around the edges.
-fun Life.move(Int Int ^Life) as(dx dy life)
+fun Life.move(i64 i64 ^Life) as(dx dy life)
   # the extra width keeps the sum from going below 0
   life &Life.cx dx +  life &Life.w +  life &Life.w modulo
   life @Life.cx

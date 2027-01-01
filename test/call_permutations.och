@@ -3,127 +3,127 @@
 # places (cycles of two and three), and, past the registers, the same with values in memory.
 # show_n prints what it gets, the value on top first.
 
-fun show2(Int Int)
+fun show2(i64 i64)
   dump dump
 
-fun show3(Int Int Int)
+fun show3(i64 i64 i64)
   dump dump dump
 
-fun show4(Int Int Int Int)
+fun show4(i64 i64 i64 i64)
   dump dump dump dump
 
-fun show5(Int Int Int Int Int)
+fun show5(i64 i64 i64 i64 i64)
   dump dump dump dump dump
 
-fun show6(Int Int Int Int Int Int)
+fun show6(i64 i64 i64 i64 i64 i64)
   dump dump dump dump dump dump
 
-fun pass_2_0(Int Int)
+fun pass_2_0(i64 i64)
   swp show2
 
-fun pass_2_1(Int Int)
+fun pass_2_1(i64 i64)
   swp show2
 
-fun pass_2_2(Int Int)
+fun pass_2_2(i64 i64)
   swp swp swp swp swp show2
 
-fun pass_3_0(Int Int Int)
+fun pass_3_0(i64 i64 i64)
   rot show3
 
-fun pass_3_1(Int Int Int)
+fun pass_3_1(i64 i64 i64)
   rot swp rot rot show3
 
-fun pass_3_2(Int Int Int)
+fun pass_3_2(i64 i64 i64)
   swp rot swp rot rot show3
 
-fun pass_4_0(Int Int Int Int)
+fun pass_4_0(i64 i64 i64 i64)
   rot swp rot rot rot show4
 
-fun pass_4_1(Int Int Int Int)
+fun pass_4_1(i64 i64 i64 i64)
   rot swp rot rot rot show4
 
-fun pass_4_2(Int Int Int Int)
+fun pass_4_2(i64 i64 i64 i64)
   swp swp swp swp show4
 
-fun pass_5_0(Int Int Int Int Int)
+fun pass_5_0(i64 i64 i64 i64 i64)
   rot rot swp rot swp show5
 
-fun pass_5_1(Int Int Int Int Int)
+fun pass_5_1(i64 i64 i64 i64 i64)
   rot rot rot rot show5
 
-fun pass_5_2(Int Int Int Int Int)
+fun pass_5_2(i64 i64 i64 i64 i64)
   swp show5
 
-fun pass_6_0(Int Int Int Int Int Int)
+fun pass_6_0(i64 i64 i64 i64 i64 i64)
   rot swp rot rot show6
 
-fun pass_6_1(Int Int Int Int Int Int)
+fun pass_6_1(i64 i64 i64 i64 i64 i64)
   rot show6
 
-fun pass_6_2(Int Int Int Int Int Int)
+fun pass_6_2(i64 i64 i64 i64 i64 i64)
   rot rot swp rot rot show6
 
-fun back_2_0(Int Int) [Int Int]
+fun back_2_0(i64 i64) [i64 i64]
   swp swp
 
-fun back_2_1(Int Int) [Int Int]
+fun back_2_1(i64 i64) [i64 i64]
   swp
 
-fun back_2_2(Int Int) [Int Int]
+fun back_2_2(i64 i64) [i64 i64]
   swp swp swp swp swp
 
-fun back_3_0(Int Int Int) [Int Int Int]
+fun back_3_0(i64 i64 i64) [i64 i64 i64]
   rot swp swp
 
-fun back_3_1(Int Int Int) [Int Int Int]
+fun back_3_1(i64 i64 i64) [i64 i64 i64]
   rot swp swp rot swp
 
-fun back_3_2(Int Int Int) [Int Int Int]
+fun back_3_2(i64 i64 i64) [i64 i64 i64]
   swp rot swp
 
-fun back_4_0(Int Int Int Int) [Int Int Int Int]
+fun back_4_0(i64 i64 i64 i64) [i64 i64 i64 i64]
   rot rot swp swp rot
 
-fun back_4_1(Int Int Int Int) [Int Int Int Int]
+fun back_4_1(i64 i64 i64 i64) [i64 i64 i64 i64]
   rot
 
-fun back_4_2(Int Int Int Int) [Int Int Int Int]
+fun back_4_2(i64 i64 i64 i64) [i64 i64 i64 i64]
   rot
 
-fun back_5_0(Int Int Int Int Int) [Int Int Int Int Int]
+fun back_5_0(i64 i64 i64 i64 i64) [i64 i64 i64 i64 i64]
   swp rot rot
 
-fun back_5_1(Int Int Int Int Int) [Int Int Int Int Int]
+fun back_5_1(i64 i64 i64 i64 i64) [i64 i64 i64 i64 i64]
   swp rot rot rot swp
 
-fun back_5_2(Int Int Int Int Int) [Int Int Int Int Int]
+fun back_5_2(i64 i64 i64 i64 i64) [i64 i64 i64 i64 i64]
   swp
 
-fun back_6_0(Int Int Int Int Int Int) [Int Int Int Int Int Int]
+fun back_6_0(i64 i64 i64 i64 i64 i64) [i64 i64 i64 i64 i64 i64]
   rot
 
-fun back_6_1(Int Int Int Int Int Int) [Int Int Int Int Int Int]
+fun back_6_1(i64 i64 i64 i64 i64 i64) [i64 i64 i64 i64 i64 i64]
   swp
 
-fun back_6_2(Int Int Int Int Int Int) [Int Int Int Int Int Int]
+fun back_6_2(i64 i64 i64 i64 i64 i64) [i64 i64 i64 i64 i64 i64]
   rot rot
 
-fun relay_2_0(Int Int)
+fun relay_2_0(i64 i64)
   swp swp back_2_0 swp swp swp pass_2_0
 
-fun relay_2_1(Int Int)
+fun relay_2_1(i64 i64)
   swp swp back_2_1 swp swp swp swp pass_2_1
 
-fun relay_3_0(Int Int Int)
+fun relay_3_0(i64 i64 i64)
   rot back_3_0 rot swp swp pass_3_0
 
-fun relay_3_1(Int Int Int)
+fun relay_3_1(i64 i64 i64)
   swp swp rot swp rot back_3_1 rot swp swp rot swp pass_3_1
 
-fun relay_4_0(Int Int Int Int)
+fun relay_4_0(i64 i64 i64 i64)
   rot back_4_0 swp rot pass_4_0
 
-fun relay_4_1(Int Int Int Int)
+fun relay_4_1(i64 i64 i64 i64)
   swp rot rot back_4_1 swp pass_4_1
 
 fun main()

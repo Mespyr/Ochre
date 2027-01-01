@@ -18,6 +18,16 @@ It draws inspiration from Assembly, modernizing and pruning its features for use
 *   **Explicit Memory:** `new()` makes structs and arrays on the heap or in the function's frame.
 *   **Naming Freedom:** Extensive flexibility for naming conventions.
 
+## Integer Types
+
+Signed: `i8` `i16` `i32` `i64`. Unsigned: `u8` `u16` `u32` `u64`. A character is a `u8`, and a string pushes its size as a `u64` and then a `^u8`.
+
+*   A number such as `5` takes the type of what it is used with (`x 5 +`, `5 p @u16`), also through a name, and is an `i64` if nothing decides it. It is an error if it doesn't fit. The 0 or 1 of a comparison or `not` works the same way.
+*   Other types don't mix: `cast()` one of the two values. A cast to a narrower type keeps the low bits.
+*   Arithmetic wraps around at the width of the type.
+*   `/`, the comparisons and `dump` follow the sign of the type. Signed division rounds toward 0, so the remainder of a negative number is negative or 0. Dividing the smallest `i64` by -1 crashes, like dividing by 0.
+*   Numbers written in the source have to fit in an `i64`, so the largest `u64` values can't be written directly (`0 cast(u64) 1 -` is the largest one).
+
 ## Goals
 
 Most think of minimalism in a language as a small feature-set, and while this is true for Ochre and will continue to be pruned, there are other ways we can build upon the idea.
@@ -83,7 +93,7 @@ Options:
 The best way to explain this is to trace one small program through every stage and show what each stage does to it.
 
 ```
-fun f(Int) [Int]
+fun f(i64) [i64]
   dup 3 * swp 5 + +        # f(x) = 3x + (x + 5)
 ```
 

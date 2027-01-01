@@ -42,6 +42,7 @@
 - Branch directly on a comparison: a comparison followed by `cjmp` or `creturn` (with any number of `not` in between) is a `cmp` and a conditional jump instead of making a 0 or 1, testing it and jumping on it. A jump that only jumps over another jump becomes one jump the other way.
 - Make `return` keyword clear stack after checking types in typechecker. Prevents need for popping values off the stack after using a "funcion-ending" keyword. Since `creturn` doesn't always exit, it keeps the values on the stack in the type-checker.
 - Branch directly on `and`/`or` of comparisons (and of `not`s), nested in any way: each comparison is a `cmp` and a conditional jump, and later ones are skipped once the result is decided. Only when the skipped operands are names, numbers and arithmetic on them. Faster when the branches are predictable, but can be slower than before when the data is random.
+- Replace `Int` and `Char` with `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32` and `u64`. Numbers take their type from what they are used with (`i64` otherwise), other types only mix through `cast()`, and arithmetic wraps at the type's width. `/`, comparisons and `dump` follow the sign, so `/` on a negative `i64` is now signed, and `dump` prints negative numbers with a `-`. Strings are a `u64` size and a `^u8`.
 
 ### v0.2.1 Release Notes (2026-10-13)
 - Optimize chained 'mov' instructions to reduce them down to a single instruction.

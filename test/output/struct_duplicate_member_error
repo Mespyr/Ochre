@@ -2,6 +2,6 @@ COMPILE: 1
 STDOUT:
 
 STDERR:
-┌[test/struct_duplicate_member_error.och:3:7]
-│   Char x
-└        ^ struct member 'x' already exists
+┌[test/struct_duplicate_member_error.och:3:5]
+│   u8 x
+└      ^ struct member 'x' already exists

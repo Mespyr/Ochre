@@ -1,10 +1,10 @@
 # check use of ^ symbol in arg stack and ret stack
 # as well as lack of it
 
-fun get_cool_str() [Int ^Char]
+fun get_cool_str() [u64 ^u8]
 	"Hello World!\n"
 
-fun print(Int ^Char)
+fun print(u64 ^u8)
 	1 1 call3 pop
 
 fun main()

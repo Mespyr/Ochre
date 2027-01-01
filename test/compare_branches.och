@@ -3,7 +3,7 @@
 # condition of a cjmp and of a creturn that returns nothing, one, two and five values. The
 # numbers include negative ones, since the comparisons are signed.
 
-fun mask(Int Int) [Int] as(a b)
+fun mask(i64 i64) [i64] as(a b)
   0 as(m)
   a b = cjmp(yes0)
   jmp(done0)
@@ -97,7 +97,7 @@ fun mask(Int Int) [Int] as(a b)
   done17:
   m
 
-fun zero_tests(Int) [Int] as(x)
+fun zero_tests(i64) [i64] as(x)
   0 as(m)
   x not cjmp(z1)
   jmp(zd1)
@@ -116,160 +116,160 @@ fun zero_tests(Int) [Int] as(x)
   zd3:
   m
 
-fun ret0_eq_0(Int Int) as(a b)
+fun ret0_eq_0(i64 i64) as(a b)
   a b = creturn
   a dump
 
-fun ret0_eq_1(Int Int) as(a b)
+fun ret0_eq_1(i64 i64) as(a b)
   a b = not creturn
   a dump
 
-fun ret0_ne_0(Int Int) as(a b)
+fun ret0_ne_0(i64 i64) as(a b)
   a b != creturn
   a dump
 
-fun ret0_ne_1(Int Int) as(a b)
+fun ret0_ne_1(i64 i64) as(a b)
   a b != not creturn
   a dump
 
-fun ret0_lt_0(Int Int) as(a b)
+fun ret0_lt_0(i64 i64) as(a b)
   a b < creturn
   a dump
 
-fun ret0_lt_1(Int Int) as(a b)
+fun ret0_lt_1(i64 i64) as(a b)
   a b < not creturn
   a dump
 
-fun ret0_gt_0(Int Int) as(a b)
+fun ret0_gt_0(i64 i64) as(a b)
   a b > creturn
   a dump
 
-fun ret0_gt_1(Int Int) as(a b)
+fun ret0_gt_1(i64 i64) as(a b)
   a b > not creturn
   a dump
 
-fun ret0_le_0(Int Int) as(a b)
+fun ret0_le_0(i64 i64) as(a b)
   a b <= creturn
   a dump
 
-fun ret0_le_1(Int Int) as(a b)
+fun ret0_le_1(i64 i64) as(a b)
   a b <= not creturn
   a dump
 
-fun ret0_ge_0(Int Int) as(a b)
+fun ret0_ge_0(i64 i64) as(a b)
   a b >= creturn
   a dump
 
-fun ret0_ge_1(Int Int) as(a b)
+fun ret0_ge_1(i64 i64) as(a b)
   a b >= not creturn
   a dump
 
-fun ret1_eq_0(Int Int) [Int] as(a b)
+fun ret1_eq_0(i64 i64) [i64] as(a b)
   100 a b = creturn pop 200
 
-fun ret1_eq_1(Int Int) [Int] as(a b)
+fun ret1_eq_1(i64 i64) [i64] as(a b)
   100 a b = not creturn pop 200
 
-fun ret1_eq_2(Int Int) [Int] as(a b)
+fun ret1_eq_2(i64 i64) [i64] as(a b)
   100 a b = not not creturn pop 200
 
-fun ret1_ne_0(Int Int) [Int] as(a b)
+fun ret1_ne_0(i64 i64) [i64] as(a b)
   100 a b != creturn pop 200
 
-fun ret1_ne_1(Int Int) [Int] as(a b)
+fun ret1_ne_1(i64 i64) [i64] as(a b)
   100 a b != not creturn pop 200
 
-fun ret1_ne_2(Int Int) [Int] as(a b)
+fun ret1_ne_2(i64 i64) [i64] as(a b)
   100 a b != not not creturn pop 200
 
-fun ret1_lt_0(Int Int) [Int] as(a b)
+fun ret1_lt_0(i64 i64) [i64] as(a b)
   100 a b < creturn pop 200
 
-fun ret1_lt_1(Int Int) [Int] as(a b)
+fun ret1_lt_1(i64 i64) [i64] as(a b)
   100 a b < not creturn pop 200
 
-fun ret1_lt_2(Int Int) [Int] as(a b)
+fun ret1_lt_2(i64 i64) [i64] as(a b)
   100 a b < not not creturn pop 200
 
-fun ret1_gt_0(Int Int) [Int] as(a b)
+fun ret1_gt_0(i64 i64) [i64] as(a b)
   100 a b > creturn pop 200
 
-fun ret1_gt_1(Int Int) [Int] as(a b)
+fun ret1_gt_1(i64 i64) [i64] as(a b)
   100 a b > not creturn pop 200
 
-fun ret1_gt_2(Int Int) [Int] as(a b)
+fun ret1_gt_2(i64 i64) [i64] as(a b)
   100 a b > not not creturn pop 200
 
-fun ret1_le_0(Int Int) [Int] as(a b)
+fun ret1_le_0(i64 i64) [i64] as(a b)
   100 a b <= creturn pop 200
 
-fun ret1_le_1(Int Int) [Int] as(a b)
+fun ret1_le_1(i64 i64) [i64] as(a b)
   100 a b <= not creturn pop 200
 
-fun ret1_le_2(Int Int) [Int] as(a b)
+fun ret1_le_2(i64 i64) [i64] as(a b)
   100 a b <= not not creturn pop 200
 
-fun ret1_ge_0(Int Int) [Int] as(a b)
+fun ret1_ge_0(i64 i64) [i64] as(a b)
   100 a b >= creturn pop 200
 
-fun ret1_ge_1(Int Int) [Int] as(a b)
+fun ret1_ge_1(i64 i64) [i64] as(a b)
   100 a b >= not creturn pop 200
 
-fun ret1_ge_2(Int Int) [Int] as(a b)
+fun ret1_ge_2(i64 i64) [i64] as(a b)
   100 a b >= not not creturn pop 200
 
-fun ret2_eq_0(Int Int) [Int Int] as(a b)
+fun ret2_eq_0(i64 i64) [i64 i64] as(a b)
   100 101 a b = creturn pop pop 200 201
 
-fun ret2_eq_1(Int Int) [Int Int] as(a b)
+fun ret2_eq_1(i64 i64) [i64 i64] as(a b)
   100 101 a b = not creturn pop pop 200 201
 
-fun ret2_ne_0(Int Int) [Int Int] as(a b)
+fun ret2_ne_0(i64 i64) [i64 i64] as(a b)
   100 101 a b != creturn pop pop 200 201
 
-fun ret2_ne_1(Int Int) [Int Int] as(a b)
+fun ret2_ne_1(i64 i64) [i64 i64] as(a b)
   100 101 a b != not creturn pop pop 200 201
 
-fun ret2_lt_0(Int Int) [Int Int] as(a b)
+fun ret2_lt_0(i64 i64) [i64 i64] as(a b)
   100 101 a b < creturn pop pop 200 201
 
-fun ret2_lt_1(Int Int) [Int Int] as(a b)
+fun ret2_lt_1(i64 i64) [i64 i64] as(a b)
   100 101 a b < not creturn pop pop 200 201
 
-fun ret2_gt_0(Int Int) [Int Int] as(a b)
+fun ret2_gt_0(i64 i64) [i64 i64] as(a b)
   100 101 a b > creturn pop pop 200 201
 
-fun ret2_gt_1(Int Int) [Int Int] as(a b)
+fun ret2_gt_1(i64 i64) [i64 i64] as(a b)
   100 101 a b > not creturn pop pop 200 201
 
-fun ret2_le_0(Int Int) [Int Int] as(a b)
+fun ret2_le_0(i64 i64) [i64 i64] as(a b)
   100 101 a b <= creturn pop pop 200 201
 
-fun ret2_le_1(Int Int) [Int Int] as(a b)
+fun ret2_le_1(i64 i64) [i64 i64] as(a b)
   100 101 a b <= not creturn pop pop 200 201
 
-fun ret2_ge_0(Int Int) [Int Int] as(a b)
+fun ret2_ge_0(i64 i64) [i64 i64] as(a b)
   100 101 a b >= creturn pop pop 200 201
 
-fun ret2_ge_1(Int Int) [Int Int] as(a b)
+fun ret2_ge_1(i64 i64) [i64 i64] as(a b)
   100 101 a b >= not creturn pop pop 200 201
 
-fun ret5_eq_0(Int Int) [Int Int Int Int Int] as(a b)
+fun ret5_eq_0(i64 i64) [i64 i64 i64 i64 i64] as(a b)
   100 101 102 103 104 a b = creturn pop pop pop pop pop 200 201 202 203 204
 
-fun ret5_ne_0(Int Int) [Int Int Int Int Int] as(a b)
+fun ret5_ne_0(i64 i64) [i64 i64 i64 i64 i64] as(a b)
   100 101 102 103 104 a b != creturn pop pop pop pop pop 200 201 202 203 204
 
-fun ret5_lt_0(Int Int) [Int Int Int Int Int] as(a b)
+fun ret5_lt_0(i64 i64) [i64 i64 i64 i64 i64] as(a b)
   100 101 102 103 104 a b < creturn pop pop pop pop pop 200 201 202 203 204
 
-fun ret5_gt_0(Int Int) [Int Int Int Int Int] as(a b)
+fun ret5_gt_0(i64 i64) [i64 i64 i64 i64 i64] as(a b)
   100 101 102 103 104 a b > creturn pop pop pop pop pop 200 201 202 203 204
 
-fun ret5_le_0(Int Int) [Int Int Int Int Int] as(a b)
+fun ret5_le_0(i64 i64) [i64 i64 i64 i64 i64] as(a b)
   100 101 102 103 104 a b <= creturn pop pop pop pop pop 200 201 202 203 204
 
-fun ret5_ge_0(Int Int) [Int Int Int Int Int] as(a b)
+fun ret5_ge_0(i64 i64) [i64 i64 i64 i64 i64] as(a b)
   100 101 102 103 104 a b >= creturn pop pop pop pop pop 200 201 202 203 204
 
 fun main()

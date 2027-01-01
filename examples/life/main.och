@@ -14,8 +14,8 @@ import "input.och"
 
 # Draws, waits for a key or the next generation, and does what it is told, until 'q'.
 fun play(^Life ^Out) as(life out)
-  new(local Char:16) as(input)
-  new(local Int) as(poll_fd)
+  new(local u8:16) as(input)
+  new(local i64) as(poll_fd)
   0 as(next_step) # when the next generation is due
 
   loop:
@@ -41,7 +41,7 @@ fun play(^Life ^Out) as(life out)
     jmp(loop)
 
 fun main()
-  new(local Char:64) as(saved) # the settings of the terminal, to put back
+  new(local u8:64) as(saved) # the settings of the terminal, to put back
 
   saved Term.raw cjmp(is_terminal)
     "life needs a terminal to run in\n" 2 1 call3 pop
@@ -54,7 +54,7 @@ fun main()
   rows 6 - MAX_HEIGHT min as(h)
 
   new(Out) as(out)
-  new(Char:FRAME_CAPACITY) out @Out.data
+  new(u8:FRAME_CAPACITY) out @Out.data
   w h Life.new as(life)
   3 life Life.stamp # start paused with an R-pentomino
 

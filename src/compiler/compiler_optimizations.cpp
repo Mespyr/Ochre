@@ -77,7 +77,7 @@ void Compiler::remove_dead_register_writes() {
             }
 
             const Argument* dst = inst.arguments.empty() ? nullptr : &inst.arguments.front();
-            bool writes_one_register = inst.type == Instruction::Type::MOV &&
+            bool            writes_one_register = inst.type == Instruction::Type::MOV &&
                                        dst->type == Argument::Type::REGISTER &&
                                        !dst->read_pointer && !is_partial_register(dst->reg_value);
             if (writes_one_register && !(live & reg_bit(dst->reg_value))) {
@@ -104,6 +104,7 @@ bool operand_is_only_read(Instruction::Type type, std::size_t index) {
     switch (type) {
     case Instruction::Type::MOV:
     case Instruction::Type::MOVZX:
+    case Instruction::Type::EXTEND:
     case Instruction::Type::LEA:
     case Instruction::Type::ADD:
     case Instruction::Type::SUB:
@@ -115,9 +116,12 @@ bool operand_is_only_read(Instruction::Type type, std::size_t index) {
     case Instruction::Type::CMOVL:
     case Instruction::Type::CMOVGE:
     case Instruction::Type::CMOVLE:
-    case Instruction::Type::CMOVNE: return index == 1;
+    case Instruction::Type::CMOVNE:
+    case Instruction::Type::CMOVCC: return index == 1;
     case Instruction::Type::CMP:
     case Instruction::Type::TEST:
+    case Instruction::Type::STORE:
+    case Instruction::Type::IDIV:
     case Instruction::Type::DIV: return true;
     default: return false;
     }

@@ -1,4 +1,4 @@
-fun print2(Int Int)
+fun print2(i64 i64)
 	dump dump
 
 fun main()

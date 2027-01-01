@@ -20,7 +20,7 @@
   '("jmp" "cjmp"))
 
 (defconst ochre-types
-  '("Int" "Char"))
+  '("i8" "i16" "i32" "i64" "u8" "u16" "u32" "u64"))
 
 (defconst ochre-highlights
   `(("\\_<&[^[:space:]\n]+"                 . font-lock-variable-name-face)

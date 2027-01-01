@@ -1,10 +1,10 @@
 struct test_struct
-  Int x Int y
+  i64 x i64 y
 
 fun main()
-  new(Char:10) delete
-  new(^Char:10) delete
-  new(^Int:10) delete
-  new(^^Int:10) delete
+  new(u8:10) delete
+  new(^u8:10) delete
+  new(^i64:10) delete
+  new(^^i64:10) delete
   new(test_struct:10) delete
   new(^test_struct:10) delete

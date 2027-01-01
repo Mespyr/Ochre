@@ -1,5 +1,5 @@
-fun mod(Int Int) [Int] / swp pop
-fun func(Int) [Int]
+fun mod(i64 i64) [i64] / swp pop
+fun func(i64) [i64]
   dup 2 mod 0 = creturn pop 67
 
 fun main()

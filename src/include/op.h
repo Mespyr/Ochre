@@ -13,6 +13,8 @@ class Op {
   public:
     enum class Mode {
         BIT_8,
+        BIT_16,
+        BIT_32,
         BIT_64,
         STRUCT,
     };
@@ -120,4 +122,9 @@ class Op {
     int64_t     int_operand_2 = 0;
     std::string str_operand;
     Mode        mode = Mode::BIT_64;
+
+    // The integer type an op works on: how wide it is, and whether it has a sign. The type checker
+    // sets it for arithmetic, comparisons, casts and dump, the parser for reads.
+    int  bits = 64;
+    bool is_signed = false;
 };

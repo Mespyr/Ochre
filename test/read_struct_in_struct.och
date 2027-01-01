@@ -1,7 +1,7 @@
 struct String
-  Int size ^Char data
+  u64 size ^u8 data
 struct Row
-  String row Int repeat
+  String row i64 repeat
 
 fun main()
 	new(local Row) as(row1)

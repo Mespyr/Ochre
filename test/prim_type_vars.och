@@ -1,7 +1,7 @@
 fun main()
-	new(local Int) as(count)  # count is a pointer to an integer
-	0 count @Int
+	new(local i64) as(count)  # count is a pointer to an integer
+	0 count @i64
 
-	count &Int dump
-	count &Int 1 + count @Int
-	count &Int dump
+	count &i64 dump
+	count &i64 1 + count @i64
+	count &i64 dump

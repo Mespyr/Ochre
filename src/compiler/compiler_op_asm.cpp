@@ -3,15 +3,17 @@
 void Compiler::gen_op_asm(const Op& op, int func_addr) {
     switch (op.type) {
     case Op::Type::DUMP: {
-        asmp.uses_dump = true;
+        asmp.uses_dump = true;  // dump_signed ends in it
+        if (op.is_signed) asmp.uses_dump_signed = true;
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RDI)));
-        asmp.new_inst(asmp.inst_call("dump"));
+        asmp.new_inst(asmp.inst_call(op.is_signed ? "dump_signed" : "dump"));
     } break;
 
     case Op::Type::PLUS: {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_add(Argument(Register::RBX), Argument(Register::RAX)));
+        gen_wrap(op, Register::RBX);
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
     } break;
 
@@ -19,6 +21,7 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_sub(Argument(Register::RBX), Argument(Register::RAX)));
+        gen_wrap(op, Register::RBX);
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RBX)));
     } break;
 
@@ -26,14 +29,21 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_imul(Argument(Register::RAX), Argument(Register::RBX)));
+        gen_wrap(op, Register::RAX);
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
     } break;
 
     case Op::Type::DIV: {
-        asmp.new_inst(asmp.inst_mov(Argument(Register::RDX), Argument(0)));
+        if (!op.is_signed) asmp.new_inst(asmp.inst_mov(Argument(Register::RDX), Argument(0)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
-        asmp.new_inst(asmp.inst_div(Argument(Register::RBX)));
+        if (op.is_signed) {
+            asmp.new_inst(asmp.inst_cqo());
+            asmp.new_inst(asmp.inst_idiv(Argument(Register::RBX)));
+        } else
+            asmp.new_inst(asmp.inst_div(Argument(Register::RBX)));
+        gen_wrap(op, Register::RAX);
+        gen_wrap(op, Register::RDX);
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RDX)));
     } break;
@@ -54,7 +64,11 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_cmp(Argument(Register::RAX), Argument(Register::RBX)));
-        asmp.new_inst(asmp.inst_cmovg(Argument(Register::RCX), Argument(Register::RDX)));
+        if (op.is_signed)
+            asmp.new_inst(asmp.inst_cmovg(Argument(Register::RCX), Argument(Register::RDX)));
+        else
+            asmp.new_inst(asmp.inst_cmovcc(as_unsigned(Condition::GT), Argument(Register::RCX),
+                                           Argument(Register::RDX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RCX)));
     } break;
 
@@ -64,7 +78,11 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_cmp(Argument(Register::RAX), Argument(Register::RBX)));
-        asmp.new_inst(asmp.inst_cmovl(Argument(Register::RCX), Argument(Register::RDX)));
+        if (op.is_signed)
+            asmp.new_inst(asmp.inst_cmovl(Argument(Register::RCX), Argument(Register::RDX)));
+        else
+            asmp.new_inst(asmp.inst_cmovcc(as_unsigned(Condition::LT), Argument(Register::RCX),
+                                           Argument(Register::RDX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RCX)));
     } break;
 
@@ -74,7 +92,11 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_cmp(Argument(Register::RAX), Argument(Register::RBX)));
-        asmp.new_inst(asmp.inst_cmovge(Argument(Register::RCX), Argument(Register::RDX)));
+        if (op.is_signed)
+            asmp.new_inst(asmp.inst_cmovge(Argument(Register::RCX), Argument(Register::RDX)));
+        else
+            asmp.new_inst(asmp.inst_cmovcc(as_unsigned(Condition::GE), Argument(Register::RCX),
+                                           Argument(Register::RDX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RCX)));
     } break;
 
@@ -84,7 +106,11 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_cmp(Argument(Register::RAX), Argument(Register::RBX)));
-        asmp.new_inst(asmp.inst_cmovle(Argument(Register::RCX), Argument(Register::RDX)));
+        if (op.is_signed)
+            asmp.new_inst(asmp.inst_cmovle(Argument(Register::RCX), Argument(Register::RDX)));
+        else
+            asmp.new_inst(asmp.inst_cmovcc(as_unsigned(Condition::LE), Argument(Register::RCX),
+                                           Argument(Register::RDX)));
         asmp.new_inst(asmp.inst_data_push(Argument(Register::RCX)));
     } break;
 
@@ -322,7 +348,13 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
         asmp.new_inst(asmp.inst_call("heap_delete"));
     } break;
 
-    case Op::Type::TYPE_CAST: break;  // nothing needed to do!
+    // a value is already extended to 64 bits, so only a cast to a narrower type changes it
+    case Op::Type::TYPE_CAST: {
+        if (op.bits == 64) break;
+        asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
+        gen_wrap(op, Register::RAX);
+        asmp.new_inst(asmp.inst_data_push(Argument(Register::RAX)));
+    } break;
 
     case Op::Type::FUNCTION_CALL: {
         const Function& callee = program.functions.at(op.str_operand);
@@ -372,4 +404,11 @@ void Compiler::gen_op_asm(const Op& op, int func_addr) {
                                        ") shouldn't be passed into compiling stage");
         exit(1);
     }
+}
+
+// Values on the stack are always extended to 64 bits the way their type says: with the sign for
+// i8 i16 i32, with zeros for u8 u16 u32. A result that can be out of range is cut down again.
+void Compiler::gen_wrap(const Op& op, Register reg) {
+    if (op.bits < 64)
+        asmp.new_inst(asmp.inst_extend(Argument(reg), Argument(reg), op.bits, op.is_signed));
 }

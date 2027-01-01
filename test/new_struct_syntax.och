@@ -1,12 +1,12 @@
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
 struct Object
-  Int int_val
+  i64 int_val
   String str_val
 
-fun String_init(Int ^Char) [^String]
+fun String_init(u64 ^u8) [^String]
   new(String) swp over @String.data
    swp over @String.size
 

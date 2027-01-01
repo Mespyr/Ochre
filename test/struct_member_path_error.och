@@ -1,4 +1,4 @@
 struct Foo
-  Int x
+  i64 x
 fun main()
   new(Foo) &Foo.x.y dump

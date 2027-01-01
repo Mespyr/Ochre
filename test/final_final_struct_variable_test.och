@@ -1,18 +1,18 @@
 struct Rectangle
-  Int width
-  Int height
+  i64 width
+  i64 height
 
-fun print(Int ^Char)
+fun print(u64 ^u8)
 	1 1 call3 pop
 
-fun scale(Int ^Rectangle)
+fun scale(i64 ^Rectangle)
 	new(local ^Rectangle) as(r) r @^Rectangle
-	new(local Int) as(deg) deg @Int
+	new(local i64) as(deg) deg @i64
 
-	r &^Rectangle &Rectangle.width deg &Int *
+	r &^Rectangle &Rectangle.width deg &i64 *
 	r &^Rectangle @Rectangle.width
 
-	r &^Rectangle &Rectangle.height deg &Int *
+	r &^Rectangle &Rectangle.height deg &i64 *
 	r &^Rectangle @Rectangle.height
 
 fun display(^Rectangle)
@@ -31,7 +31,7 @@ fun display(^Rectangle)
 		1 + jmp(height_loop)
 	end_height_loop: pop
 
-fun area(^Rectangle) [Int]
+fun area(^Rectangle) [i64]
 	dup &Rectangle.width swp &Rectangle.height *
 
 fun main()

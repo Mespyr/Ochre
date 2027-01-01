@@ -1,5 +1,5 @@
 struct Str
-  Int size ^Char data
+  u64 size ^u8 data
 
 fun main()
 	new(local Str) as(s)

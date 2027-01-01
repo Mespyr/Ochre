@@ -1,15 +1,15 @@
 # experiment with diffeent structs
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
 struct TwoCount
-  Int c1
-  Int c2
+  i64 c1
+  i64 c2
 
 struct TwoChars
-  Char c1
-  Char c2
+  u8 c1
+  u8 c2
 
 fun main()
 	new(local String) as(name)
@@ -27,7 +27,7 @@ fun main()
 	two_count &TwoCount.c2 dump
 
 	new(local TwoChars) as(2c)
-	69 cast(Char) 2c @TwoChars.c1
-	65 cast(Char) 2c @TwoChars.c2
+	69 cast(u8) 2c @TwoChars.c1
+	65 cast(u8) 2c @TwoChars.c2
 	2c &TwoChars.c1 dump
 	2c &TwoChars.c2 dump

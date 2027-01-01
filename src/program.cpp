@@ -1,5 +1,6 @@
 #include "include/program.h"
 
+#include <array>
 #include <utility>
 
 #include "include/error.h"
@@ -65,24 +66,53 @@ std::pair<LangType, int> struct_member_offset(const Op&                         
     return {type, offset};
 }
 
-std::string prim_type_name(LangPrimType type) {
-    switch (type) {
-    case TYPE_INT: return "Int"; break;
-    case TYPE_CHAR: return "Char"; break;
-    case PRIM_TYPES_COUNT:
-        print_error("DONT PASS PRIM_TYPES_COUNT INTO prim_type_name(LangPrimType)");
-        exit(1);
-    }
-    exit(1);
+namespace {
+
+struct PrimType {
+    const char* name;
+    int         bits;
+    bool        is_signed;
+};
+
+// in the order of LangPrimType
+constexpr std::array<PrimType, PRIM_TYPES_COUNT> PRIM_TYPES = {{{"i8", 8, true},
+                                                                {"i16", 16, true},
+                                                                {"i32", 32, true},
+                                                                {"i64", 64, true},
+                                                                {"u8", 8, false},
+                                                                {"u16", 16, false},
+                                                                {"u32", 32, false},
+                                                                {"u64", 64, false}}};
+
+const PrimType* find_prim_type(const std::string& name) {
+    for (const PrimType& type : PRIM_TYPES)
+        if (name == type.name) return &type;
+    return nullptr;
 }
 
-int sizeof_type(const LangType& type, const std::map<std::string, Struct>& structs) {
-    static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in sizeof_type()");
+}  // namespace
 
+std::string prim_type_name(LangPrimType type) { return PRIM_TYPES.at(type).name; }
+
+int sizeof_type(const LangType& type, const std::map<std::string, Struct>& structs) {
     if (is_pointer(type)) return 8;
-    if (type.base_type == prim_type_name(TYPE_CHAR)) return 1;
-    if (type.base_type == prim_type_name(TYPE_INT)) return 8;
+    if (const PrimType* prim = find_prim_type(type.base_type)) return prim->bits / 8;
     return structs.at(type.base_type).size;
+}
+
+bool is_signed_type(const LangType& t) {
+    const PrimType* prim = find_prim_type(t.base_type);
+    return !is_pointer(t) && prim && prim->is_signed;
+}
+
+bool literals_fit(const LangType& t, int64_t min, int64_t max) {
+    const PrimType* prim = find_prim_type(t.base_type);
+    if (is_pointer(t) || !prim) return false;
+    if (prim->bits == 64) return prim->is_signed || min >= 0;
+
+    const int64_t values = int64_t{1} << prim->bits;
+    if (prim->is_signed) return min >= -values / 2 && max < values / 2;
+    return min >= 0 && max < values;
 }
 
 bool types_equal(const LangType& a, const LangType& b) {
@@ -90,16 +120,11 @@ bool types_equal(const LangType& a, const LangType& b) {
 }
 
 bool is_prim_type(const std::string& t) {
-    static_assert(PRIM_TYPES_COUNT == 2, "unhandled prim types in is_prim_type(std::string)");
-
-    std::string base_t = parse_type_str(t).first;
-    if (base_t == prim_type_name(TYPE_INT) || base_t == prim_type_name(TYPE_CHAR)) return true;
-
-    return false;
+    return find_prim_type(parse_type_str(t).first) != nullptr;
 }
 
 bool is_prim_type_int(const LangType& t) {
-    return (t.ptr_to_trace == 0 && (t.base_type == prim_type_name(TYPE_INT)));
+    return !is_pointer(t) && find_prim_type(t.base_type) != nullptr;
 }
 
 bool is_pointer(const LangType& t) { return (t.ptr_to_trace > 0); }

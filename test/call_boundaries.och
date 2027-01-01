@@ -1,22 +1,22 @@
 # Up to six arguments and four results are passed in registers, more of them in memory: functions
 # on both sides of each boundary, with values underneath the call that have to survive it, and
 # the result of one call used as the arguments of the next.
-fun sum6(Int Int Int Int Int Int) [Int]
+fun sum6(i64 i64 i64 i64 i64 i64) [i64]
   + + + + +
 
-fun sum7(Int Int Int Int Int Int Int) [Int]
+fun sum7(i64 i64 i64 i64 i64 i64 i64) [i64]
   + + + + + +
 
-fun weigh6(Int Int Int Int Int Int) [Int] as(a b c d e f)
+fun weigh6(i64 i64 i64 i64 i64 i64) [i64] as(a b c d e f)
   a  b 2 * +  c 3 * +  d 4 * +  e 5 * +  f 6 * +
 
-fun weigh7(Int Int Int Int Int Int Int) [Int] as(a b c d e f g)
+fun weigh7(i64 i64 i64 i64 i64 i64 i64) [i64] as(a b c d e f g)
   a  b 2 * +  c 3 * +  d 4 * +  e 5 * +  f 6 * +  g 7 * +
 
-fun spread4(Int) [Int Int Int Int]
+fun spread4(i64) [i64 i64 i64 i64]
   dup 1 + dup 1 + dup 1 +
 
-fun spread5(Int) [Int Int Int Int Int]
+fun spread5(i64) [i64 i64 i64 i64 i64]
   dup 1 + dup 1 + dup 1 + dup 1 +
 
 fun main()

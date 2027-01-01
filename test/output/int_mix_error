@@ -1,0 +1,13 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/int_mix_error.och:3:25]
+│   1 cast(u8) 1 cast(u64) + dump
+└                          ^ invalid types for operation '+' (addition) (u8, u64)
+┌[test/int_mix_error.och:3:4]
+│   1 cast(u8) 1 cast(u64) + dump
+└     ^^^^ NOTE: first value pushed here (u8)
+┌[test/int_mix_error.och:3:15]
+│   1 cast(u8) 1 cast(u64) + dump
+└                ^^^^ NOTE: second value pushed here (u64)

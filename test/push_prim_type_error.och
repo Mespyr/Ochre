@@ -1,6 +1,6 @@
 fun main()
-	new(local Int) as(n)
+	new(local i64) as(n)
 	
-	n &Int 12 = dump
+	n &i64 12 = dump
 
 	n 12 = dump

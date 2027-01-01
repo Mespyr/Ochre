@@ -1,12 +1,12 @@
 const SIZE 20000
 # 1 if the page 'offset' bytes into the allocation is mapped (msync fails if it isn't)
-fun mapped(Int) [Int]
+fun mapped(i64) [i64]
   4096 / pop 4096 * as(page)
   1 1 page 26 call3 0 =
 
 fun main()
-  new(Char:SIZE) as(big)
-  big cast(Int) 16384 + as(far)
+  new(u8:SIZE) as(big)
+  big cast(i64) 16384 + as(far)
   far mapped dump
   big delete
   far mapped dump

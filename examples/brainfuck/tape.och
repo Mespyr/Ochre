@@ -1,13 +1,13 @@
 import "util.och"
 
 struct Tape
-  Int  feed_ptr
-  Int  size
-  ^Int feed
+  i64  feed_ptr
+  i64  size
+  ^i64 feed
 
-fun Tape.new(Int) [^Tape]
+fun Tape.new(i64) [^Tape]
   new(Tape) as(size tape)
-  size 8 * alloc cast(^Int) tape @Tape.feed
+  size 8 * alloc cast(^i64) tape @Tape.feed
   0 tape @Tape.feed_ptr
   size tape @Tape.size
   tape
@@ -16,29 +16,30 @@ fun Tape.close(^Tape)
   dup &Tape.feed delete
   delete
 
-fun Tape.cell(^Tape) [^Int] as(tape)
+fun Tape.cell(^Tape) [^i64] as(tape)
   tape &Tape.feed_ptr 8 * tape &Tape.feed inc_ptr
 
-fun Tape.get(^Tape) [Int] Tape.cell &Int
+fun Tape.get(^Tape) [i64] Tape.cell &i64
 
 fun Tape.plus(^Tape)
   Tape.cell as(cell)
-  cell &Int 1 + 256 modulo cell @Int
+  cell &i64 1 + 256 modulo cell @i64
 
 fun Tape.minus(^Tape)
   Tape.cell as(cell)
-  cell &Int 1 - 256 modulo cell @Int
+  cell &i64 255 + 256 modulo cell @i64   # + 255 is - 1, without going below 0
 
-fun Tape.shift_by(Int ^Tape) as(tape)
+fun Tape.shift_by(i64 ^Tape) as(tape)
   tape &Tape.feed_ptr +
+  tape &Tape.size +                # keep it from going below 0
   tape &Tape.size modulo tape @Tape.feed_ptr
 
 fun Tape.print(^Tape)
-  new(local Char) as(c)
-  Tape.get cast(Char) c @Char
+  new(local u8) as(c)
+  Tape.get cast(u8) c @u8
   1 c 1 1 call3 pop
 
 fun Tape.read(^Tape)
-  new(local Char) as(tape c)
+  new(local u8) as(tape c)
   1 c 0 0 call3 pop
-  c &Char cast(Int) tape Tape.cell @Int
+  c &u8 cast(i64) tape Tape.cell @i64

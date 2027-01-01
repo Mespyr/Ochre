@@ -1,5 +1,5 @@
 # Eight hot names and four registers: the names without one stay in the frame, and both kinds
-# work on each other. The numbers wrap around, like every Int.
+# work on each other. The numbers wrap around, like every i64.
 fun main()
   1 as(a)
   2 as(b)

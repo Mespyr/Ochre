@@ -1,5 +1,5 @@
 # A name is rebound while its old value is still on the stack, and names are swapped through it.
-fun fib(Int) [Int] as(n)
+fun fib(i64) [i64] as(n)
   0 as(a)
   1 as(b)
   loop:

@@ -1,4 +1,4 @@
 struct Foo
-  Int x
-  Char x
+  i64 x
+  u8 x
 fun main()

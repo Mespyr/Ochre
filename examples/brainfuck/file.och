@@ -2,7 +2,7 @@ import "util.och"
 
 # wrapper for a file descriptor
 struct File
-  Int fd
+  i64 fd
 
 # syscalls used
 const SYS_read 0
@@ -15,7 +15,7 @@ const AT_FDCWD -100
 
 # returns a File struct with a file descriptor
 # if it fails to open the file, retuns a Null File (0)
-fun File.open(^Char) [^File] as(name)
+fun File.open(^u8) [^File] as(name)
   0 O_RDONLY name AT_FDCWD SYS_openat call4 as(fd)
   fd 0 >= cjmp(make_file_struct)
     0 cast(^File) return
@@ -29,15 +29,15 @@ fun File.open(^Char) [^File] as(name)
 # the file size
 fun File.read(^File) [^String]
   &File.fd as(fd)
-  new(local Char:144) as(stat)
+  new(local u8:144) as(stat)
   stat fd SYS_fstat call2 pop # fstat on file descriptor
-  stat cast(Int) 48 + cast(^Int) &Int as(size) # get to size offset
-  size alloc cast(Int) as(buf) # allocate buffer to read file
+  stat cast(i64) 48 + cast(^i64) &i64 as(size) # get to size offset
+  size alloc cast(i64) as(buf) # allocate buffer to read file
   0 as(total_read) loop:
     size total_read - buf total_read + fd SYS_read call3
 	total_read + as(total_read)
 	total_read size != cjmp(loop)
-  size buf cast(^Char) String.new
+  size cast(u64) buf cast(^u8) String.new
 
 # closes the file descriptor and deletes the struct
 fun File.close(^File)

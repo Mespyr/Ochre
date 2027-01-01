@@ -1,4 +1,4 @@
-fun sum(Int) [Int]
+fun sum(i64) [i64]
   as(n)
   0 as(total)
   n 0 = cjmp(done)

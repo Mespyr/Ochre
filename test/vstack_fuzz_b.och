@@ -1,26 +1,26 @@
-fun f0(Int Int) [Int]
-	new(local Int) as(v0)
-	0 v0 @Int
+fun f0(i64 i64) [i64]
+	new(local i64) as(v0)
+	0 v0 @i64
 	creturn
 	-1 /
 	pop
 
-fun f1(Int Int) [Int]
-	new(local Int) as(v0)
-	new(local Int) as(v1)
-	0 v0 @Int
-	0 v1 @Int
+fun f1(i64 i64) [i64]
+	new(local i64) as(v0)
+	new(local i64) as(v1)
+	0 v0 @i64
+	0 v1 @i64
 	and
-	v0 &Int
-	v0 @Int
-	v0 @Int
-	2 v1 @Int
+	v0 &i64
+	v0 @i64
+	v0 @i64
+	2 v1 @i64
 	loop1:
 		2147483647
 		dump
 		3
 		dump
-		v1 &Int 1 - dup v1 @Int
+		v1 &i64 1 - dup v1 @i64
 		cjmp(loop1)
 	7
 	not
@@ -30,12 +30,12 @@ fun f1(Int Int) [Int]
 	dump
 
 fun main()
-	new(local Int) as(v0)
-	new(local Int) as(v1)
-	new(local Int) as(v2)
-	0 v0 @Int
-	0 v1 @Int
-	0 v2 @Int
+	new(local i64) as(v0)
+	new(local i64) as(v1)
+	new(local i64) as(v2)
+	0 v0 @i64
+	0 v1 @i64
+	0 v2 @i64
 	-7
 	4294967296 /
 	cjmp(then2)
@@ -52,34 +52,34 @@ fun main()
 		dump
 	end2:
 	100
-	1 v1 @Int
+	1 v1 @i64
 	loop3:
 		f0
 		pop
 		7
 		255
-		v1 &Int 1 - dup v1 @Int
+		v1 &i64 1 - dup v1 @i64
 		cjmp(loop3)
 	-2147483648
-	v0 &Int
-	3 v2 @Int
+	v0 &i64
+	3 v2 @i64
 	loop4:
 		rot
 		2
 		dump
-		v2 &Int 1 - dup v2 @Int
+		v2 &i64 1 - dup v2 @i64
 		cjmp(loop4)
 	f1
 	65536
 	+
 	dup
 	3 /
-	v0 @Int
+	v0 @i64
 	dup
-	v0 @Int
+	v0 @i64
 	dup
 	rot
-	v0 &Int
+	v0 &i64
 	dump
 	pop
 	pop

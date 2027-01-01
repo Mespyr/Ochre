@@ -1,4 +1,4 @@
-fun print(Int ^Char)
+fun print(u64 ^u8)
   1 1 call3 pop
 
 fun main()

@@ -6,7 +6,12 @@ Op::Mode Parser::access_mode(const LangType& type) const {
     // a pointer, whether to a primitive or a struct
     if (is_pointer(type)) return Op::Mode::BIT_64;
     if (program.structs.contains(type.base_type)) return Op::Mode::STRUCT;
-    return sizeof_type(type, program.structs) == 1 ? Op::Mode::BIT_8 : Op::Mode::BIT_64;
+    switch (sizeof_type(type, program.structs)) {
+    case 1: return Op::Mode::BIT_8;
+    case 2: return Op::Mode::BIT_16;
+    case 4: return Op::Mode::BIT_32;
+    default: return Op::Mode::BIT_64;
+    }
 }
 
 void Parser::parse_memory_access(Op op, Function& func) {
@@ -45,6 +50,7 @@ void Parser::parse_memory_access(Op op, Function& func) {
         }
         op.type = setting ? Op::Type::SET_PTR : Op::Type::READ_PTR;
         op.int_operand_2 = sizeof_type(type, program.structs);  // size of a copied struct
+        op.is_signed = is_signed_type(type);
     } else {
         if (is_pointer(type)) {
             print_error_at_loc(op.loc, "'" + path.front() + "' doesn't have any members");
@@ -53,6 +59,7 @@ void Parser::parse_memory_access(Op op, Function& func) {
         const std::pair<LangType, int> member = struct_member_offset(op, program.structs);
         op.type = setting ? Op::Type::SET_PTR_STRUCT_MEMBER : Op::Type::READ_PTR_STRUCT_MEMBER;
         op.mode = access_mode(member.first);
+        op.is_signed = is_signed_type(member.first);
         op.int_operand = member.second;  // offset of the member from the struct's pointer
         op.int_operand_2 = sizeof_type(member.first, program.structs);
     }

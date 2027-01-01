@@ -1,5 +1,5 @@
 struct String
-  Int size ^Char data
+  u64 size ^u8 data
 
 fun print(^String)
 	new(local String) as(s) s @String # copy string on stack to s

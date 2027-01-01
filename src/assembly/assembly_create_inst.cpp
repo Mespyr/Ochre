@@ -131,3 +131,31 @@ Instruction AssemblyProgram::inst_call(std::string func_name) {
 Instruction AssemblyProgram::inst_syscall() { return Instruction(Instruction::Type::SYSCALL); }
 
 Instruction AssemblyProgram::inst_ret() { return Instruction(Instruction::Type::RET); }
+
+Instruction AssemblyProgram::inst_idiv(Argument arg) {
+    return inst_1_arity_backend(Instruction::Type::IDIV, std::move(arg));
+}
+
+Instruction AssemblyProgram::inst_cqo() { return Instruction(Instruction::Type::CQO); }
+
+Instruction AssemblyProgram::inst_extend(Argument dst, Argument src, int bits, bool sign_extend) {
+    Instruction inst =
+        inst_2_arity_backend(Instruction::Type::EXTEND, std::move(dst), std::move(src));
+    inst.bits = bits;
+    inst.sign_extend = sign_extend;
+    return inst;
+}
+
+Instruction AssemblyProgram::inst_store(Argument dst, Argument src, int bits) {
+    Instruction inst =
+        inst_2_arity_backend(Instruction::Type::STORE, std::move(dst), std::move(src));
+    inst.bits = bits;
+    return inst;
+}
+
+Instruction AssemblyProgram::inst_cmovcc(Condition condition, Argument arg1, Argument arg2) {
+    Instruction inst =
+        inst_2_arity_backend(Instruction::Type::CMOVCC, std::move(arg1), std::move(arg2));
+    inst.condition = condition;
+    return inst;
+}

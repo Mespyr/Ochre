@@ -27,9 +27,12 @@ void TypeChecker::handle_arithmetic_op(const Op& op) {
     LangType b = std::move(type_stack.back());
     type_stack.pop_back();
 
-    if (is_prim_type_int(a) && is_prim_type_int(b)) {
-        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
-        if (op.type == Op::Type::DIV) type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
+    if (is_integer(a) && is_integer(b) && unify(b, a)) {
+        resolve(b);
+        b.loc = op.loc;
+        op_types.emplace_back(idx, b);
+        type_stack.push_back(b);
+        if (op.type == Op::Type::DIV) type_stack.push_back(b);
     } else {
         print_invalid_combination_of_types_error(op.loc, {b, a}, Op::symbols_map.at(op.type),
                                                  fullname);
@@ -70,9 +73,19 @@ void TypeChecker::handle_comparison_op(const Op& op) {
     LangType b = std::move(type_stack.back());
     type_stack.pop_back();
 
-    if (types_equal(a, b))
-        type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
-    else {
+    // 'and' and 'or' work on the bits of two integers and give the same type
+    const bool bitwise = op.type == Op::Type::AND || op.type == Op::Type::OR;
+    if ((!bitwise || (is_integer(a) && is_integer(b))) && unify(b, a)) {
+        resolve(a);
+        resolve(b);
+        if (bitwise) {
+            b.loc = op.loc;
+            type_stack.push_back(b);
+        } else {
+            op_types.emplace_back(idx, b);
+            type_stack.push_back(new_literal(op.loc, 0, 1));
+        }
+    } else {
         print_invalid_combination_of_types_error(op.loc, {b, a}, Op::symbols_map.at(op.type),
                                                  fullname);
         print_note_at_loc(b.loc, "first argument found here (" + human_readable_type(b) + ")");
@@ -110,11 +123,11 @@ void TypeChecker::handle_syscall_op(const Op& op) {
     type_stack.pop_back();
     for (std::size_t i = 1; i < stack_size; i++) type_stack.pop_back();
 
-    if (!is_prim_type_int(a)) {
-        print_invalid_type_error(op.loc, prim_type_name(TYPE_INT), human_readable_type(a),
+    if (!is_integer(a) || !unify(a, LangType(op.loc, prim_type_name(TYPE_I64), 0))) {
+        print_invalid_type_error(op.loc, prim_type_name(TYPE_I64), human_readable_type(a),
                                  Op::symbols_map.at(op.type));
         print_note_at_loc(a.loc, "syscall number pushed here (" + human_readable_type(a) + ")");
         exit(1);
     }
-    type_stack.emplace_back(op.loc, prim_type_name(TYPE_INT), 0);
+    type_stack.emplace_back(op.loc, prim_type_name(TYPE_I64), 0);
 }

@@ -1,6 +1,6 @@
 # Every level keeps five hot names (four get a register), calls itself in the middle of using
 # them, and uses them again after the call: the callee has to give the registers back untouched.
-fun mix(Int) [Int] as(depth)
+fun mix(i64) [i64] as(depth)
   0 depth 0 = creturn pop
 
   depth as(a)                          # different in every level, so that a register that was

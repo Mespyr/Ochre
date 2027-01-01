@@ -52,6 +52,8 @@ void TypeChecker::check_function() {
     name_types.clear();
     label_stack_states.clear();
     jump_op_stack_states.clear();
+    literals.clear();
+    op_types.clear();
     idx = 0;
 
     for (const LangType& t : function->signature.argument_stack) type_stack.push_back(t);
@@ -85,5 +87,6 @@ void TypeChecker::check_function() {
         }
     }
 
+    set_op_types();
     check_names_are_set();
 }

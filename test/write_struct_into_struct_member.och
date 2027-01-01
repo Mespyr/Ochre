@@ -1,7 +1,7 @@
 struct String
-  Int size ^Char data
+  u64 size ^u8 data
 struct Person
-  String name Int age
+  String name i64 age
 
 fun main()
 	new(local Person) as(finn)

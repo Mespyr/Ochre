@@ -37,6 +37,22 @@ constexpr const char* DUMP_ROUTINE = R"(dump:
 	add rsp, 40
 	ret)";
 
+// prints rdi as a signed integer: the sign, then what is left like an unsigned one
+constexpr const char* DUMP_SIGNED_ROUTINE = R"(dump_signed:
+	test rdi, rdi
+	jns dump
+	push rdi
+	push 45
+	mov rax, 1
+	mov rdi, 1
+	mov rsi, rsp
+	mov rdx, 1
+	syscall
+	add rsp, 8
+	pop rdi
+	neg rdi
+	jmp dump)";
+
 // Heap memory is a private mapping that starts with a 16 byte header: a tag, then the length of
 // the mapping. heap_new takes the wanted size in rsi and returns the memory after the header.
 constexpr const char* HEAP_NEW_ROUTINE = R"(heap_new:
@@ -76,6 +92,7 @@ constexpr const char* HEAP_DELETE_ROUTINE = R"(heap_delete:
 
 void AssemblyProgram::write_runtime(File* outfile) const {
     if (uses_dump) outfile->writeln(DUMP_ROUTINE);
+    if (uses_dump_signed) outfile->writeln(DUMP_SIGNED_ROUTINE);
     if (uses_heap_new) outfile->writeln(HEAP_NEW_ROUTINE);
     if (uses_heap_delete) outfile->writeln(HEAP_DELETE_ROUTINE);
 }

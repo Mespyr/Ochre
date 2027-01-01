@@ -1,5 +1,5 @@
 struct String
-  Int size ^Char count
+  u64 size ^u8 count
 
 fun print(^String)
 

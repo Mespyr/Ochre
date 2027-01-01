@@ -1,7 +1,7 @@
-fun mod(Int Int) [Int] / swp pop
-fun sq(Int) [Int] dup *
+fun mod(i64 i64) [i64] / swp pop
+fun sq(i64) [i64] dup *
 
-fun prime?(Int) [Int]
+fun prime?(i64) [i64]
   1 swp 1
   loop:
     1 + over over sq < cjmp(end)

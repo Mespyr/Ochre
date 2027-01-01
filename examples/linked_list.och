@@ -1,15 +1,15 @@
 struct Node
-  Int data
+  i64 data
   ^Node next
 
 struct LinkedList
   Node head
-  Int size
+  i64 size
 
 fun LinkedList.init(^LinkedList) as(list)
   0 list @LinkedList.size
 
-fun LinkedList.append(Int ^LinkedList) as(value list)
+fun LinkedList.append(i64 ^LinkedList) as(value list)
   list &LinkedList.size 0 != cjmp(append)
 
   value list @LinkedList.head.data
@@ -64,7 +64,7 @@ fun LinkedList.clear(^LinkedList) as(list)
   end_loop:
     pop 0 list @LinkedList.size
 
-fun print(Int ^Char)
+fun print(u64 ^u8)
   1 1 call3 pop
 
 fun main()

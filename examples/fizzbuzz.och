@@ -1,7 +1,7 @@
-fun mod(Int Int) [Int] / swp pop
-fun puts(Int ^Char) 1 1 call3 pop
+fun mod(i64 i64) [i64] / swp pop
+fun puts(u64 ^u8) 1 1 call3 pop
 
-fun fizzbuzz(Int)
+fun fizzbuzz(i64)
   dup 15 mod 0 != cjmp(mod3)
     pop "FizzBuzz\n" puts return 0 # typechecker
   mod3: dup 3 mod 0 != cjmp(mod5)

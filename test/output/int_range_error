@@ -1,0 +1,7 @@
+COMPILE: 1
+STDOUT:
+
+STDERR:
+┌[test/int_range_error.och:2:13]
+│   1 cast(u8) 256 + dump
+└              ^^^ the number 256 doesn't fit in u8

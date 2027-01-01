@@ -165,6 +165,7 @@ void Compiler::gen_condition(const std::vector<Op>& ops, const BoolExpr& expr, b
     Condition condition = Condition::NE;  // a value that is not 0
     if (expr.kind == BoolExpr::Kind::COMPARE) {
         condition = *comparison_condition(ops[expr.at].type);
+        if (!ops[expr.at].is_signed) condition = as_unsigned(condition);
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RBX)));
         asmp.new_inst(asmp.inst_data_pop(Argument(Register::RAX)));
         asmp.new_inst(asmp.inst_cmp(Argument(Register::RAX), Argument(Register::RBX)));

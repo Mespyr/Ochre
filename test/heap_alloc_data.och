@@ -1,8 +1,8 @@
 struct String
-  Int size
-  ^Char data
+  u64 size
+  ^u8 data
 
-fun new_String(Int ^Char) [^String]
+fun new_String(u64 ^u8) [^String]
 	new(String)
 	swp over @String.data
 	swp over @String.size

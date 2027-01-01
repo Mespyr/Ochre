@@ -4,10 +4,10 @@ STDOUT:
 STDERR:
 ┌[test/different_int_types_error.och:5:16]
 │ 	"Hello World!" print
-└ 	               ^^^^^ invalid types for function 'print' (Int, ^Char)
+└ 	               ^^^^^ invalid types for function 'print' (u64, ^u8)
 ┌[test/different_int_types_error.och:5:1]
 │ 	"Hello World!" print
-└ 	^^^^^^^^^^^^^^ NOTE: argument pushed here (Int)
+└ 	^^^^^^^^^^^^^^ NOTE: argument pushed here (u64)
 ┌[test/different_int_types_error.och:5:1]
 │ 	"Hello World!" print
-└ 	^^^^^^^^^^^^^^ NOTE: argument pushed here (^Char)
+└ 	^^^^^^^^^^^^^^ NOTE: argument pushed here (^u8)

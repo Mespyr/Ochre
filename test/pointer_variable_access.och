@@ -1,15 +1,15 @@
 struct String
-	Int size
-	^Char data
+	u64 size
+	^u8 data
 
 fun main()
 	new(local String) as(s)
 	new(local ^String) as(p)
-	new(local Int) as(n)
+	new(local i64) as(n)
 	42 s @String.size
 	s p @^String
 	p &^String &String.size dump
-	7 n @Int
-	n &Int dump
-	n &Int 1 + n @Int
-	n &Int dump
+	7 n @i64
+	n &i64 dump
+	n &i64 1 + n @i64
+	n &i64 dump

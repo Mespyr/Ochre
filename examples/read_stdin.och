@@ -1,7 +1,7 @@
-fun print(Int ^Char) 1 1 call3 pop
+fun print(u64 ^u8) 1 1 call3 pop
 
 struct String
-  Int size ^Char data
+  u64 size ^u8 data
 
 fun String.print(^String) as(s)
   s &String.size s &String.data print
@@ -10,10 +10,10 @@ fun String.free(^String)
   dup &String.data delete delete
 
 fun read() [^String]
-  new(Char:256) as(buffer)
+  new(u8:256) as(buffer)
   256 buffer 0 0 call3 as(len)
   new(String) as(s)
-  len s @String.size
+  len cast(u64) s @String.size
   buffer s @String.data
   s
 

@@ -1,7 +1,7 @@
-fun funny(^Int)
-	69 swp @Int
+fun funny(^i64)
+	69 swp @i64
 
 fun main()
-	new(local Int) as(a)
+	new(local i64) as(a)
 	a funny
-	a &Int dump
+	a &i64 dump

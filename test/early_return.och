@@ -1,6 +1,6 @@
-fun mod(Int Int) [Int] / swp pop
+fun mod(i64 i64) [i64] / swp pop
 
-fun check(Int) [Int]
+fun check(i64) [i64]
   2 mod 0 = cjmp(end_odd)
   odd: 0 return end_odd: 1
 

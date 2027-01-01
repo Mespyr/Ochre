@@ -1,16 +1,16 @@
-fun crazy_copy(^Int ^Int)
-	new(local ^Int) as(b) b @^Int
-	new(local ^Int) as(a) a @^Int
-	a &^Int dup &Int 420 + swp @Int
-	a &^Int b &^Int @Int
+fun crazy_copy(^i64 ^i64)
+	new(local ^i64) as(b) b @^i64
+	new(local ^i64) as(a) a @^i64
+	a &^i64 dup &i64 420 + swp @i64
+	a &^i64 b &^i64 @i64
 
 fun main()
-	new(local Int) as(a) 69 a @Int
-	new(local Int) as(b)
+	new(local i64) as(a) 69 a @i64
+	new(local i64) as(b)
 	a b crazy_copy
 	
 	"a = " 1 1 call3 pop
-	a &Int dump
+	a &i64 dump
 
 	"b = " 1 1 call3 pop
-	b &Int dump
+	b &i64 dump

@@ -1,7 +1,7 @@
 # struct members can only be set through a pointer ('s @String.size'), not through a name
 struct String
-	Int size
-	^Char data
+	u64 size
+	^u8 data
 
 fun main()
 	new(local String) as(s)

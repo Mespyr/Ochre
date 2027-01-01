@@ -1,7 +1,7 @@
 struct Triple
-	Int a
-	Int b
-	Int c
+	i64 a
+	i64 b
+	i64 c
 
 fun main()
 	new(local Triple) as(t1)

@@ -4,4 +4,4 @@ STDOUT:
 STDERR:
 ┌[test/basic_struct_error.och:7:13]
 │ 	"Finn" name @String.size
-└ 	            ^^^^^^^^^^^^ cannot set pointer of type 'String.size' to type '^Char'. Expected type 'Int'
+└ 	            ^^^^^^^^^^^^ cannot set pointer of type 'String.size' to type '^u8'. Expected type 'u64'

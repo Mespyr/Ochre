@@ -1,6 +1,6 @@
 # Early returns with one, three, four and five results (five are returned in memory), from
 # inside loops and branches, with creturn and with return.
-fun first_over(Int Int) [Int Int] as(lo limit)
+fun first_over(i64 i64) [i64 i64] as(lo limit)
   lo as(n)
   loop:
     n n * as(sq)
@@ -9,19 +9,19 @@ fun first_over(Int Int) [Int Int] as(lo limit)
     jmp(loop)
   0 0                                  # never reached, but the end of the function needs results
 
-fun four(Int) [Int Int Int Int] as(x)
+fun four(i64) [i64 i64 i64 i64] as(x)
   x 1 + x 2 + x 3 + x 4 +
   x 10 < creturn
   pop pop pop pop
   x 100 + x 200 + x 300 + x 400 +
 
-fun five(Int) [Int Int Int Int Int] as(x)
+fun five(i64) [i64 i64 i64 i64 i64] as(x)
   x 1 + x 2 + x 3 + x 4 + x 5 +
   x 10 < creturn
   pop pop pop pop pop
   x x x x x
 
-fun search(Int) [Int Int Int] as(target)
+fun search(i64) [i64 i64 i64] as(target)
   0 as(i)
   loop:
     i target i  i i * target = creturn pop pop pop
@@ -29,7 +29,7 @@ fun search(Int) [Int Int Int] as(target)
     i 100 < cjmp(loop)
   0 0 0
 
-fun sign(Int) [Int] as(n)
+fun sign(i64) [i64] as(n)
   n 0 = cjmp(zero)
   n 0 > cjmp(positive)
   -1 return

@@ -1,0 +1,28 @@
+# widths, signedness and how numbers get their type
+struct Mix
+  i8 small
+  u16 medium
+  i32 wide
+
+fun show(i8 u8 i16 u32) as(a b c d)
+  a dump b dump c dump d dump
+
+fun main()
+  # arithmetic wraps at the width of the type
+  127 as(a)  a cast(i8) 1 + dump
+  255 cast(u8) 1 + dump
+  0 cast(u32) 1 - dump
+  # / and the comparisons follow the sign
+  -7 cast(i32) 2 / dump dump
+  -7 cast(u32) 2 / dump dump
+  -1 cast(i64) 0 > dump
+  -1 cast(u64) 0 > dump
+  # casts cut off, then extend
+  300 cast(u8) dump  200 cast(i8) dump  -1 cast(i8) cast(u16) dump
+  # memory: each type has its own size, and loads keep the sign
+  new(local Mix) as(m)
+  -2 m @Mix.small  65535 m @Mix.medium  -100000 m @Mix.wide
+  m &Mix.small dump  m &Mix.medium dump  m &Mix.wide dump
+  # a number takes the type of what it is used with, also through a name
+  0 as(i)  i "abc" pop < dump
+  -128 255 -32768 4294967295 show

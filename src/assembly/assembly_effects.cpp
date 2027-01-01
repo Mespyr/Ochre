@@ -66,6 +66,7 @@ RegisterEffects register_effects(const Instruction& inst) {
     switch (inst.type) {
     case Type::MOV:
     case Type::MOVZX:
+    case Type::EXTEND:
     case Type::LEA:
         write_only_destination(inst.arguments.at(0));
         fx.reads |= regs_in(inst.arguments.at(1));
@@ -87,15 +88,23 @@ RegisterEffects register_effects(const Instruction& inst) {
     case Type::CMOVGE:
     case Type::CMOVLE:
     case Type::CMOVNE:
+    case Type::CMOVCC:
         read_write_destination(inst.arguments.at(0));
         fx.reads |= regs_in(inst.arguments.at(1));
         break;
 
     case Type::CMP:
     case Type::TEST:
+    case Type::STORE:
         fx.reads |= regs_in(inst.arguments.at(0)) | regs_in(inst.arguments.at(1));
         break;
 
+    case Type::CQO:
+        fx.reads |= reg_bit(Register::RAX);
+        fx.writes |= reg_bit(Register::RDX);
+        break;
+
+    case Type::IDIV:
     case Type::DIV:  // rdx:rax / arg -> rax (quotient), rdx (remainder)
         fx.reads |= regs_in(inst.arguments.at(0)) | reg_bit(Register::RAX) | reg_bit(Register::RDX);
         fx.writes |= reg_bit(Register::RAX) | reg_bit(Register::RDX);

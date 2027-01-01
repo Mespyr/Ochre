@@ -1,4 +1,4 @@
-fun pick(Int) [Int]
+fun pick(i64) [i64]
   cjmp(yes)
   20 as(x)
   jmp(end)

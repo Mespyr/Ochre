@@ -1,4 +1,4 @@
-fun fibonacci(Int) [Int]
+fun fibonacci(u64) [u64]
   dup 2 < creturn 
   dup 1 - fibonacci
   swp 2 - fibonacci +

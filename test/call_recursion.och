@@ -1,5 +1,5 @@
 # Recursion with several arguments and several results: the registers of every level are its own.
-fun ack(Int Int) [Int] as(m n)
+fun ack(i64 i64) [i64] as(m n)
   n 1 +  m 0 = creturn pop
   n 0 = cjmp(base)
   m 1 -  m n 1 - ack  ack as(result)
@@ -10,12 +10,12 @@ fun ack(Int Int) [Int] as(m n)
   result
 
 # (fib n, fib n + 1)
-fun fibpair(Int) [Int Int] as(n)
+fun fibpair(i64) [i64 i64] as(n)
   0 1  n 0 = creturn pop pop
   n 1 - fibpair as(a b)
   b a b +
 
-fun tri(Int Int Int) [Int] as(n a b)
+fun tri(i64 i64 i64) [i64] as(n a b)
   a  n 0 = creturn pop
   n 1 -  a n +  b 1 +  tri
 
