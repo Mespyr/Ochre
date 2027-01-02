@@ -1,4 +1,7 @@
-import "test/test_lib/print.orc"
+# imports are found from the directory of the file that has them
+import "test_lib/print.och"
+import "test_lib/greet.och"   # imports print.och too, which is only read once
 
 fun main()
 	"Hello World!\n" print
+	greet

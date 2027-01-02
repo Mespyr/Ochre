@@ -1,5 +1,20 @@
 #include "parser.h"
 
+// An import is looked for in the directory of the file that has it, then in each include directory.
+// The directory the compiler is run from doesn't matter.
+std::optional<std::filesystem::path> Parser::find_import(const std::string& import,
+                                                         const std::string& importing_file) const {
+    std::vector<std::filesystem::path> dirs = {std::filesystem::path(importing_file).parent_path()};
+    dirs.insert(dirs.end(), include_dirs.begin(), include_dirs.end());
+
+    for (const std::filesystem::path& dir : dirs) {
+        const std::filesystem::path path = (dir / import).lexically_normal();
+        std::error_code             error;
+        if (std::filesystem::is_regular_file(path, error)) return path;
+    }
+    return std::nullopt;
+}
+
 void Parser::parse() {
     while (i < tokens.size()) {
         Op current_op = convert_token_to_op(tokens.at(i));
@@ -27,19 +42,19 @@ void Parser::parse() {
 
             std::string file_path =
                 import_file_token.value.substr(1, import_file_token.value.length() - 2);
-            File file(file_path, File::Mode::READ);
-            if (!file) {
+            const auto found = find_import(file_path, import_file_token.loc.file_location);
+            if (!found || !File(found->string(), File::Mode::READ)) {
                 print_error_at_loc(import_file_token.loc,
                                    "No such file or directory, '" + file_path + "'");
                 exit(1);
             }
 
-            if (std::find(import_paths.begin(), import_paths.end(), file_path) ==
-                import_paths.end()) {
-                lexer.set_file(file_path);
+            const auto canonical = std::filesystem::weakly_canonical(*found);
+            if (std::find(imported.begin(), imported.end(), canonical) == imported.end()) {
+                lexer.set_file(found->string());
                 lexer.tokenize();
                 tokens.insert(tokens.begin() + i + 1, lexer.tokens.begin(), lexer.tokens.end());
-                import_paths.push_back(file_path);
+                imported.push_back(canonical);
             }
         } break;
 

@@ -1,0 +1,4 @@
+import "print.och"   # next to this file
+
+fun greet()
+  "Hello from test_lib!\n" print

@@ -17,6 +17,7 @@ It draws inspiration from Assembly, modernizing and pruning its features for use
 *   **Complex Types:** Support for complex data types backed by strict type-checking.
 *   **Explicit Memory:** `new()` makes structs and arrays on the heap or in the function's frame.
 *   **Naming Freedom:** Extensive flexibility for naming conventions.
+*   **Relative Imports:** `import "file.och"` looks next to the file that imports it, so a program compiles the same from any directory. Each file is only read once.
 
 ## Integer Types
 

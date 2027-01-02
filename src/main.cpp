@@ -84,7 +84,10 @@ int main(int argc, const char* argv[]) {
     lexer.set_file(args.input_filename());
     lexer.tokenize();
 
-    Parser parser(lexer);
+    // none yet: the standard library and directories given by the user go here
+    const std::vector<std::filesystem::path> include_dirs;
+
+    Parser parser(lexer, args.input_filename(), include_dirs);
     parser.parse();
 
     TypeChecker type_checker(std::move(parser.program));

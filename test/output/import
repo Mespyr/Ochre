@@ -1,7 +1,11 @@
-COMPILE: 1
+COMPILE: 0
 STDOUT:
 
 STDERR:
-┌[test/import.och:1:7]
-│ import "test/test_lib/print.orc"
-└        ^^^^^^^^^^^^^^^^^^^^^^^^^ No such file or directory, 'test/test_lib/print.orc'
+
+RUN: 0
+STDOUT:
+Hello World!
+Hello from test_lib!
+
+STDERR:

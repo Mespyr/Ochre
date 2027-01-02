@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <filesystem>
 #include <map>
 #include <string>
 #include <utility>
@@ -16,16 +17,27 @@
 
 class Parser {
   public:
-    explicit Parser(Lexer& l) : lexer(l), tokens(std::move(l.tokens)) {}
+    // `include_dirs` are searched for an import that isn't next to the file that imports it
+    explicit Parser(Lexer& l, const std::string& input_file,
+                    std::vector<std::filesystem::path> include_dirs = {})
+        : lexer(l), tokens(std::move(l.tokens)), include_dirs(std::move(include_dirs)) {
+        imported.push_back(std::filesystem::weakly_canonical(input_file));
+    }
     Program program;
     void    parse();
 
   private:
-    Lexer&                   lexer;
-    std::vector<Token>       tokens;
-    uint64_t                 i = 0;
-    int                      function_addr = 0;
-    std::vector<std::string> import_paths;
+    Lexer&                             lexer;
+    std::vector<Token>                 tokens;
+    uint64_t                           i = 0;
+    int                                function_addr = 0;
+    std::vector<std::filesystem::path> include_dirs;
+    // every file read so far, in canonical form, so each one is only read once
+    std::vector<std::filesystem::path> imported;
+
+    // the file that `import` in `importing_file` means, if there is one
+    [[nodiscard]] std::optional<std::filesystem::path> find_import(
+        const std::string& import, const std::string& importing_file) const;
 
     static bool                is_legal_name(const Token& name, bool is_function_name = false);
     static std::optional<char> parse_escape_sequence(const std::string& esc);
