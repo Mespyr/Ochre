@@ -77,7 +77,7 @@ void Compiler::remove_dead_register_writes() {
             }
 
             const Argument* dst = inst.arguments.empty() ? nullptr : &inst.arguments.front();
-            bool            writes_one_register = inst.type == Instruction::Type::MOV &&
+            bool writes_one_register = inst.type == Instruction::Type::MOV &&
                                        dst->type == Argument::Type::REGISTER &&
                                        !dst->read_pointer && !is_partial_register(dst->reg_value);
             if (writes_one_register && !(live & reg_bit(dst->reg_value))) {
